@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v4.0.0',
+    VERSION: 'v5.1.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -18,6 +18,8 @@ window.NANGMAN = (() => {
     TOWN_KEY: 'nangman_town_fullspec_v31',
     KIDS_KEY: 'nangman_kids_fullspec_v31',
     SESSION_KEY: 'nangman_domae_session_v1',
+    REMEMBER_KEY: 'nangman_domae_login_memory_v1',
+    HISTORY_KEY: 'nangman_domae_recent_accounts_v1',
     VIEW_KEY: 'nangman_domae_view_v1',
     SETTINGS_KEY: 'nangman_domae_settings_v3'
   };
@@ -1061,39 +1063,127 @@ window.NANGMAN = (() => {
   }
 
   /* ========================================================================
-     8. AUTHENTICATION & SESSION (BIZ · TOWN · KIDS PERMISSIONS)
+     8. AUTHENTICATION, PERSISTENT SESSION & DEVICE LOGIN HISTORY (v5.1)
      ======================================================================== */
   function getSession() {
-    try { const raw = localStorage.getItem(CONFIG.SESSION_KEY); return raw ? JSON.parse(raw) : null; }
-    catch { return null; }
+    try {
+      const raw = localStorage.getItem(CONFIG.SESSION_KEY) || sessionStorage.getItem(CONFIG.SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
   }
 
-  function setSession(userObj) {
-    if (!userObj) localStorage.removeItem(CONFIG.SESSION_KEY);
-    else localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(userObj));
+  function setSession(userObj, remember = true) {
+    if (!userObj) {
+      localStorage.removeItem(CONFIG.SESSION_KEY);
+      sessionStorage.removeItem(CONFIG.SESSION_KEY);
+      return;
+    }
+    const payload = JSON.stringify({ ...userObj, rememberMe: remember !== false, loggedInAt: nowStr() });
+    if (remember !== false) {
+      localStorage.setItem(CONFIG.SESSION_KEY, payload);
+      sessionStorage.removeItem(CONFIG.SESSION_KEY);
+    } else {
+      sessionStorage.setItem(CONFIG.SESSION_KEY, payload);
+      localStorage.removeItem(CONFIG.SESSION_KEY);
+    }
   }
 
-  async function loginStaff(id, pw) {
+  function getLoginMemory() {
+    try {
+      const raw = localStorage.getItem(CONFIG.REMEMBER_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        lastTab: parsed.lastTab || 'owner',
+        rememberMe: parsed.rememberMe !== false,
+        owner: parsed.owner || { name: '', dob: '', phone: '', storeName: '' },
+        staff: parsed.staff || { id: '', name: '' }
+      };
+    } catch {
+      return { lastTab: 'owner', rememberMe: true, owner: { name: '', dob: '', phone: '', storeName: '' }, staff: { id: '', name: '' } };
+    }
+  }
+
+  function saveLoginMemory(patch) {
+    const cur = getLoginMemory();
+    const next = {
+      ...cur,
+      ...patch,
+      owner: { ...cur.owner, ...(patch.owner || {}) },
+      staff: { ...cur.staff, ...(patch.staff || {}) }
+    };
+    localStorage.setItem(CONFIG.REMEMBER_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  function getRecentAccounts() {
+    try {
+      const raw = localStorage.getItem(CONFIG.HISTORY_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+
+  function recordRecentAccount(entry) {
+    if (!entry || !entry.key) return;
+    const list = getRecentAccounts().filter(x => x.key !== entry.key);
+    list.unshift({ ...entry, lastAt: nowStr() });
+    localStorage.setItem(CONFIG.HISTORY_KEY, JSON.stringify(list.slice(0, 4)));
+  }
+
+  function removeRecentAccount(key) {
+    const list = getRecentAccounts().filter(x => x.key !== key);
+    localStorage.setItem(CONFIG.HISTORY_KEY, JSON.stringify(list));
+    return list;
+  }
+
+  function clearAllLoginHistory() {
+    localStorage.removeItem(CONFIG.REMEMBER_KEY);
+    localStorage.removeItem(CONFIG.HISTORY_KEY);
+    toast('이 기기에 저장된 로그인 기록을 모두 삭제했습니다.');
+  }
+
+  async function loginStaff(id, pw, remember = true) {
     const cleanId = String(id || '').trim();
     const cleanPw = String(pw || '').trim();
+    let user = null;
+
     try {
       const rows = await sb.select('staff', `id=eq.${encodeURIComponent(cleanId)}&select=*`);
       if (rows && rows.length > 0) {
         const r = rows[0];
         if (String(r.pw) === cleanPw) {
-          const user = { id: r.id, name: r.name, role: r.role, title: r.title, channel: r.channel, storeName: r.store_name, appBiz: true, appTown: true, appKids: true };
-          setSession(user); return { ok: true, user };
+          user = { id: r.id, name: r.name, role: r.role, title: r.title, channel: r.channel, storeName: r.store_name, appBiz: true, appTown: true, appKids: true };
+        } else {
+          return { ok: false, message: '비밀번호가 일치하지 않습니다.' };
         }
-        return { ok: false, message: '비밀번호가 일치하지 않습니다.' };
       }
     } catch {}
-    const found = getDB().staff.find(s => s.id === cleanId && s.pw === cleanPw);
-    if (!found) return { ok: false, message: '사번(ID) 또는 비밀번호를 확인해 주세요.' };
-    const user = { id: found.id, name: found.name, role: found.role, title: found.title, channel: found.channel, storeName: found.storeName, appBiz: true, appTown: true, appKids: true };
-    setSession(user); return { ok: true, user };
+
+    if (!user) {
+      const found = getDB().staff.find(s => s.id === cleanId && s.pw === cleanPw);
+      if (!found) return { ok: false, message: '사번(ID) 또는 비밀번호를 확인해 주세요.' };
+      user = { id: found.id, name: found.name, role: found.role, title: found.title, channel: found.channel, storeName: found.storeName, appBiz: true, appTown: true, appKids: true };
+    }
+
+    setSession(user, remember);
+    if (remember !== false) {
+      saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: user.id, name: user.name } });
+      recordRecentAccount({
+        key: `${user.role}:${user.id}`,
+        role: user.role,
+        id: user.id,
+        name: user.name,
+        title: user.title || '',
+        channel: user.channel || '전국도매',
+        storeName: user.storeName || ''
+      });
+    } else {
+      saveLoginMemory({ lastTab: 'staff', rememberMe: false });
+    }
+    return { ok: true, user };
   }
 
-  async function loginOwner(name, dob, phone) {
+  async function loginOwner(name, dob, phone, remember = true) {
     const cName = String(name || '').trim();
     const cDob = String(dob || '').replace(/[^0-9]/g, '');
     const cPhone = cleanPhone(phone);
@@ -1128,7 +1218,49 @@ window.NANGMAN = (() => {
       channel: owner.channel, marketerId: owner.marketerId, marketerName: owner.marketerName,
       appBiz: owner.appBiz !== false, appTown: owner.appTown !== false, appKids: owner.appKids !== false
     };
-    setSession(user);
+    setSession(user, remember);
+    if (remember !== false) {
+      saveLoginMemory({ lastTab: 'owner', rememberMe: true, owner: { name: owner.name, dob: owner.dob, phone: owner.phone, storeName: owner.storeName } });
+      recordRecentAccount({
+        key: `OWNER:${cleanPhone(owner.phone)}`,
+        role: 'OWNER',
+        name: owner.name,
+        dob: owner.dob,
+        phone: owner.phone,
+        storeName: owner.storeName,
+        channel: owner.channel || '판매점'
+      });
+    } else {
+      saveLoginMemory({ lastTab: 'owner', rememberMe: false });
+    }
+    return { ok: true, user };
+  }
+
+  async function reloginRecentAccount(key) {
+    const acc = getRecentAccounts().find(x => x.key === key);
+    if (!acc) return { ok: false, message: '저장된 로그인 기록을 찾을 수 없습니다.' };
+    if (acc.role === 'OWNER') {
+      return loginOwner(acc.name, acc.dob, acc.phone, true);
+    }
+    // Staff relogin on same trusted device: verify staff account still exists
+    let staffRow = null;
+    try {
+      const rows = await sb.select('staff', `id=eq.${encodeURIComponent(acc.id)}&select=*`);
+      if (rows && rows.length > 0) staffRow = rows[0];
+    } catch {}
+    if (!staffRow) {
+      const local = getDB().staff.find(s => s.id === acc.id);
+      if (local) staffRow = { id: local.id, name: local.name, role: local.role, title: local.title, channel: local.channel, store_name: local.storeName };
+    }
+    if (!staffRow) return { ok: false, message: '유효하지 않은 계정입니다. 아이디/비밀번호로 다시 로그인해 주세요.' };
+    const user = {
+      id: staffRow.id, name: staffRow.name, role: staffRow.role,
+      title: staffRow.title || acc.title || '', channel: staffRow.channel || acc.channel || '전국도매',
+      storeName: staffRow.store_name || acc.storeName || '', appBiz: true, appTown: true, appKids: true
+    };
+    setSession(user, true);
+    saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: user.id, name: user.name } });
+    recordRecentAccount({ ...acc, name: user.name, role: user.role, channel: user.channel, storeName: user.storeName });
     return { ok: true, user };
   }
 
@@ -1138,14 +1270,20 @@ window.NANGMAN = (() => {
     if (role === 'ADMIN') {
       const a = db.staff.find(s => s.role === 'ADMIN') || db.staff[0];
       user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appTown: true, appKids: true };
+      saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: a.id, name: a.name } });
+      recordRecentAccount({ key: `ADMIN:${a.id}`, role: 'ADMIN', id: a.id, name: a.name, title: a.title, channel: a.channel, storeName: a.storeName });
     } else if (role === 'MARKETER') {
       const m = db.staff.find(s => s.role === 'MARKETER') || db.staff[1] || db.staff[0];
       user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appTown: true, appKids: true };
+      saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: m.id, name: m.name } });
+      recordRecentAccount({ key: `MARKETER:${m.id}`, role: 'MARKETER', id: m.id, name: m.name, title: m.title, channel: m.channel, storeName: m.storeName });
     } else {
-      const o = db.owners[0] || { id: 'ow_demo', name: '최민수', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true };
+      const o = db.owners[0] || { id: 'ow_demo', name: '최민수', dob: '850315', phone: '01012345678', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true };
       user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz !== false, appTown: o.appTown !== false, appKids: o.appKids !== false };
+      saveLoginMemory({ lastTab: 'owner', rememberMe: true, owner: { name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName } });
+      recordRecentAccount({ key: `OWNER:${cleanPhone(o.phone || '01012345678')}`, role: 'OWNER', name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName, channel: o.channel });
     }
-    setSession(user);
+    setSession(user, true);
     return user;
   }
 
@@ -1170,7 +1308,17 @@ window.NANGMAN = (() => {
     return user;
   }
 
-  function logout() { setSession(null); window.location.href = './index.html'; }
+  function logout() {
+    setSession(null);
+    window.location.href = './index.html';
+  }
+
+  function confirmLogout() {
+    const u = getSession();
+    const label = u ? `${u.name} (${roleLabel(u.role)})` : '현재 계정';
+    if (!confirm(`${label}에서 로그아웃하고 로그인 화면으로 이동할까요?\n\n※ 이 기기에 이전 로그인 기록은 그대로 남아 있어 다음에 바로 다시 로그인할 수 있습니다.`)) return;
+    logout();
+  }
 
   /* ========================================================================
      9. KAKAO MAPS SDK LOADER & PROMISE GEOCODER
@@ -1235,7 +1383,8 @@ window.NANGMAN = (() => {
     cloudAddTicket, cloudUpdateTicketStatus,
     cloudAddNews, cloudUpdateStoreKidsActs,
     getDB, saveDB, getSession, setSession,
-    loginStaff, loginOwner, quickDemoLogin, requireAuth, logout,
+    getLoginMemory, saveLoginMemory, getRecentAccounts, removeRecentAccount, clearAllLoginHistory,
+    loginStaff, loginOwner, reloginRecentAccount, quickDemoLogin, requireAuth, logout, confirmLogout,
     loadKakaoMap, geocodeAddress,
     roleLabel, nowStr, cleanPhone, toast, exportCSV
   };
