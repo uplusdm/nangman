@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v5.0 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
+  <title>낭만도매 AX v5.1 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -11,7 +11,7 @@
   <style>
 
     /* ========================================================================
-       v5.0 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.1 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,6 +283,52 @@
     }
 
 
+
+    /* ================= v5.1 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    .btn-logout-top {
+      display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
+      border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
+      font-size: 12px; font-weight: 800; transition: all .15s; white-space: nowrap;
+    }
+    .btn-logout-top:hover { background: #FEE2E2; border-color: #F87171; }
+
+    .nm-side-profile-btn {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px;
+      text-align: left; padding: 3px 4px; border-radius: 10px; transition: background .15s;
+    }
+    .nm-side-profile-btn:hover { background: rgba(255,255,255,0.08); }
+
+    .nm-side-logout-btn {
+      flex-shrink: 0; padding: 6px 9px; border-radius: 9px;
+      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #FECACA; font-size: 11px; font-weight: 800; transition: all .15s; white-space: nowrap;
+    }
+    .nm-side-logout-btn:hover { background: rgba(239, 68, 68, 0.42); color: #fff; }
+
+    .nm-m-logout-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 5px 9px; border-radius: 99px;
+      background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(252, 165, 165, 0.45);
+      color: #FEE2E2; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .nm-m-logout-btn:hover { background: rgba(239, 68, 68, 0.5); color: #fff; }
+
+    .nm-recent-box {
+      margin-bottom: 16px; padding: 12px 13px; border-radius: 15px;
+      background: #F8FAFC; border: 1.5px solid #CBD5E1;
+    }
+    .nm-recent-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
+      margin-top: 7px; transition: all .14s;
+    }
+    .nm-recent-item:hover { border-color: #60A5FA; background: #EFF6FF; }
+    .nm-remember-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: -2px 0 14px; font-size: 12.5px; font-weight: 700; color: var(--text-2);
+    }
+    .nm-remember-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
     /* ================= LOGIN & INVITE SCREEN ================= */
     .nm-login-wrap {
       min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
@@ -480,7 +526,7 @@
             <div style="display:flex; align-items:center; gap:11px;">
               <div class="nm-login-logo">NM</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.0</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.1</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 포털</span>
               </div>
             </div>
@@ -504,6 +550,8 @@
       </div>
 
       <div class="nm-login-form-pane">
+        <div id="recentAccountsBox" class="nm-recent-box hidden"></div>
+
         <div class="nm-login-tabs">
           <button type="button" id="tabOwnerBtn" class="nm-login-tab is-active" onclick="switchLoginTab('owner')">🏬 판매점 사장님</button>
           <button type="button" id="tabStaffBtn" class="nm-login-tab" onclick="switchLoginTab('staff')">🧭 마케터 · 관리자</button>
@@ -513,6 +561,7 @@
           <div class="field"><label>사장님 성함</label><input class="input" id="owName" placeholder="예: 최민수" required /></div>
           <div class="field"><label>생년월일 6자리</label><input class="input" id="owDob" placeholder="예: 850315" maxlength="6" inputmode="numeric" required /></div>
           <div class="field"><label>휴대전화번호</label><input class="input" id="owPhone" placeholder="예: 010-1234-5678" inputmode="tel" required /></div>
+          <div class="nm-remember-row"><label><input type="checkbox" id="owRemember" checked /> 이 기기에서 로그인 유지 &amp; 기록 저장</label></div>
           <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:15px;">바로 입장하기</button>
           <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">* 비밀번호 없이 성함·생년월일·번호만으로 간편하게 로그인됩니다.</p>
         </form>
@@ -520,6 +569,7 @@
         <form id="staffLoginForm" class="hidden" onsubmit="handleStaffLogin(event)">
           <div class="field"><label>아이디 (사번)</label><input class="input" id="stId" placeholder="예: admin01 또는 mk01" required /></div>
           <div class="field"><label>비밀번호</label><input class="input" type="password" id="stPw" placeholder="비밀번호 입력" required /></div>
+          <div class="nm-remember-row"><label><input type="checkbox" id="stRemember" checked /> 이 기기에서 로그인 유지 &amp; 아이디 저장</label></div>
           <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:15px;">마케터 · 관리자 로그인</button>
           <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">* 테스트 계정: 총괄(<code>admin01</code>) / 마케터(<code>mk01</code>) / 비번 <code>1234</code></p>
         </form>
@@ -545,7 +595,7 @@
             <div class="nm-brand-logo logo-hub">NM</div>
             <div class="nm-brand-text">
               <strong>낭만도매 AX</strong>
-              <span>통합 관제 허브 · v5.0</span>
+              <span>통합 관제 허브 · v5.1</span>
             </div>
           </a>
           <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" aria-label="포털 허브 (통합 홈)"><span class="nm-ic">🏠</span><span>허브</span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" aria-label="BIZ (소규모법인)"><span class="nm-ic">🎯</span><span>BIZ</span><span class="nm-tip"><b>BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" aria-label="TOWN (소호 · 입주)"><span class="nm-ic">🏘️</span><span>TOWN</span><span class="nm-tip"><b>TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" aria-label="KIDS (초등 · 제휴)"><span class="nm-ic">🎓</span><span>KIDS</span><span class="nm-tip"><b>KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
@@ -554,12 +604,14 @@
         <nav class="nm-nav" id="hubSidebarNav"></nav>
 
         <div class="nm-side-footer">
-          <div class="avatar-circle" id="hubUserAvatar" style="width:34px; height:34px; font-size:13px;">정</div>
-          <div style="flex:1; min-width:0;">
-            <strong id="hubUserName" style="display:block; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</strong>
-            <span id="hubUserRole" style="display:block; font-size:10.5px; color:#93C5FD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</span>
-          </div>
-          <button type="button" onclick="NANGMAN.logout()" title="로그아웃" style="color:#94A3B8; font-size:13px;">⎋</button>
+          <button type="button" class="nm-side-profile-btn" onclick="openMyAccountModal()" title="내 계정 관리">
+            <div class="avatar-circle" id="hubUserAvatar" style="width:34px; height:34px; font-size:13px;">정</div>
+            <div style="flex:1; min-width:0;">
+              <strong id="hubUserName" style="display:block; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</strong>
+              <span id="hubUserRole" style="display:block; font-size:10.5px; color:#93C5FD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</span>
+            </div>
+          </button>
+          <button type="button" class="nm-side-logout-btn" onclick="NANGMAN.confirmLogout()">로그아웃</button>
         </div>
       </aside>
 
@@ -574,7 +626,7 @@
             <button type="button" class="nm-m-help-btn" onclick="openEasyAppGuideModal()" title="메뉴 안내">?</button>
             <button type="button" id="mAdminBtn" class="hidden" onclick="setHubTab('admin')" style="padding:4px 8px; border-radius:8px; background:#2563EB; color:#fff; font-size:11px; font-weight:800;">⚙️관리</button>
             <button type="button" class="nm-m-pc-btn" onclick="applyViewMode(false)">🖥️ PC보기</button>
-            <button type="button" onclick="NANGMAN.logout()" style="padding:4px 8px; border-radius:8px; background:rgba(239,68,68,0.28); color:#FECACA; font-size:11px; font-weight:700;">나가기</button>
+            <button type="button" class="nm-m-logout-btn" onclick="NANGMAN.confirmLogout()">로그아웃</button>
           </div>
         </header>
 
@@ -595,6 +647,7 @@
               <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="applyViewMode(true)">📱 모바일</button>
             </div>
             <button type="button" id="topRoleSwitchBtn" class="btn btn-outline btn-xs" onclick="openRoleSwitchModal()">권한 전환</button>
+            <button type="button" class="btn-logout-top" onclick="NANGMAN.confirmLogout()">🚪 로그아웃</button>
           </div>
         </header>
 
@@ -639,7 +692,7 @@
     };
 
 
-    /* ================= SHARED v5.0 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.1 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -815,7 +868,100 @@
       document.getElementById('demoLoginBox')?.classList.toggle('hidden', !settings.showDemoLogin);
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('hubView').classList.add('hidden');
+      hydrateLoginMemory();
     }
+
+    function hydrateLoginMemory() {
+      const mem = NANGMAN.getLoginMemory ? NANGMAN.getLoginMemory() : null;
+      if (mem) {
+        switchLoginTab(mem.lastTab === 'staff' ? 'staff' : 'owner');
+        const owN = document.getElementById('owName');
+        const owD = document.getElementById('owDob');
+        const owP = document.getElementById('owPhone');
+        const stI = document.getElementById('stId');
+        const owR = document.getElementById('owRemember');
+        const stR = document.getElementById('stRemember');
+        if (owN && !owN.value && mem.owner?.name) owN.value = mem.owner.name;
+        if (owD && !owD.value && mem.owner?.dob) owD.value = mem.owner.dob;
+        if (owP && !owP.value && mem.owner?.phone) owP.value = mem.owner.phone;
+        if (stI && !stI.value && mem.staff?.id) stI.value = mem.staff.id;
+        if (owR) owR.checked = mem.rememberMe !== false;
+        if (stR) stR.checked = mem.rememberMe !== false;
+      }
+      renderRecentAccountsBox();
+    }
+
+    function renderRecentAccountsBox() {
+      const box = document.getElementById('recentAccountsBox');
+      if (!box || !NANGMAN.getRecentAccounts) return;
+      const list = NANGMAN.getRecentAccounts();
+      if (list.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:12px; color:var(--navy-900);">📌 이 기기 이전 로그인 기록 (1클릭 다시 입장)</strong>
+          <button type="button" style="font-size:11px; color:var(--muted); text-decoration:underline;" onclick="if(confirm('저장된 로그인 기록을 모두 삭제할까요?')){ NANGMAN.clearAllLoginHistory(); renderRecentAccountsBox(); }">기록 전체 삭제</button>
+        </div>
+        ${list.map(acc => {
+          const icon = acc.role === 'ADMIN' ? '👑' : acc.role === 'MARKETER' ? '🧭' : '🏬';
+          const sub = acc.role === 'OWNER' ? (acc.storeName || acc.channel) : `${NANGMAN.roleLabel(acc.role)} · ${acc.channel || '전국도매'}`;
+          return `
+            <div class="nm-recent-item">
+              <div style="min-width:0; flex:1;">
+                <strong style="display:block; font-size:13px; color:var(--navy-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${icon} ${acc.name}${acc.role==='OWNER'?' 사장님':'님'}</strong>
+                <span style="display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub} · ${acc.lastAt ? acc.lastAt.slice(5, 16) : ''}</span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
+                <button type="button" class="btn btn-primary btn-xs" onclick="quickRelogin('${acc.key.replace(/'/g, "\'")}')">바로 입장</button>
+                <button type="button" title="이 기록 삭제" style="width:24px; height:24px; border-radius:7px; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:800;" onclick="deleteRecentAcc('${acc.key.replace(/'/g, "\'")}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    async function quickRelogin(key) {
+      const res = await NANGMAN.reloginRecentAccount(key);
+      if (!res.ok) return NANGMAN.toast(res.message);
+      HUB.user = res.user; HUB.tab = 'home'; showHub();
+      NANGMAN.toast(`${HUB.user.name}${HUB.user.role==='OWNER'?' 사장님':'님'}으로 다시 로그인했습니다!`);
+    }
+
+    function deleteRecentAcc(key) {
+      NANGMAN.removeRecentAccount(key);
+      renderRecentAccountsBox();
+      NANGMAN.toast('선택한 로그인 기록을 삭제했습니다.');
+    }
+
+    function openMyAccountModal() {
+      const u = NANGMAN.getSession();
+      if (!u) return NANGMAN.logout();
+      const recents = NANGMAN.getRecentAccounts ? NANGMAN.getRecentAccounts() : [];
+      const stayLabel = u.rememberMe !== false ? '✅ 이 기기 자동 로그인 유지 중' : '🔒 일회성 로그인 (창 닫으면 해제)';
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">${NANGMAN.roleLabel(u.role)}</span>
+            <h3>👤 ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;">🏬 ${u.storeName || u.channel || '전국 도매'}</div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+            채널/소속: ${u.channel || '전국도매'}<br/>
+            기기 상태: <strong style="color:#059669;">${stayLabel}</strong><br/>
+            이 기기 저장 계정: ${recents.length}개
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()">🚪 로그아웃 (다른 계정으로 로그인)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }">🗑️ 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
+        </div>
+      `);
+    }
+
 
     function showHub() {
       document.getElementById('loginView').classList.add('hidden');
@@ -843,7 +989,8 @@
       const res = await NANGMAN.loginOwner(
         document.getElementById('owName').value,
         document.getElementById('owDob').value,
-        document.getElementById('owPhone').value
+        document.getElementById('owPhone').value,
+        document.getElementById('owRemember')?.checked !== false
       );
       if (!res.ok) return NANGMAN.toast(res.message);
       HUB.user = res.user; HUB.tab = 'home'; showHub();
@@ -854,7 +1001,8 @@
       e.preventDefault();
       const res = await NANGMAN.loginStaff(
         document.getElementById('stId').value,
-        document.getElementById('stPw').value
+        document.getElementById('stPw').value,
+        document.getElementById('stRemember')?.checked !== false
       );
       if (!res.ok) return NANGMAN.toast(res.message);
       HUB.user = res.user; HUB.tab = 'home'; showHub();
@@ -989,7 +1137,7 @@
         <div class="ent-hero hero-hub">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.0 · ${NANGMAN.nowStr().slice(0,10)}</span>
+              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.1 · ${NANGMAN.nowStr().slice(0,10)}</span>
               <h2>${HUB.user.name}${role==='OWNER'?' 사장님':'님'}, 오늘 바로 돈 되는 기회예요!</h2>
               <p>${role==='OWNER' ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳이 대기 중이에요.` : `전국 거래선 ${db.stores.length}개점 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 연결되어 있어요.`}</p>
             </div>
