@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { background: #EEF4FC; overflow-x: hidden; }
 
@@ -637,8 +637,8 @@
               ${db.news.slice(0, 3).map(n => `
                 <div class="m-card-item">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                    <span class="badge badge-blue">${n.category}</span>
-                    <span style="font-size:11px; color:var(--muted-2);">${n.createdAt}</span>
+                    <span class="badge badge-blue">${n.category || n.cat || '공지'}</span>
+                    <span style="font-size:11px; color:var(--muted-2);">${n.createdAt || n.date || ''}</span>
                   </div>
                   <strong style="display:block; font-size:14px; margin-bottom:3px;">${n.title}</strong>
                   <p style="font-size:12px; color:var(--muted);">${n.body}</p>
@@ -692,7 +692,7 @@
               ondragover="event.preventDefault(); this.classList.add('is-drag');"
               ondragleave="this.classList.remove('is-drag');"
               ondrop="handleExcelDrop(event)">
-              <input type="file" id="xlFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFile(this.files[0])" />
+              <input type="file" id="xlFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFile(this.files[0]); this.value='';" />
               <div style="font-size:32px; margin-bottom:8px;">📊</div>
               <strong style="display:block; font-size:16px; color:var(--navy-900); margin-bottom:4px;">
                 ${HUB.fileName ? `선택된 파일: ${HUB.fileName} (${HUB.parsedRows.length}개 거래선 인식됨)` : '여기에 전국 거래선 엑셀(.xlsx / .csv) 파일을 끌어다 놓거나 클릭하세요'}
@@ -796,8 +796,85 @@
       `;
     }
 
-    function downloadSampleExcel() {
-      if (typeof XLSX === 'undefined') {
+    const XLSX_CDNS = [
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+      'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js'
+    ];
+
+    function loadScriptWithTimeout(url, ms = 5000) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        const timer = setTimeout(() => { s.remove(); reject(new Error('timeout')); }, ms);
+        s.onload = () => { clearTimeout(timer); resolve(true); };
+        s.onerror = () => { clearTimeout(timer); s.remove(); reject(new Error('load error')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureXLSX() {
+      if (typeof window.XLSX !== 'undefined') return window.XLSX;
+      for (const url of XLSX_CDNS) {
+        try {
+          await loadScriptWithTimeout(url, 4500);
+          if (typeof window.XLSX !== 'undefined') return window.XLSX;
+        } catch {}
+      }
+      return null;
+    }
+
+    function decodeKoreanCSV(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      // If replacement char appears, retry with EUC-KR (Korean Excel ANSI CSV)
+      if (text.includes('\uFFFD')) {
+        try {
+          text = new TextDecoder('euc-kr').decode(bytes);
+        } catch {}
+      }
+      return text.replace(/^\uFEFF/, '');
+    }
+
+    function parseCSVToJSON(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(field.trim()); field = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+          else { field += ch; }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      const nonEmpty = rows.filter(r => r.some(c => c !== ''));
+      if (nonEmpty.length < 2) return [];
+      const headers = nonEmpty[0];
+      return nonEmpty.slice(1).map(cols => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] !== undefined ? cols[idx] : ''; });
+        return obj;
+      });
+    }
+
+    async function downloadSampleExcel() {
+      const xlsxLib = await ensureXLSX();
+      if (!xlsxLib) {
         return NANGMAN.exportCSV('낭만도매_거래선_업로드양식.csv',
           ['거래선코드','판매점명','채널','권역팀','담당마케터','행정동','도로명주소','사장님성함','생년월일6자리','연락처'],
           [
@@ -812,10 +889,10 @@
         { 거래선코드: 'LR-20210', 판매점명: '이마트 파주운정점 통신관', 채널: '대형유통(이마트·삼성)', 권역팀: '대형유통1팀', 담당마케터: '박서연', 행정동: '목동동', 도로명주소: '경기도 파주시 청석로 272', 사장님성함: '김수진', 생년월일6자리: '861022', 연락처: '010-5555-2222' },
         { 거래선코드: 'DM-30315', 판매점명: '해운대 블루통신', 채널: '영남권 판매점', 권역팀: '부산경남도매', 담당마케터: '이준호', 행정동: '우동', 도로명주소: '부산광역시 해운대구 센텀남대로 35', 사장님성함: '정우성', 생년월일6자리: '810203', 연락처: '010-5555-3333' }
       ];
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, '전국도매거래선');
-      XLSX.writeFile(wb, '낭만도매_전국거래선_업로드양식.xlsx');
+      const ws = xlsxLib.utils.json_to_sheet(rows);
+      const wb = xlsxLib.utils.book_new();
+      xlsxLib.utils.book_append_sheet(wb, ws, '전국도매거래선');
+      xlsxLib.writeFile(wb, '낭만도매_전국거래선_업로드양식.xlsx');
       NANGMAN.toast('표준 엑셀 양식(.xlsx)을 다운로드했습니다!');
     }
 
@@ -839,18 +916,35 @@
       return '';
     }
 
-    function handleExcelFile(file) {
+    async function handleExcelFile(file) {
       if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        return NANGMAN.toast('엑셀 파서 로딩 중입니다. 잠시 후 다시 시도해 주세요.');
+      const isCSV = /\.(csv|txt)$/i.test(file.name);
+      let xlsxLib = null;
+
+      if (!isCSV) {
+        if (typeof window.XLSX === 'undefined') {
+          NANGMAN.toast('엑셀(.xlsx) 파서를 불러오는 중입니다...');
+        }
+        xlsxLib = await ensureXLSX();
+        if (!xlsxLib) {
+          return NANGMAN.toast('외부 .xlsx 라이브러리가 차단되어 있습니다. 엑셀에서 [다른 이름으로 저장 → CSV(쉼표로 분리)]로 저장해 올려주세요!');
+        }
       }
+
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const data = new Uint8Array(ev.target.result);
-          const wb = XLSX.read(data, { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          let json = [];
+          if (isCSV) {
+            const csvText = decodeKoreanCSV(ev.target.result);
+            json = parseCSVToJSON(csvText);
+          } else {
+            const data = new Uint8Array(ev.target.result);
+            const wb = xlsxLib.read(data, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            json = xlsxLib.utils.sheet_to_json(ws, { defval: '' });
+          }
+
           const parsed = json.map((row, idx) => {
             const name = pickCol(row, ['판매점명', '매장명', '거래선명', '상호명', '점포명', '코드명', 'name']);
             const addr = pickCol(row, ['도로명주소', '주소', '소재지', '매장주소', 'address']);
@@ -869,7 +963,7 @@
           }).filter(Boolean);
 
           if (parsed.length === 0) {
-            return NANGMAN.toast('엑셀에서 "판매점명(또는 매장명)" 컬럼을 찾지 못했습니다. 표준 양식을 확인해 주세요.');
+            return NANGMAN.toast('파일에서 "판매점명(또는 매장명)" 컬럼을 찾지 못했습니다. 표준 양식을 확인해 주세요.');
           }
           HUB.fileName = file.name;
           HUB.parsedRows = parsed;
@@ -878,7 +972,7 @@
           renderHub();
           NANGMAN.toast(`${parsed.length}개 거래선이 정상 인식되었습니다! 미리보기 확인 후 클라우드 반영을 눌러주세요.`);
         } catch (err) {
-          NANGMAN.toast('엑셀 파일 분석 실패: ' + err.message);
+          NANGMAN.toast('파일 분석 실패: ' + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1234,8 +1328,8 @@
             ${db.news.map(n => `
               <div class="m-card-item">
                 <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-                  <div><span class="badge badge-blue">${n.category}</span> <span class="badge badge-slate">${n.appScope || 'ALL'}</span></div>
-                  <span style="font-size:11.5px; color:var(--muted-2);">${n.createdAt}</span>
+                  <div><span class="badge badge-blue">${n.category || n.cat || '공지'}</span> <span class="badge badge-slate">${n.appScope || 'ALL'}</span></div>
+                  <span style="font-size:11.5px; color:var(--muted-2);">${n.createdAt || n.date || ''}</span>
                 </div>
                 <strong style="display:block; font-size:15px; margin-bottom:4px;">${n.title}</strong>
                 <p style="font-size:13px; color:var(--text-2); line-height:1.6;">${n.body}</p>
