@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 v3.0 — 전국 도매영업 AX 통합 포털 (BIZ · KIDS · NEW-OPEN · MOVE · GLOBAL)</title>
+  <title>낭만도매 v3.1 — 전국 도매영업 트리플 AX 포털 (BIZ · TOWN · KIDS)</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -104,15 +104,16 @@
       font-size: 13px; line-height: 1.55; color: #EFF6FF;
     }
 
-    .launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .launch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .weapon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .launch-card {
       border-radius: 20px; padding: 20px 22px; color: #fff;
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       box-shadow: 0 12px 32px rgba(11,23,54,0.16); transition: transform .15s;
     }
-    .launch-card:hover { transform: translateY(-2px); }
+    .launch-card:hover { transform: translateY(-3px); }
     .launch-card.biz { background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); }
+    .launch-card.town { background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%); }
     .launch-card.kids { background: linear-gradient(135deg, #07203F 0%, #0369A1 55%, #06B6D4 100%); }
     .launch-card.is-locked { opacity: 0.5; filter: grayscale(0.45); pointer-events: none; }
 
@@ -244,7 +245,7 @@
             <div style="display:flex; align-items:center; gap:11px;">
               <div class="nm-login-logo">NM</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX 포털 v3.0</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX 포털 v3.1</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 플랫폼</span>
               </div>
             </div>
@@ -262,9 +263,9 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div class="nm-login-feature"><strong>🎯 BIZ + 🔥 신규 개업 소호(NEW-OPEN)</strong><br/>반경 내 법인 탐색 & 어제 영업신고 뜬 신규 상가 우리가게패키지 선점</div>
-          <div class="nm-login-feature"><strong>🏘️ 신축 입주 아파트(MOVE) + 🎓 KIDS</strong><br/>입주 D-90 신축 대단지 · 2027 초등 예비소집일 · 제휴처 · 블로그 TOP 10</div>
-          <div class="nm-login-feature"><strong>🌏 외국인 다국어 카드(GLOBAL) + ⚙️ 관리자 센터</strong><br/>6개 국어 매장 즉시 상담 · 초대링크 1클릭 승인 · 전국 POS 일괄 업로드</div>
+          <div class="nm-login-feature"><strong>🎯 낭만도매 BIZ (소규모법인 전용)</strong><br/>법인·소기업 반경 탐색, 지식산업센터, 키맨·영업관리 + 🌏 6개 국어 외국인 카드</div>
+          <div class="nm-login-feature"><strong>🏘️ 낭만도매 TOWN (소호 · 신축입주 전용)</strong><br/>신규 개업 소호(우리가게패키지) · 신축 입주 아파트 레이더 + 🌏 6개 국어 외국인 카드</div>
+          <div class="nm-login-feature"><strong>🎓 낭만도매 KIDS (2027 학사 · 제휴 · 경쟁력)</strong><br/>전국→판매점 상권지도, 2027 예비소집일, 4대 활동, 블로그 TOP 10 + 🌏 외국인 카드</div>
         </div>
       </div>
 
@@ -305,7 +306,7 @@
   <section id="hubView" class="hidden">
     <header class="hub-m-header">
       <div style="display:flex; align-items:center; gap:8px;">
-        <strong style="font-size:15px; font-weight:900;">낭만도매 v3.0</strong>
+        <strong style="font-size:15px; font-weight:900;">낭만도매 v3.1</strong>
         <span id="mCloudDot" class="cloud-dot online"></span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
@@ -321,13 +322,14 @@
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
             <div style="width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg,#2563EB,#0EA5E9); display:grid; place-items:center; font-weight:900; color:#fff;">NM</div>
             <div>
-              <strong style="display:block; font-size:15.5px; font-weight:900; color:#fff;">낭만도매 v3.0</strong>
+              <strong style="display:block; font-size:15.5px; font-weight:900; color:#fff;">낭만도매 v3.1</strong>
               <span style="font-size:10.5px; color:#93C5FD;">전국 도매 AX 플랫폼</span>
             </div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <a href="./biz.html" style="flex:1; padding:6px; border-radius:8px; background:rgba(37,99,235,0.3); border:1px solid rgba(96,165,250,0.4); color:#fff; text-align:center; font-size:11.5px; font-weight:800;">🎯 BIZ</a>
-            <a href="./kids.html" style="flex:1; padding:6px; border-radius:8px; background:rgba(6,182,212,0.25); border:1px solid rgba(56,189,248,0.4); color:#fff; text-align:center; font-size:11.5px; font-weight:800;">🎓 KIDS</a>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
+            <a href="./biz.html" style="padding:6px 4px; border-radius:8px; background:rgba(37,99,235,0.32); border:1px solid rgba(96,165,250,0.4); color:#fff; text-align:center; font-size:11px; font-weight:800;">🎯 BIZ</a>
+            <a href="./town.html" style="padding:6px 4px; border-radius:8px; background:rgba(16,185,129,0.28); border:1px solid rgba(52,211,153,0.42); color:#fff; text-align:center; font-size:11px; font-weight:800;">🏘️ TOWN</a>
+            <a href="./kids.html" style="padding:6px 4px; border-radius:8px; background:rgba(6,182,212,0.25); border:1px solid rgba(56,189,248,0.4); color:#fff; text-align:center; font-size:11px; font-weight:800;">🎓 KIDS</a>
           </div>
         </div>
 
@@ -641,7 +643,7 @@
       `).join('');
 
       const titles = {
-        home: role === 'OWNER' ? '오늘의 우리 동네 돈 되는 기회' : role === 'MARKETER' ? '담당 거래선 · 오늘의 방문 동선' : '전국 도매 관제 듀얼 허브',
+        home: role === 'OWNER' ? '오늘의 우리 동네 돈 되는 기회' : role === 'MARKETER' ? '담당 거래선 · 오늘의 방문 동선' : '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)',
         global: '🌏 외국인 근로자·유학생 6개 국어 즉시 상담 카드 (GLOBAL)',
         owners: '👥 판매점 사장님 초대 링크 · 1클릭 승인 관리',
         tickets: '🎧 1클릭 마케터 SOS · 견적 지원 요청함',
@@ -668,6 +670,7 @@
       const myStore = scopedStores[0] || db.stores[0];
       const briefingLines = NANGMAN.buildStoreBriefing(myStore, db);
       const bizAllowed = isMgr || HUB.user.appBiz !== false;
+      const townAllowed = isMgr || HUB.user.appTown !== false;
       const kidsAllowed = isMgr || HUB.user.appKids !== false;
       const ucrmLink = (myStore && myStore.ucrmUrl) || NANGMAN.getSettings().defaultUcrmUrl;
 
@@ -699,78 +702,86 @@
           </div>
         </div>
 
-        <div class="weapon-grid">
-          <div class="weapon-card">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span class="badge badge-red">🔥 NEW-OPEN · 매일 갱신</span>
-                <strong style="color:var(--red-600); font-size:14px;">${nearOpenings.length}곳 포착</strong>
-              </div>
-              <strong style="display:block; font-size:15.5px; margin-bottom:4px;">신규 개업 소호 선점 레이더</strong>
-              <p style="font-size:12px; color:var(--muted); line-height:1.5;">어제 영업신고 뜬 인테리어 공사 중 가게! 타사 약정 없는 100% 실수요에 <strong>우리가게패키지</strong>를 선점하세요.</p>
-            </div>
-            <a href="./biz.html?tab=newopen" class="btn btn-soft btn-sm btn-full" style="color:var(--red-600); background:#FEF2F2;">🔥 신규 개업 상가 바로 보기 →</a>
-          </div>
-
-          <div class="weapon-card">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span class="badge badge-emerald">🏘️ MOVE · 입주 D-90</span>
-                <strong style="color:var(--emerald-600); font-size:14px;">${nearApts.length}개 단지</strong>
-              </div>
-              <strong style="display:block; font-size:15.5px; margin-bottom:4px;">신축 입주 예정 아파트 레이더</strong>
-              <p style="font-size:12px; color:var(--muted); line-height:1.5;">인터넷·IPTV + 가족결합 + 키즈폰 + 단지상가가 동시에 터지는 황금어장 (대형유통 가전 결합 특화)</p>
-            </div>
-            <a href="./biz.html?tab=move" class="btn btn-soft btn-sm btn-full" style="color:#047857; background:#ECFDF5;">🏘️ 입주 예정 단지 레이더 →</a>
-          </div>
-
-          <div class="weapon-card">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span class="badge badge-blue">🌏 GLOBAL · 6개 국어</span>
-                <strong style="color:var(--indigo-600); font-size:14px;">거점 ${nearGlobals.length}곳</strong>
-              </div>
-              <strong style="display:block; font-size:15.5px; margin-bottom:4px;">외국인 레이더 & 다국어 상담 카드</strong>
-              <p style="font-size:12px; color:var(--muted); line-height:1.5;">베트남·중국·태국·영어·러시아·우즈벡! 손님에게 화면을 바로 보여주며 <strong>U+ 외국인 후불 7종</strong>을 안내하세요.</p>
-            </div>
-            <button type="button" class="btn btn-soft btn-sm btn-full" onclick="setHubTab('global')">🌏 6개 국어 상담 카드 열기 →</button>
-          </div>
-        </div>
-
+        <!-- TRIPLE CORE HUB LAUNCH CARDS (1. BIZ 법인 · 2. TOWN 소호/입주 · 3. KIDS 학사) -->
         <div class="launch-grid">
           <div class="launch-card biz ${!bizAllowed?'is-locked':''}">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span class="badge" style="background:rgba(56,189,248,0.25); color:#BAE6FD;">B2B · 신규개업 · 신축입주 · 외국인</span>
-                <span style="font-size:11.5px; font-weight:800; color:#93C5FD;">${bizAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
+                <span class="badge" style="background:rgba(56,189,248,0.25); color:#BAE6FD;">1. 소규모법인 전용</span>
+                <span style="font-size:11px; font-weight:800; color:#93C5FD;">${bizAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
               </div>
-              <h2 style="font-size:21px; font-weight:900; margin-bottom:5px;">낭만도매 BIZ v3.0</h2>
+              <h2 style="font-size:20px; font-weight:900; margin-bottom:5px;">🎯 낭만도매 BIZ</h2>
               <p style="font-size:12.5px; color:#DBEAFE; line-height:1.55;">
-                실제 카카오맵 통합 기회지도(법인+신규개업+신축입주+외국인), 내 영업장부, 소규모법인 영업관리, 1클릭 마케터 SOS
+                소규모법인·소기업 반경 탐색, 지식산업센터, 의사결정자(키맨), 소규모법인 영업관리 + <strong>🌏 외국인 카드</strong>
               </p>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <a href="./biz.html" class="btn" style="background:#fff; color:#1E3A8A; font-weight:900; padding:9px 16px;">🎯 BIZ 입장 →</a>
-              <span style="font-size:12px; color:#BFDBFE;">거래선 ${db.stores.length}개점 연동</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <a href="./biz.html" class="btn" style="background:#fff; color:#1E3A8A; font-weight:900; padding:9px 15px;">BIZ 입장 →</a>
+              <span style="font-size:11.5px; color:#BFDBFE;">거래선 ${db.stores.length}개점</span>
+            </div>
+          </div>
+
+          <div class="launch-card town ${!townAllowed?'is-locked':''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">2. 소호 · 신축입주 전용</span>
+                <span style="font-size:11px; font-weight:800; color:#D1FAE5;">${townAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
+              </div>
+              <h2 style="font-size:20px; font-weight:900; margin-bottom:5px;">🏘️ 낭만도매 TOWN</h2>
+              <p style="font-size:12.5px; color:#ECFDF5; line-height:1.55;">
+                🔥 신규개업 소호(우리가게패키지) ${nearOpenings.length}곳 · 🏘️ 신축입주 아파트 ${nearApts.length}단지 · 기존소호 + <strong>🌏 외국인 카드</strong>
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <a href="./town.html" class="btn" style="background:#fff; color:#065F46; font-weight:900; padding:9px 15px;">TOWN 입장 →</a>
+              <a href="./town.html?tab=newopen" style="font-size:11.5px; color:#D1FAE5; font-weight:800; text-decoration:underline;">🔥신규개업</a>
+              <a href="./town.html?tab=move" style="font-size:11.5px; color:#D1FAE5; font-weight:800; text-decoration:underline;">🏘️입주단지</a>
             </div>
           </div>
 
           <div class="launch-card kids ${!kidsAllowed?'is-locked':''}">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">2027 학사 · 입주연계 · 경쟁력</span>
-                <span style="font-size:11.5px; font-weight:800; color:#CFFAFE;">${kidsAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
+                <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">3. 2027 학사 · 제휴 · 경쟁력</span>
+                <span style="font-size:11px; font-weight:800; color:#CFFAFE;">${kidsAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
               </div>
-              <h2 style="font-size:21px; font-weight:900; margin-bottom:5px;">낭만도매 KIDS v3.0</h2>
+              <h2 style="font-size:20px; font-weight:900; margin-bottom:5px;">🎓 낭만도매 KIDS</h2>
               <p style="font-size:12.5px; color:#E0F2FE; line-height:1.55;">
-                전국→권역→판매점 통합 상권지도(시·도 필터), 2027 예비소집일 D-Day, 신축입주 키즈 연계, 4대 활동 점검, 블로그 TOP 10
+                전국→판매점 상권지도(시·도 필터), 2027 예비소집일 D-Day, 제휴영업, 4대 활동, 블로그 TOP 10 + <strong>🌏 외국인 카드</strong>
               </p>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <a href="./kids.html" class="btn" style="background:#fff; color:#0369A1; font-weight:900; padding:9px 16px;">🎓 KIDS 입장 →</a>
-              <span style="font-size:12px; color:#CFFAFE;">실시간 활동 관리 연동</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <a href="./kids.html" class="btn" style="background:#fff; color:#0369A1; font-weight:900; padding:9px 15px;">KIDS 입장 →</a>
+              <span style="font-size:11.5px; color:#CFFAFE;">4대 활동 실시간</span>
             </div>
           </div>
+        </div>
+
+        <!-- QUICK ACCESS BAR FOR NEW-OPEN / MOVE / GLOBAL -->
+        <div class="weapon-grid">
+          <a href="./town.html?tab=newopen" class="weapon-card" style="text-decoration:none; color:inherit;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-red">🔥 TOWN · 신규 개업 선점</span>
+              <strong style="color:var(--red-600); font-size:13.5px;">${nearOpenings.length}곳 포착 ›</strong>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">어제 영업신고 뜬 인테리어 중 가게 — 우리가게패키지 100% 실수요</div>
+          </a>
+
+          <a href="./town.html?tab=move" class="weapon-card" style="text-decoration:none; color:inherit;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-emerald">🏘️ TOWN · 신축 입주 레이더</span>
+              <strong style="color:var(--emerald-600); font-size:13.5px;">${nearApts.length}개 단지 ›</strong>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">입주 D-90 대단지 — 인터넷·IPTV·가족결합·키즈폰 동시 공략</div>
+          </a>
+
+          <button type="button" class="weapon-card" style="text-align:left;" onclick="setHubTab('global')">
+            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+              <span class="badge badge-blue">🌏 BIZ·TOWN·KIDS 공통</span>
+              <strong style="color:var(--indigo-600); font-size:13.5px;">6개 국어 카드 ›</strong>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">베트남·중국·태국·영어·러시아·우즈벡 즉시 상담 (3대 앱 모두 내장)</div>
+          </button>
         </div>
 
         ${isMgr ? `
@@ -931,7 +942,7 @@
           <div class="panel">
             <div class="panel-head">
               <div><h3>🏭 전국 주요 외국인 밀집 거점 (${(db.globalHubs||[]).length}곳)</h3><p>산업단지·다문화특구·대학 어학당 공략 포인트</p></div>
-              <a href="./biz.html?tab=global" class="btn btn-soft btn-xs">지도에서 보기 →</a>
+              <a href="./town.html?tab=global" class="btn btn-soft btn-xs">지도에서 보기 →</a>
             </div>
             <div class="panel-body">
               ${(db.globalHubs || []).map(g => `
@@ -1042,13 +1053,14 @@
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>사장님 (생년월일·연락처)</th><th>판매점 · 채널</th><th>BIZ</th><th>KIDS</th><th>상태</th><th>최근 접속</th><th>관리</th></tr></thead>
+                <thead><tr><th>사장님 (생년월일·연락처)</th><th>판매점 · 채널</th><th>BIZ</th><th>TOWN</th><th>KIDS</th><th>상태</th><th>최근 접속</th><th>관리</th></tr></thead>
                 <tbody>
                   ${list.map(o => `
                     <tr>
                       <td><strong>${o.name}</strong><div style="font-size:11px; color:var(--muted);">${o.dob} · ${o.phone}</div></td>
                       <td><strong>${o.storeName}</strong><div style="font-size:11px; color:var(--muted);">${o.channel} · 담당 ${o.marketerName}</div></td>
                       <td><button type="button" class="btn btn-xs ${o.appBiz?'btn-primary':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','appBiz')">${o.appBiz?'ON':'OFF'}</button></td>
+                      <td><button type="button" class="btn btn-xs ${o.appTown!==false?'btn-primary':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','appTown')">${o.appTown!==false?'ON':'OFF'}</button></td>
                       <td><button type="button" class="btn btn-xs ${o.appKids?'btn-primary':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','appKids')">${o.appKids?'ON':'OFF'}</button></td>
                       <td><button type="button" class="btn btn-xs ${o.active?'btn-soft':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','active')">${o.active?'활성':'중지'}</button></td>
                       <td style="font-size:11.5px; color:var(--muted);">${o.lastLogin || '-'}<br/>7일 ${o.visits7d || 0}회</td>
@@ -1082,7 +1094,7 @@
         id: 'ow_' + Date.now(), name: r.name, dob: r.dob, phone: r.phone,
         storeCode: r.storeCode, storeName: r.storeName, channel: r.channel, address: st.addr || '',
         marketerId: r.marketerId || HUB.user.id, marketerName: r.marketerName || HUB.user.name,
-        appBiz: true, appKids: true, active: true, lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
+        appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
       };
       try {
         await NANGMAN.cloudUpsertOwner(owner);
@@ -1117,9 +1129,10 @@
               ${scopedStores.map(s => `<option value="${s.code}">[${s.sido} ${s.sigungu}] ${s.name}</option>`).join('')}
             </select>
           </div>
-          <div style="display:flex; gap:16px; margin-bottom:14px; font-size:13px; font-weight:700;">
-            <label><input type="checkbox" id="aoBiz" checked /> 🎯 BIZ 허용</label>
-            <label><input type="checkbox" id="aoKids" checked /> 🎓 KIDS 허용</label>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; font-size:13px; font-weight:700;">
+            <label><input type="checkbox" id="aoBiz" checked /> 🎯 BIZ(법인)</label>
+            <label><input type="checkbox" id="aoTown" checked /> 🏘️ TOWN(소호·입주)</label>
+            <label><input type="checkbox" id="aoKids" checked /> 🎓 KIDS(학사)</label>
           </div>
           <button type="submit" class="btn btn-primary btn-full">☁️ Supabase 즉시 등록</button>
         </form>
@@ -1136,7 +1149,7 @@
         phone: NANGMAN.cleanPhone(document.getElementById('aoPhone').value),
         storeCode: st.code, storeName: st.name, channel: st.channel, address: st.addr,
         marketerId: HUB.user.id, marketerName: st.marketer || HUB.user.name,
-        appBiz: document.getElementById('aoBiz').checked, appKids: document.getElementById('aoKids').checked,
+        appBiz: document.getElementById('aoBiz').checked, appTown: document.getElementById('aoTown').checked, appKids: document.getElementById('aoKids').checked,
         active: true, lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
       };
       try {
@@ -1961,7 +1974,7 @@
               ownerBatch.push({
                 id: `ow_${r.code.replace(/[^a-zA-Z0-9]/g, '')}`, name: r.ownerName, dob: r.ownerDob, phone: r.ownerPhone,
                 storeCode: r.code, storeName: r.name, channel: r.channel, address: r.addr,
-                marketerId: HUB.user.id, marketerName: r.marketer, appBiz: true, appKids: true, active: true,
+                marketerId: HUB.user.id, marketerName: r.marketer, appBiz: true, appTown: true, appKids: true, active: true,
                 lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
               });
             }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v3.0 — 법인 · 신규개업 · 신축입주 · 외국인 영업 플랫폼</title>
+  <title>낭만도매 BIZ v3.1 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -26,14 +26,14 @@
       color: #fff; font-weight: 900; font-size: 13px; display: grid; place-items: center;
       box-shadow: 0 6px 16px rgba(37,99,235,0.45);
     }
-    .bz-hub-links { display: flex; gap: 5px; margin-bottom: 12px; }
+    .bz-hub-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 12px; }
     .bz-hub-pill {
-      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 6px 8px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 4px; border-radius: 8px;
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
-      color: #CBD5E1; font-size: 11px; font-weight: 700; transition: all .15s;
+      color: #CBD5E1; font-size: 10.5px; font-weight: 800; transition: all .15s;
     }
-    .bz-hub-pill:hover { background: rgba(59,130,246,0.28); color: #fff; }
+    .bz-hub-pill:hover { background: rgba(59,130,246,0.3); color: #fff; }
     .bz-base-store-card {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       background: rgba(37,99,235,0.18); border: 1px solid rgba(96,165,250,0.32);
@@ -54,12 +54,7 @@
       background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
       color: #fff; font-weight: 800; box-shadow: 0 6px 16px rgba(29,78,216,0.4);
     }
-    .bz-nav-tag {
-      margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 99px;
-      background: #0EA5E9; color: #fff;
-    }
-    .bz-nav-tag.hot { background: #EF4444; }
-    .bz-nav-tag.move { background: #10B981; }
+    .bz-nav-tag { margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 99px; background: #0EA5E9; color: #fff; }
     .bz-side-footer {
       padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08);
       background: rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px;
@@ -74,9 +69,7 @@
     }
     .bz-detail.is-hidden { display: none; }
     .bz-detail-scroll { flex: 1; overflow-y: auto; }
-    .bz-detail-hero {
-      padding: 18px 20px 20px; background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); color: #fff;
-    }
+    .bz-detail-hero { padding: 18px 20px 20px; background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); color: #fff; }
     .bz-detail-hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .bz-detail-icon-btn { padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; font-weight: 700; }
 
@@ -100,8 +93,7 @@
     .bz-chip:hover { border-color: var(--blue-400); color: var(--blue-600); }
     .bz-chip.on-navy { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
     .bz-chip.on-blue { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
-    .bz-chip.on-red { background: #DC2626; border-color: #DC2626; color: #fff; }
-    .bz-chip.on-emerald { background: #059669; border-color: #059669; color: #fff; }
+    .bz-chip.on-cyan { background: var(--cyan-600); border-color: var(--cyan-600); color: #fff; }
     .bz-chip.on-purple { background: #7C3AED; border-color: #7C3AED; color: #fff; }
 
     .bz-map-wrap {
@@ -134,9 +126,7 @@
     }
     .km-pin-circle.t-corp { background: #1D4ED8; }
     .km-pin-circle.t-small { background: #0284C7; }
-    .km-pin-circle.t-soho { background: #4338CA; }
-    .km-pin-circle.t-newopen { background: #DC2626; }
-    .km-pin-circle.t-move { background: #059669; }
+    .km-pin-circle.t-kic { background: #0F172A; border-color: #38BDF8; }
     .km-pin-circle.t-global { background: #7C3AED; }
     .km-pin-tag {
       margin-top: 2px; padding: 2px 7px; border-radius: 7px;
@@ -196,28 +186,30 @@
 </head>
 <body>
   <header class="bz-m-header">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <a href="./index.html" style="padding:5px 9px; border-radius:8px; background:rgba(255,255,255,0.14); font-size:11.5px; font-weight:700;">← 허브</a>
-      <strong style="font-size:14.5px; font-weight:900;">낭만도매 BIZ</strong>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <a href="./index.html" style="padding:5px 8px; border-radius:8px; background:rgba(255,255,255,0.14); font-size:11px; font-weight:700;">← 허브</a>
+      <strong style="font-size:14px; font-weight:900;">🎯 BIZ (법인)</strong>
     </div>
-    <button type="button" onclick="openBaseStoreModal()" style="max-width:52%; padding:5px 10px; border-radius:9px; background:rgba(37,99,235,0.45); border:1px solid rgba(96,165,250,0.45); color:#fff; font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-      🏬 <span id="mBaseStoreName">-</span> ▾
-    </button>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="./town.html" style="padding:5px 8px; border-radius:8px; background:rgba(16,185,129,0.4); font-size:11px; font-weight:800;">🏘️ TOWN</a>
+      <button type="button" onclick="openBaseStoreModal()" style="max-width:130px; padding:5px 8px; border-radius:8px; background:rgba(37,99,235,0.45); color:#fff; font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🏬 <span id="mBaseStoreName">-</span></button>
+    </div>
   </header>
 
   <div class="bz-app">
     <aside class="bz-sidebar">
       <div class="bz-side-head">
         <button type="button" class="bz-brand-btn" onclick="setMenu('biz')">
-          <div class="bz-logo">NM</div>
+          <div class="bz-logo">BZ</div>
           <div>
-            <strong style="display:block; font-size:15.5px; font-weight:900; color:#fff;">낭만도매 BIZ v3.0</strong>
-            <span style="display:block; font-size:10px; color:#93C5FD; font-weight:600;">법인·신규개업·입주·외국인</span>
+            <strong style="display:block; font-size:15.5px; font-weight:900; color:#fff;">낭만도매 BIZ</strong>
+            <span style="display:block; font-size:10px; color:#93C5FD; font-weight:600;">소규모법인 · 기업영업 전용</span>
           </div>
         </button>
         <div class="bz-hub-links">
-          <a href="./index.html" class="bz-hub-pill">← 포털 허브</a>
-          <a href="./kids.html" class="bz-hub-pill">🎓 KIDS 전환</a>
+          <a href="./index.html" class="bz-hub-pill">← 허브</a>
+          <a href="./town.html" class="bz-hub-pill" style="background:rgba(16,185,129,0.22); color:#A7F3D0;">🏘️ TOWN</a>
+          <a href="./kids.html" class="bz-hub-pill" style="background:rgba(6,182,212,0.22); color:#BAE6FD;">🎓 KIDS</a>
         </div>
         <button type="button" class="bz-base-store-card" onclick="openBaseStoreModal()">
           <small><span>📍 기준 거래선 (시·도 검색)</span><span>변경 ▾</span></small>
@@ -257,33 +249,32 @@
 
     const INDUSTRIES = [
       { code: 'manufacturing', label: '제조·공장' },
-      { code: 'construction', label: '건설·인테리어' },
-      { code: 'it', label: 'IT·소프트웨어' },
       { code: 'logistics', label: '물류·운송' },
-      { code: 'retail', label: '도소매·유통' },
-      { code: 'food', label: '음식점·카페' },
-      { code: 'medical', label: '병의원·요양' },
-      { code: 'education', label: '교육·보육' },
-      { code: 'professional', label: '세무·법률·전문' },
-      { code: 'lodging', label: '숙박·레저' }
+      { code: 'it', label: 'IT·소프트웨어' },
+      { code: 'construction', label: '건설·엔지니어링' },
+      { code: 'retail', label: '도매·유통법인' },
+      { code: 'medical', label: '병의원·의료법인' },
+      { code: 'professional', label: '세무·법무·전문법인' }
     ];
-    const SIZES = ['5인 미만', '5~9인', '10~49인', '50~99인', '100인+', '미확인'];
+    const SIZES = ['5~9인', '10~49인', '50~99인', '100인+', '미확인'];
 
     function createExtSeed() {
       const db = NANGMAN.getDB();
       return {
         stores: db.stores.map(s => ({ ...s, fav: Boolean(s.must) })),
         leads: [
-          { id: 'bz01', bizNo: '128-86-41205', name: '(주)한빛정밀기계', type: '법인', indCode: 'manufacturing', industry: '제조·공장', size: '10~49인', addr: '경기도 파주시 와동동 1480-2', lat: 37.7168, lng: 126.7555, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['법인폰 15회선', '기업인터넷'], fav: true, custom: false, keyman: { name: '박성철', role: '경영지원 팀장', phone: '010-5512-8841' }, nextDate: '2026-12-24', logs: [{ id: 'lg1', date: '2026-12-22 14:20', method: '방문', writer: '최민수', note: '타사 15회선 1월 약정 만료 확인, 법인 견적 요청.' }] },
-          { id: 'bz02', bizNo: '128-91-77340', name: '운정바른정형외과의원', type: '소기업', indCode: 'medical', industry: '병의원·요양', size: '10~49인', addr: '경기도 파주시 목동동 937', lat: 37.7095, lng: 126.7580, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['기업전화 8대', 'CCTV 결합'], fav: true, custom: false, keyman: { name: '김은주', role: '원무과장', phone: '010-8834-1290' }, nextDate: '2026-12-29', logs: [{ id: 'lg2', date: '2026-12-23 16:10', method: '방문', writer: '최민수', note: '1월 확장 이전 시 인터넷·기업전화·CCTV 일괄 견적 희망.' }] },
+          { id: 'bz01', bizNo: '128-86-41205', name: '(주)한빛정밀기계', type: '법인', indCode: 'manufacturing', industry: '제조·공장', size: '10~49인', addr: '경기도 파주시 와동동 1480-2', lat: 37.7168, lng: 126.7555, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['법인폰 15회선', '기업인터넷'], fav: true, custom: false, keyman: { name: '박성철', role: '경영지원 팀장', phone: '010-5512-8841' }, nextDate: '2026-12-24', logs: [{ id: 'lg1', date: '2026-12-22 14:20', method: '방문', writer: '최민수', note: '타사 15회선 1월 약정 만료 확인, 법인 결합 견적 요청.' }] },
+          { id: 'bz02', bizNo: '128-91-77340', name: '운정바른정형외과의원', type: '소기업', indCode: 'medical', industry: '병의원·의료법인', size: '10~49인', addr: '경기도 파주시 목동동 937', lat: 37.7095, lng: 126.7580, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['기업전화 8대', '전용회선'], fav: true, custom: false, keyman: { name: '김은주', role: '원무과장', phone: '010-8834-1290' }, nextDate: '2026-12-29', logs: [{ id: 'lg2', date: '2026-12-23 16:10', method: '방문', writer: '최민수', note: '1월 확장 이전 시 기업전화·전용회선 일괄 견적 희망.' }] },
           { id: 'bz03', bizNo: '128-81-55201', name: '(주)넥스트로지스 물류', type: '법인', indCode: 'logistics', industry: '물류·운송', size: '50~99인', addr: '경기도 파주시 문발동 511', lat: 37.7215, lng: 126.7410, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['법인폰 30회선', '차량관제 IoT'], fav: true, custom: false, keyman: { name: '이정훈', role: '물류총괄 이사', phone: '010-4120-9910' }, nextDate: '2026-12-23', logs: [{ id: 'lg3', date: '2026-12-20 11:30', method: '전화', writer: '김도현', note: '배송 차량 24대 관제 IoT + 법인폰 동시 제안 요청.' }] },
-          { id: 'bz04', bizNo: '311-08-65421', name: '카페 로스터리 블루', type: '소상공인', indCode: 'food', industry: '음식점·카페', size: '5인 미만', addr: '경기도 파주시 와동동 1428', lat: 37.7121, lng: 126.7538, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['우리가게패키지', '테이블오더'], fav: false, custom: false, keyman: null, nextDate: '', logs: [] },
-          { id: 'bz05', bizNo: '128-87-22014', name: '(주)그린패키지 유통', type: '법인', indCode: 'retail', industry: '도소매·유통', size: '100인+', addr: '경기도 파주시 교하동 418', lat: 37.7250, lng: 126.7365, storeCode: 'LR-20105', channel: '대형유통(이마트·삼성)', marketer: '박서연', tags: ['대규모 법인폰', '전용회선'], fav: true, custom: false, keyman: { name: '한상우', role: '총무부장', phone: '010-6321-4090' }, nextDate: '2026-12-22', logs: [{ id: 'lg4', date: '2026-12-19 10:15', method: '방문', writer: '윤성호', note: '이마트 킨텍스점 연계 법인 특판 제안서 전달.' }] }
+          { id: 'bz04', bizNo: '619-88-01924', name: '클라우드랩 소프트(주)', type: '법인', indCode: 'it', industry: 'IT·소프트웨어', size: '10~49인', addr: '경기도 파주시 야당동 1074', lat: 37.7202, lng: 126.7510, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['기업기가인터넷', '법인태블릿'], fav: false, custom: false, keyman: null, nextDate: '2026-12-31', logs: [] },
+          { id: 'bz05', bizNo: '128-87-22014', name: '(주)그린패키지 유통', type: '법인', indCode: 'retail', industry: '도매·유통법인', size: '100인+', addr: '경기도 파주시 교하동 418', lat: 37.7250, lng: 126.7365, storeCode: 'LR-20105', channel: '대형유통(이마트·삼성)', marketer: '박서연', tags: ['대규모 법인폰', '전용회선'], fav: true, custom: false, keyman: { name: '한상우', role: '총무부장', phone: '010-6321-4090' }, nextDate: '2026-12-22', logs: [{ id: 'lg4', date: '2026-12-19 10:15', method: '방문', writer: '윤성호', note: '이마트 킨텍스점 연계 법인 특판 제안서 전달.' }] },
+          { id: 'bz06', bizNo: '128-86-99102', name: '세무법인 다온', type: '소기업', indCode: 'professional', industry: '세무·법무·전문법인', size: '5~9인', addr: '경기도 파주시 와동동 1304', lat: 37.7155, lng: 126.7680, storeCode: 'DM-10421', channel: '수도권 판매점', marketer: '김도현', tags: ['기업전화 6대', '팩스결합'], fav: true, custom: true, keyman: { name: '정수현', role: '대표 세무사', phone: '010-7741-3302' }, nextDate: '2026-12-28', logs: [] }
         ],
         kics: [
-          { id: 'kic1', region: '수도권', name: '파주 운정 테크노밸리 지식산업센터', addr: '경기도 파주시 연다산동 일원', companies: 312, vacantRate: '8%', target: '신규 입주 IT·제조 법인 인터넷/법인폰 일괄 수주' },
-          { id: 'kic2', region: '수도권', name: '고양 향동 GL메트로시티', addr: '경기도 고양시 덕양구 향동동', companies: 485, vacantRate: '11%', target: '스타트업·유통 법인 우리가게패키지 집중 공략' },
-          { id: 'kic3', region: '영남권', name: '부산 센텀시티 큐비e센텀', addr: '부산광역시 해운대구 센텀중앙로', companies: 290, vacantRate: '6%', target: 'IT·무역 법인 전용회선 및 법인폰 특판' }
+          { id: 'kic1', region: '수도권', name: '파주 운정 테크노밸리 지식산업센터', addr: '경기도 파주시 연다산동 일원', companies: 312, vacantRate: '8%', lat: 37.7240, lng: 126.7320, target: '신규 입주 IT·제조 법인 인터넷/법인폰 일괄 수주' },
+          { id: 'kic2', region: '수도권', name: '고양 향동 GL메트로시티', addr: '경기도 고양시 덕양구 향동동', companies: 485, vacantRate: '11%', lat: 37.6015, lng: 126.8920, target: '스타트업·유통 법인 기업전용회선 집중 공략' },
+          { id: 'kic3', region: '영남권', name: '부산 센텀시티 큐비e센텀', addr: '부산광역시 해운대구 센텀중앙로', companies: 290, vacantRate: '6%', lat: 35.1742, lng: 129.1260, target: 'IT·무역 법인 전용회선 및 법인폰 특판' },
+          { id: 'kic4', region: '충청권', name: '천안 아산 KTX역세권 지식산업센터', addr: '충청남도 아산시 배방읍 장재리', companies: 245, vacantRate: '9%', lat: 36.7945, lng: 127.1045, target: '제조·부품 협력사 법인회선 일괄 유치' }
         ]
       };
     }
@@ -298,30 +289,20 @@
     function saveExt(ext) { localStorage.setItem(EXT_KEY, JSON.stringify(ext)); }
 
     const APP = {
-      menu: 'biz', // biz | newopen | move | global | ledger | mgmt
+      menu: 'biz', // biz | kic | ledger | mgmt | global
       viewMode: 'map',
       baseStoreCode: 'DM-10421',
       radius: 3000,
       type: '전체',
       industry: '',
       search: '',
-      // Map Overlay Layer Toggles
-      layerNewOpen: true,
-      layerMoveIn: true,
+      layerKic: true,
       layerGlobal: false,
-      // New-Open / Move / Global Filters
-      noCat: '전체',
-      noSido: '전체',
-      mvSido: '전체',
-      mvChannelMode: 'retail', // retail | large
+      kicRegion: '전체',
+      ledgerTab: 'fav', // fav | add
+      mgmtTab: 'org', // org | leads | overdue | industry
       glLang: 'vi',
       glBig: false,
-      // Ledger (관심 + 직접등록 + 지산 통합)
-      ledgerTab: 'fav', // fav | add | kic
-      // Mgmt
-      mgmtTab: 'org',
-      mgmtSearch: '',
-      // Base Store Modal Hierarchical Filter
       pickerSido: '전체',
       pickerSigungu: '전체',
       pickerSearch: '',
@@ -338,7 +319,7 @@
       if (!user) return;
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
-      if (['biz','newopen','move','global','ledger','mgmt'].includes(tabParam)) APP.menu = tabParam;
+      if (['biz','kic','ledger','mgmt','global'].includes(tabParam)) APP.menu = tabParam;
 
       let ext = getExt();
       if (user.role === 'OWNER' && user.storeCode) {
@@ -364,12 +345,13 @@
     }
 
     function setMenu(m) {
-      APP.menu = m;
-      APP.detail = null;
-      APP.kakaoMap = null;
+      APP.menu = m; APP.detail = null; APP.kakaoMap = null;
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function setGlobalLang(code) { APP.glLang = code; renderAll(); }
+    function toggleGlobalBig() { APP.glBig = !APP.glBig; renderAll(); }
 
     function getEnrichedLeads(ext) {
       const base = getBaseStore(ext);
@@ -389,43 +371,40 @@
 
     function renderAll() {
       const ext = getExt();
-      const db = NANGMAN.getDB();
       const base = getBaseStore(ext);
       document.getElementById('pcBaseStoreName').textContent = `🏬 ${base.name} (${base.sido})`;
       document.getElementById('mBaseStoreName').textContent = base.name;
-
-      renderSidebar(ext, db);
+      renderSidebar(ext);
       renderMobileBottom();
-      renderCenter(ext, db);
-      renderDetail(ext, db);
+      renderCenter(ext);
+      renderDetail(ext);
     }
 
-    function renderSidebar(ext, db) {
+    function renderSidebar(ext) {
       const isMgr = user.role !== 'OWNER';
       const items = [
-        { key: 'biz', icon: '🎯', label: 'BIZ 통합 기회지도' },
-        { key: 'newopen', icon: '🔥', label: '신규 개업 소호', tag: (db.newOpenings||[]).length, cls: 'hot' },
-        { key: 'move', icon: '🏘️', label: '신축 입주 아파트', tag: (db.moveInApts||[]).length, cls: 'move' },
-        { key: 'global', icon: '🌏', label: '외국인 · 다국어 카드' },
-        { key: 'ledger', icon: '📋', label: '내 영업장부 (등록·지산)', tag: ext.leads.filter(l=>l.fav).length || '' },
-        { key: 'mgmt', icon: '📊', label: isMgr ? '소규모법인 영업관리' : '내 영업 현황' }
+        { key: 'biz', icon: '🎯', label: '소규모법인 기회지도' },
+        { key: 'kic', icon: '🏢', label: '지식산업센터', tag: ext.kics.length },
+        { key: 'ledger', icon: '📋', label: '법인 영업장부 · 등록', tag: ext.leads.filter(l=>l.fav).length || '' },
+        { key: 'mgmt', icon: '📊', label: isMgr ? '소규모법인 영업관리' : '내 법인 실적' },
+        { key: 'global', icon: '🌏', label: '외국인 다국어 카드', tag: '6개어' }
       ];
       document.getElementById('pcSidebarNav').innerHTML = items.map(it => `
         <button type="button" class="bz-nav-btn ${APP.menu===it.key?'is-active':''}" onclick="setMenu('${it.key}')">
           <span style="width:20px; text-align:center;">${it.icon}</span>
           <span>${it.label}</span>
-          ${it.tag ? `<span class="bz-nav-tag ${it.cls||''}">${it.tag}</span>` : ''}
+          ${it.tag ? `<span class="bz-nav-tag">${it.tag}</span>` : ''}
         </button>
       `).join('');
     }
 
     function renderMobileBottom() {
       const tabs = [
-        { key: 'biz', icon: '🎯', label: '지도' },
-        { key: 'newopen', icon: '🔥', label: '신규개업' },
-        { key: 'move', icon: '🏘️', label: '신축입주' },
-        { key: 'global', icon: '🌏', label: '외국인' },
-        { key: 'ledger', icon: '📋', label: '장부' }
+        { key: 'biz', icon: '🎯', label: '법인지도' },
+        { key: 'kic', icon: '🏢', label: '지산센터' },
+        { key: 'ledger', icon: '📋', label: '장부' },
+        { key: 'mgmt', icon: '📊', label: '영업관리' },
+        { key: 'global', icon: '🌏', label: '외국인' }
       ];
       document.getElementById('mBottomTabs').innerHTML = tabs.map(t => `
         <button type="button" class="m-tab-btn ${APP.menu===t.key?'is-active':''}" onclick="setMenu('${t.key}')">
@@ -435,55 +414,49 @@
       `).join('');
     }
 
-    function renderCenter(ext, db) {
+    function renderCenter(ext) {
       const el = document.getElementById('bzCenter');
-      if (APP.menu === 'biz') renderBizMain(ext, db, el);
-      else if (APP.menu === 'newopen') renderNewOpenMain(ext, db, el);
-      else if (APP.menu === 'move') renderMoveMain(ext, db, el);
-      else if (APP.menu === 'global') renderGlobalMain(ext, db, el);
-      else if (APP.menu === 'ledger') renderLedgerMain(ext, db, el);
-      else if (APP.menu === 'mgmt') renderMgmtMain(ext, db, el);
+      if (APP.menu === 'biz') renderBizMain(ext, el);
+      else if (APP.menu === 'kic') renderKicMain(ext, el);
+      else if (APP.menu === 'ledger') renderLedgerMain(ext, el);
+      else if (APP.menu === 'mgmt') renderMgmtMain(ext, el);
+      else if (APP.menu === 'global') {
+        el.innerHTML = NANGMAN.buildGlobalSectionHTML({ lang: APP.glLang, bigMode: APP.glBig, context: 'biz', baseStore: getBaseStore(ext) });
+      }
     }
 
-    /* ================= 1. BIZ UNIFIED OPPORTUNITY MAP ================= */
-    function renderBizMain(ext, db, el) {
+    /* ================= 1. 소규모법인 전용 기회지도 ================= */
+    function renderBizMain(ext, el) {
       const base = getBaseStore(ext);
-      const leads = getFilteredBizLeads(ext);
-
       el.innerHTML = `
         <div class="bz-controls">
           <div class="bz-search-row">
             <div class="bz-search-box">
               <span>🔍</span>
-              <input placeholder="법인·업체명·업종·주소 검색" value="${APP.search}" oninput="APP.search=this.value; renderBizResultsOnly();" />
+              <input placeholder="법인명 · 소기업명 · 업종 · 주소 검색" value="${APP.search}" oninput="APP.search=this.value; renderBizResultsOnly();" />
             </div>
             <div class="view-toggle-group">
               <button type="button" class="view-toggle-btn ${APP.viewMode==='list'?'is-active':''}" onclick="APP.viewMode='list'; APP.kakaoMap=null; renderAll();">목록</button>
               <button type="button" class="view-toggle-btn ${APP.viewMode==='map'?'is-active':''}" onclick="APP.viewMode='map'; APP.kakaoMap=null; renderAll();">지도</button>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportRadiusCSV()">CSV</button>
-          </div>
-
-          <!-- One-Click Presets (Absorbed 이달의 추천) -->
-          <div class="bz-filter-line">
-            <span class="bz-filter-label">추천</span>
-            <button type="button" class="bz-chip on-red" onclick="setMenu('newopen')">🔥 신규개업 선점</button>
-            <button type="button" class="bz-chip on-emerald" onclick="setMenu('move')">🏘️ 신축입주 단지</button>
-            <button type="button" class="bz-chip" onclick="APP.industry='manufacturing'; APP.radius=3000; renderAll();">🏭 약정만료 제조법인</button>
-            <button type="button" class="bz-chip" onclick="APP.industry='medical'; APP.radius=3000; renderAll();">🏥 병의원 소호패키지</button>
-            <button type="button" class="bz-chip" onclick="APP.industry=''; APP.type='전체'; APP.radius=3000; renderAll();">전체 초기화</button>
+            <a href="./town.html" class="btn btn-soft btn-sm" style="color:#065F46; background:#ECFDF5;">🏘️ 소호·아파트는 TOWN으로 →</a>
           </div>
 
           <div class="bz-filter-line">
             <span class="bz-filter-label">반경</span>
-            ${[1000, 2000, 3000, 5000].map(r => `
-              <button type="button" class="bz-chip ${APP.radius===r?'on-navy':''}" onclick="APP.radius=${r}; renderAll();">${r/1000}km</button>
-            `).join('')}
+            ${[1000, 2000, 3000, 5000].map(r => `<button type="button" class="bz-chip ${APP.radius===r?'on-navy':''}" onclick="APP.radius=${r}; renderAll();">${r/1000}km</button>`).join('')}
             <span style="width:1px; height:16px; background:var(--line); margin:0 3px;"></span>
-            <span class="bz-filter-label">레이어</span>
-            <button type="button" class="bz-chip ${APP.layerNewOpen?'on-red':''}" onclick="APP.layerNewOpen=!APP.layerNewOpen; renderAll();">🔥 신규개업 ${APP.layerNewOpen?'ON':'OFF'}</button>
-            <button type="button" class="bz-chip ${APP.layerMoveIn?'on-emerald':''}" onclick="APP.layerMoveIn=!APP.layerMoveIn; renderAll();">🏘️ 신축입주 ${APP.layerMoveIn?'ON':'OFF'}</button>
-            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();">🌏 외국인거점 ${APP.layerGlobal?'ON':'OFF'}</button>
+            <span class="bz-filter-label">유형</span>
+            ${['전체','법인','소기업'].map(t => `<button type="button" class="bz-chip ${APP.type===t?'on-blue':''}" onclick="APP.type='${t}'; renderAll();">${t}</button>`).join('')}
+            <span style="width:1px; height:16px; background:var(--line); margin:0 3px;"></span>
+            <span class="bz-filter-label">업종</span>
+            <select class="input input-sm" style="width:auto; height:30px; border-radius:99px; font-size:12px;" onchange="APP.industry=this.value; renderAll();">
+              <option value="">전체 법인 업종</option>
+              ${INDUSTRIES.map(i => `<option value="${i.code}" ${APP.industry===i.code?'selected':''}>${i.label}</option>`).join('')}
+            </select>
+            <button type="button" class="bz-chip ${APP.layerKic?'on-cyan':''}" onclick="APP.layerKic=!APP.layerKic; renderAll();">🏢 지산센터 ${APP.layerKic?'ON':'OFF'}</button>
+            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();">🌏 외국인산단 ${APP.layerGlobal?'ON':'OFF'}</button>
           </div>
         </div>
         <div id="bizResultsSlot" style="flex:1; display:flex; flex-direction:column;"></div>
@@ -493,7 +466,6 @@
 
     function renderBizResultsOnly() {
       const ext = getExt();
-      const db = NANGMAN.getDB();
       const base = getBaseStore(ext);
       const leads = getFilteredBizLeads(ext);
       const slot = document.getElementById('bizResultsSlot');
@@ -504,30 +476,30 @@
           <div class="bz-map-wrap">
             <div id="kakaoMapCanvas"></div>
             <div class="bz-map-float-top">
-              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;">🏬 ${base.name} (${base.sido} ${base.sigungu}) · 법인 ${leads.length}건</span>
+              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;">🎯 ${base.name} (${base.sido} ${base.sigungu}) · 소규모법인 ${leads.length}개사</span>
               <button type="button" class="btn btn-primary btn-xs" onclick="openBaseStoreModal()">시·도 / 기준매장 변경</button>
             </div>
             <div class="bz-map-legend">
-              <strong>통합 레이더 범례</strong>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; font-size:10.5px; font-weight:800;">
-                <span style="color:#1D4ED8;">● 법인·소호</span>
-                <span style="color:#DC2626;">● 🔥 신규개업</span>
-                <span style="color:#059669;">● 🏘️ 신축입주</span>
-                <span style="color:#7C3AED;">● 🌏 외국인</span>
+              <strong>BIZ 법인 레이더 범례</strong>
+              <div style="display:flex; gap:9px; margin-top:4px; font-size:10.5px; font-weight:800;">
+                <span style="color:#1D4ED8;">● 법인(10인+)</span>
+                <span style="color:#0284C7;">● 소기업</span>
+                <span style="color:#0F172A;">● 🏢 지산센터</span>
+                <span style="color:#7C3AED;">● 🌏 외국인산단</span>
               </div>
             </div>
             <button type="button" class="bz-map-loc-btn" onclick="moveToMyLocation()">◎ 내 위치</button>
           </div>
         `;
-        mountKakaoBizMap(ext, db, base, leads);
+        mountKakaoBizMap(ext, base, leads);
       } else {
         slot.innerHTML = leads.length === 0
-          ? '<div class="panel" style="padding:48px; text-align:center; color:var(--muted);">반경 내 법인 데이터가 없습니다. 반경을 5km로 넓히거나 상단 [🔥 신규개업]·[🏘️ 신축입주] 탭을 확인해 보세요.</div>'
+          ? '<div class="panel" style="padding:48px; text-align:center; color:var(--muted);">반경 내 법인 데이터가 없습니다. 반경을 5km로 넓히거나 업체를 직접 등록해 보세요.</div>'
           : `<div class="bz-feed-list">${leads.map(l => buildLeadCardHTML(l)).join('')}</div>`;
       }
     }
 
-    function mountKakaoBizMap(ext, db, base, leads) {
+    function mountKakaoBizMap(ext, base, leads) {
       NANGMAN.loadKakaoMap((maps) => {
         const box = document.getElementById('kakaoMapCanvas');
         if (!box) return;
@@ -543,248 +515,55 @@
         baseEl.textContent = `🏬 ${base.name}`;
         new maps.CustomOverlay({ position: center, content: baseEl, yAnchor: 1.15, zIndex: 12 }).setMap(map);
 
-        // BIZ Leads
         leads.forEach(l => {
           const el = document.createElement('div');
           el.className = 'km-pin-wrap';
           el.innerHTML = `<div class="km-pin-circle ${l.type==='법인'?'t-corp':'t-small'}">${l.type.slice(0,1)}</div><div class="km-pin-tag">${l.name}</div>`;
           el.onclick = () => openDetail('lead', l.id);
-          new maps.CustomOverlay({ position: new maps.LatLng(l.lat, l.lng), content: el, yAnchor: 0.85, zIndex: 6 }).setMap(map);
+          new maps.CustomOverlay({ position: new maps.LatLng(l.lat, l.lng), content: el, yAnchor: 0.85, zIndex: 7 }).setMap(map);
         });
 
-        // NEW-OPEN Layer
-        if (APP.layerNewOpen) {
-          (db.newOpenings || []).forEach(no => {
-            const d = NANGMAN.calcDist(base.lat, base.lng, no.lat, no.lng);
-            if (d > APP.radius * 2 && no.sido !== base.sido) return;
+        if (APP.layerKic) {
+          ext.kics.forEach(k => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-newopen">신</div><div class="km-pin-tag" style="border-color:#FCA5A5; color:#991B1B;">🔥 ${no.name}</div>`;
-            el.onclick = () => openDetail('newopen', no.id);
-            new maps.CustomOverlay({ position: new maps.LatLng(no.lat, no.lng), content: el, yAnchor: 0.85, zIndex: 9 }).setMap(map);
+            el.innerHTML = `<div class="km-pin-circle t-kic">산</div><div class="km-pin-tag">🏢 ${k.name} (${k.companies}사)</div>`;
+            el.onclick = () => openDetail('kic', k.id);
+            new maps.CustomOverlay({ position: new maps.LatLng(k.lat, k.lng), content: el, yAnchor: 0.85, zIndex: 8 }).setMap(map);
           });
         }
 
-        // MOVE-IN Layer
-        if (APP.layerMoveIn) {
-          (db.moveInApts || []).forEach(mv => {
-            const d = NANGMAN.calcDist(base.lat, base.lng, mv.lat, mv.lng);
-            if (d > APP.radius * 3 && mv.sido !== base.sido) return;
-            const el = document.createElement('div');
-            el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-move">입</div><div class="km-pin-tag" style="border-color:#6EE7B7; color:#065F46;">🏘️ ${mv.name} (${mv.households}세대)</div>`;
-            el.onclick = () => openDetail('move', mv.id);
-            new maps.CustomOverlay({ position: new maps.LatLng(mv.lat, mv.lng), content: el, yAnchor: 0.85, zIndex: 8 }).setMap(map);
-          });
-        }
-
-        // GLOBAL Layer
         if (APP.layerGlobal) {
-          (db.globalHubs || []).forEach(gh => {
+          (NANGMAN.getDB().globalHubs || []).forEach(gh => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
             el.innerHTML = `<div class="km-pin-circle t-global">외</div><div class="km-pin-tag" style="border-color:#C4B5FD; color:#5B21B6;">🌏 ${gh.name}</div>`;
             el.onclick = () => setMenu('global');
-            new maps.CustomOverlay({ position: new maps.LatLng(gh.lat, gh.lng), content: el, yAnchor: 0.85, zIndex: 7 }).setMap(map);
+            new maps.CustomOverlay({ position: new maps.LatLng(gh.lat, gh.lng), content: el, yAnchor: 0.85, zIndex: 6 }).setMap(map);
           });
         }
       });
     }
 
-    /* ================= 2. 🔥 NEW-OPEN (신규 개업 소호 선점 레이더) ================= */
-    function renderNewOpenMain(ext, db, el) {
-      const base = getBaseStore(ext);
-      const all = (db.newOpenings || []).map(x => ({ ...x, dist: NANGMAN.calcDist(base.lat, base.lng, x.lat, x.lng) })).sort((a, b) => a.dist - b.dist);
-      const sidos = [...new Set(all.map(x => x.sido).filter(Boolean))].sort();
-      const cats = ['전체', '음식점·카페', '병의원·약국', '미용·뷰티', '체육·학원'];
-      const list = all.filter(x => (APP.noSido === '전체' || x.sido === APP.noSido) && (APP.noCat === '전체' || x.category === APP.noCat));
-
+    /* ================= 2. 지식산업센터 ================= */
+    function renderKicMain(ext, el) {
+      const list = ext.kics.filter(k => APP.kicRegion === '전체' || k.region === APP.kicRegion);
       el.innerHTML = `
-        <div class="hero-banner" style="padding:20px 24px; background:linear-gradient(135deg,#7F1D1D 0%,#B91C1C 55%,#DC2626 100%);">
-          <div>
-            <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff; margin-bottom:6px;">🔥 LOCALDATA 매일 자동 갱신 대상</span>
-            <h2 style="font-size:20px;">신규 개업 소호 선점 레이더 (우리가게패키지 100% 실수요)</h2>
-            <p style="color:#FEE2E2;">어제 영업신고가 뜬 인테리어 공사 중 가게입니다. 타사 약정이 없으므로 오픈 떡·명함 방문으로 결제안심인터넷+CCTV+AI전화를 가장 먼저 선점하세요.</p>
-          </div>
-        </div>
-
-        <div class="bz-controls">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select class="input input-sm" style="width:auto;" onchange="APP.noSido=this.value; renderAll();">
-              <option value="전체">전체 시·도 (${all.length})</option>
-              ${sidos.map(s => `<option value="${s}" ${APP.noSido===s?'selected':''}>${s}</option>`).join('')}
-            </select>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>🏢 전국 지식산업센터 · 법인 밀집 거점</h3><p>한 건물에 수백 개 법인이 입주한 고효율 B2B 영업 거점입니다.</p></div>
             <div class="pill-row">
-              ${cats.map(c => `<button type="button" class="bz-chip ${APP.noCat===c?'on-red':''}" onclick="APP.noCat='${c}'; renderAll();">${c}</button>`).join('')}
+              ${['전체','수도권','충청권','영남권'].map(r => `<button type="button" class="filter-pill ${APP.kicRegion===r?'is-active-blue':''}" onclick="APP.kicRegion='${r}'; renderAll();">${r}</button>`).join('')}
             </div>
           </div>
-        </div>
-
-        <div class="bz-feed-list">
-          ${list.map(x => {
-            const distTxt = x.dist < 1000 ? `${x.dist}m` : `${(x.dist/1000).toFixed(1)}km`;
-            return `
-              <div class="bz-lead-card" onclick="openDetail('newopen','${x.id}')">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <div><span class="badge badge-red">인허가 ${x.permitDate}</span> <span class="badge badge-slate">${x.category}</span></div>
-                  <span class="badge ${x.status==='개통완료'?'badge-emerald':x.status==='미방문'?'badge-amber':'badge-blue'}">${x.status}</span>
-                </div>
-                <strong style="display:block; font-size:15.5px; margin-bottom:4px;">🔥 ${x.name}</strong>
-                <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">📍 ${x.addr} · 기준매장 <strong style="color:#DC2626;">${distTxt}</strong></div>
-                <div style="padding:9px 11px; border-radius:10px; background:#FEF2F2; font-size:12px; font-weight:700; color:#991B1B; margin-bottom:10px;">🎁 추천: ${x.packageRec}</div>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-soft btn-xs" style="flex:1;" onclick="event.stopPropagation(); cycleNewOpenStatus('${x.id}')">상태변경 (${x.status}) ↻</button>
-                  <button type="button" class="btn btn-primary btn-xs" style="flex:1;" onclick="event.stopPropagation(); openQuickSos('${x.name} (신규개업)', '우리가게패키지')">🎧 마케터 SOS</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    async function cycleNewOpenStatus(id) {
-      const db = NANGMAN.getDB();
-      const item = (db.newOpenings || []).find(x => x.id === id);
-      if (!item) return;
-      const order = ['미방문', '명함전달', '견적협의', '개통완료'];
-      const next = order[(order.indexOf(item.status) + 1) % order.length];
-      await NANGMAN.cloudUpdateNewOpeningStatus(id, next, item.memo);
-      renderAll();
-      NANGMAN.toast(`${item.name} 상태를 [${next}]로 업데이트했습니다!`);
-    }
-
-    /* ================= 3. 🏘️ MOVE (신축 입주 예정 아파트 레이더) ================= */
-    function renderMoveMain(ext, db, el) {
-      const base = getBaseStore(ext);
-      const all = (db.moveInApts || []).map(x => ({
-        ...x, dist: NANGMAN.calcDist(base.lat, base.lng, x.lat, x.lng), dday: NANGMAN.daysUntil(x.moveDate)
-      })).sort((a, b) => a.dist - b.dist);
-      const sidos = [...new Set(all.map(x => x.sido).filter(Boolean))].sort();
-      const list = all.filter(x => APP.mvSido === '전체' || x.sido === APP.mvSido);
-
-      const salesTalk = APP.mvChannelMode === 'large'
-        ? '🛒 [이마트 · 삼성스토어 가전 구매 고객용]\n"고객님, OO단지 곧 사전점검이시죠? 입주 가전 들이실 때 인터넷·IPTV·가족결합까지 오늘 한 번에 묶어두시면 입주일 당일 설치는 물론 매월 통신비가 크게 절감됩니다!"'
-        : '🏬 [일반 판매점 · 동네 상권용]\n"OO단지 입주민 전용 사전예약! 기가인터넷+IPTV+아이 키즈폰 동시 결합 + 단지 내 신규 상가 오픈 사장님 우리가게패키지 특별 혜택을 지금 바로 안내해 드립니다."';
-
-      el.innerHTML = `
-        <div class="hero-banner" style="padding:20px 24px; background:linear-gradient(135deg,#064E3B 0%,#047857 55%,#059669 100%);">
-          <div>
-            <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff; margin-bottom:6px;">🏘️ 한국부동산원 입주예정물량 연계</span>
-            <h2 style="font-size:20px;">신축 입주 예정 아파트 레이더 (D-90 ~ D-30 황금어장)</h2>
-            <p style="color:#D1FAE5;">인터넷·IPTV 신규 개통 + 가족결합 + 초등 키즈폰 + 단지 내 신규 상가 4가지 매출이 동시에 터지는 핵심 단지입니다.</p>
-          </div>
-        </div>
-
-        <div class="panel" style="padding:14px 16px; background:#ECFDF5; border-color:#6EE7B7;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <strong style="font-size:13.5px; color:#065F46;">💬 채널 맞춤 입주 세일즈 멘트</strong>
-            <div class="view-toggle-group">
-              <button type="button" class="view-toggle-btn ${APP.mvChannelMode==='retail'?'is-active':''}" onclick="APP.mvChannelMode='retail'; renderAll();">일반 판매점용</button>
-              <button type="button" class="view-toggle-btn ${APP.mvChannelMode==='large'?'is-active':''}" onclick="APP.mvChannelMode='large'; renderAll();">대형유통(이마트·삼성)용</button>
-            </div>
-          </div>
-          <div style="white-space:pre-line; font-size:12.5px; color:#064E3B; line-height:1.6;">${salesTalk}</div>
-        </div>
-
-        <div class="bz-controls">
-          <div style="display:flex; gap:8px; align-items:center;">
-            <select class="input input-sm" style="width:auto;" onchange="APP.mvSido=this.value; renderAll();">
-              <option value="전체">전체 시·도 (${all.length}개 단지)</option>
-              ${sidos.map(s => `<option value="${s}" ${APP.mvSido===s?'selected':''}>${s}</option>`).join('')}
-            </select>
-            <span style="font-size:12px; color:var(--muted);">총 <strong>${list.reduce((s,x)=>s+x.households,0).toLocaleString()}세대</strong> 입주 예정</span>
-          </div>
-        </div>
-
-        <div class="bz-feed-list">
-          ${list.map(x => {
-            const distTxt = x.dist < 1000 ? `${x.dist}m` : `${(x.dist/1000).toFixed(1)}km`;
-            const c = x.checks || { cafe: false, precheck: false, commercial: false };
-            return `
-              <div class="bz-lead-card" onclick="openDetail('move','${x.id}')">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <span class="badge badge-emerald">입주 ${x.moveMonth} (${x.dday !== null ? 'D-'+Math.max(0,x.dday) : '예정'})</span>
-                  <strong style="color:#047857; font-size:13.5px;">${x.households.toLocaleString()}세대</strong>
-                </div>
-                <strong style="display:block; font-size:15.5px; margin-bottom:4px;">🏘️ ${x.name}</strong>
-                <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">📍 ${x.addr} (${distTxt})</div>
-                <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">
-                  📅 사전점검: <strong>${x.preCheck}</strong><br/>
-                  🎒 연계 학군: ${x.nearSchool}
-                </div>
-                <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-xs ${c.cafe?'btn-primary':'btn-outline'}" onclick="event.stopPropagation(); toggleMoveCheck('${x.id}','cafe')">${c.cafe?'✓ ':''}입주카페</button>
-                  <button type="button" class="btn btn-xs ${c.precheck?'btn-primary':'btn-outline'}" onclick="event.stopPropagation(); toggleMoveCheck('${x.id}','precheck')">${c.precheck?'✓ ':''}사전점검</button>
-                  <button type="button" class="btn btn-xs ${c.commercial?'btn-primary':'btn-outline'}" onclick="event.stopPropagation(); toggleMoveCheck('${x.id}','commercial')">${c.commercial?'✓ ':''}단지상가</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    async function toggleMoveCheck(id, key) {
-      const db = NANGMAN.getDB();
-      const item = (db.moveInApts || []).find(x => x.id === id);
-      if (!item) return;
-      item.checks = { ...(item.checks || {}), [key]: !(item.checks && item.checks[key]) };
-      await NANGMAN.cloudUpdateMoveInChecks(id, item.checks);
-      renderAll();
-      NANGMAN.toast(`${item.name} 공략 체크리스트가 클라우드에 저장되었습니다.`);
-    }
-
-    /* ================= 4. 🌏 GLOBAL (외국인 레이더 & 6개 국어 카드) ================= */
-    function renderGlobalMain(ext, db, el) {
-      const pack = NANGMAN.GLOBAL_PACK[APP.glLang] || NANGMAN.GLOBAL_PACK.vi;
-      const base = getBaseStore(ext);
-      const hubs = (db.globalHubs || []).map(g => ({ ...g, dist: NANGMAN.calcDist(base.lat, base.lng, g.lat, g.lng) })).sort((a, b) => a.dist - b.dist);
-
-      el.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div class="pill-row">
-            ${Object.values(NANGMAN.GLOBAL_PACK).map(l => `<button type="button" class="bz-chip ${APP.glLang===l.code?'on-purple':''}" onclick="APP.glLang='${l.code}'; renderAll();">${l.flag} ${l.name}</button>`).join('')}
-          </div>
-          <button type="button" class="btn ${APP.glBig?'btn-primary':'btn-outline'} btn-sm" onclick="APP.glBig=!APP.glBig; renderAll();">${APP.glBig?'일반 보기':'🔍 손님께 큰 글씨 보여주기'}</button>
-        </div>
-
-        <div style="border-radius:20px; padding:${APP.glBig?'28px':'20px'}; background:linear-gradient(135deg,#0B1736 0%,#312E81 55%,#6D28D9 100%); color:#fff;">
-          <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff; margin-bottom:8px;">LG U+ 외국인 전용 후불 7종 · ${pack.flag} ${pack.name}</span>
-          <h2 style="font-size:${APP.glBig?'24px':'19px'}; font-weight:900; margin-bottom:6px;">${pack.headline}</h2>
-          <p style="font-size:${APP.glBig?'15px':'13px'}; color:#E0E7FF; margin-bottom:14px;">${pack.sub}</p>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:9px; margin-bottom:14px;">
-            ${pack.plans.map(p => `<div style="padding:12px 14px; border-radius:13px; background:rgba(255,255,255,0.12);"><strong style="display:block; font-size:${APP.glBig?'15px':'13.5px'}; margin-bottom:4px;">${p.name}</strong><span style="font-size:${APP.glBig?'13.5px':'11.5px'}; color:#E0E7FF;">${p.detail}</span></div>`).join('')}
-          </div>
-          <div style="padding:11px 14px; border-radius:12px; background:rgba(0,0,0,0.26); font-size:${APP.glBig?'14px':'12.5px'};">
-            <strong>📋 ${pack.docsTitle}:</strong> ${pack.docs.join('  /  ')}
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel-head"><h3>💬 손님께 바로 보여주는 현장 회화</h3></div>
-            <div class="panel-body">
-              ${pack.phrases.map(p => `
-                <div class="m-card-item">
-                  <div style="font-size:12px; font-weight:800; color:#6D28D9; margin-bottom:3px;">🇰🇷 ${p.ko}</div>
-                  <div style="font-size:${APP.glBig?'17px':'14.5px'}; font-weight:800;">${p.tr}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head"><h3>🏭 인근 산업단지 · 외국인 밀집 거점</h3></div>
-            <div class="panel-body">
-              ${hubs.map(g => `
-                <div class="m-card-item">
-                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                    <strong>${g.name}</strong>
-                    <span class="badge badge-blue">${g.estPop}</span>
-                  </div>
-                  <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">${g.sido} ${g.sigungu} · ${(g.dist/1000).toFixed(1)}km · ${g.topLangs.map(c=>NANGMAN.GLOBAL_PACK[c]?.flag||'').join(' ')}</div>
-                  <div style="font-size:12px; color:var(--text-2);">💡 ${g.tip}</div>
+          <div class="panel-body">
+            <div class="bz-feed-list">
+              ${list.map(k => `
+                <div class="bz-lead-card" onclick="openDetail('kic','${k.id}')">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span class="badge badge-blue">${k.region}</span><strong style="color:var(--cyan-600);">입주 ${k.companies}개사</strong></div>
+                  <strong style="display:block; font-size:15px; margin-bottom:4px;">🏢 ${k.name}</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">📍 ${k.addr} (공실 ${k.vacantRate})</div>
+                  <div style="font-size:12px; color:var(--text-2); background:#F8FAFC; padding:8px; border-radius:9px;">${k.target}</div>
                 </div>
               `).join('')}
             </div>
@@ -793,48 +572,36 @@
       `;
     }
 
-    /* ================= 5. 📋 LEDGER (관심BIZ + 업체등록 + 지식산업센터 통합) ================= */
-    function renderLedgerMain(ext, db, el) {
+    /* ================= 3. 법인 영업장부 (관심 + 등록) ================= */
+    function renderLedgerMain(ext, el) {
       const favs = getEnrichedLeads(ext).filter(l => l.fav || l.logs.length > 0);
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3>📋 내 영업장부 (관심업체 · 직접등록 · 지식산업센터)</h3><p>관심 표시한 업체와 상담 기록, 직접 등록한 타깃을 한곳에서 관리합니다.</p></div>
+            <div><h3>📋 법인 영업장부 (관심 법인 · 신규 법인 등록)</h3><p>키맨과 상담 기록을 남긴 법인 및 반경 밖 신규 타깃 법인을 관리합니다.</p></div>
             <div class="view-toggle-group">
-              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();">⭐ 관심·상담 (${favs.length})</button>
-              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='add'?'is-active':''}" onclick="APP.ledgerTab='add'; renderAll();">+ 업체 직접 등록</button>
-              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='kic'?'is-active':''}" onclick="APP.ledgerTab='kic'; renderAll();">🏢 지식산업센터</button>
+              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();">⭐ 관심·상담 법인 (${favs.length})</button>
+              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='add'?'is-active':''}" onclick="APP.ledgerTab='add'; renderAll();">+ 법인 직접 등록</button>
             </div>
           </div>
           <div class="panel-body">
             ${APP.ledgerTab === 'fav' ? (
-              favs.length === 0 ? '<div style="text-align:center; padding:40px; color:var(--muted);">저장된 관심 업체가 없습니다.</div>'
+              favs.length === 0 ? '<div style="text-align:center; padding:40px; color:var(--muted);">저장된 관심 법인이 없습니다.</div>'
               : `<div class="bz-feed-list">${favs.map(l => buildLeadCardHTML(l)).join('')}</div>`
-            ) : APP.ledgerTab === 'add' ? `
+            ) : `
               <form onsubmit="handleRegisterLead(event)" style="max-width:560px;">
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                  <div class="field"><label>업체명 / 단체명 *</label><input class="input input-sm" id="regName" required placeholder="예: (주)운정바이오" /></div>
-                  <div class="field"><label>사업자번호</label><input class="input input-sm" id="regBizNo" placeholder="128-86-12345" /></div>
+                  <div class="field"><label>법인명 / 단체명 *</label><input class="input input-sm" id="regName" required placeholder="예: (주)운정바이오" /></div>
+                  <div class="field"><label>사업자번호 / 고유번호</label><input class="input input-sm" id="regBizNo" placeholder="128-86-12345" /></div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-                  <div class="field"><label>유형</label><select class="input input-sm" id="regType"><option>법인</option><option>소기업</option><option>소상공인</option></select></div>
+                  <div class="field"><label>유형</label><select class="input input-sm" id="regType"><option>법인</option><option>소기업</option></select></div>
                   <div class="field"><label>업종</label><select class="input input-sm" id="regInd">${INDUSTRIES.map(i=>`<option value="${i.code}">${i.label}</option>`).join('')}</select></div>
-                  <div class="field"><label>규모</label><select class="input input-sm" id="regSize">${SIZES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+                  <div class="field"><label>임직원 규모</label><select class="input input-sm" id="regSize">${SIZES.map(s=>`<option>${s}</option>`).join('')}</select></div>
                 </div>
                 <div class="field"><label>사업장 주소 (카카오맵 자동 좌표 변환) *</label><input class="input input-sm" id="regAddr" required placeholder="예: 경기도 파주시 미래로 535" /></div>
-                <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 신규 타깃 등록</button>
+                <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 신규 법인 등록</button>
               </form>
-            ` : `
-              <div class="bz-feed-list">
-                ${ext.kics.map(k => `
-                  <div class="bz-lead-card">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span class="badge badge-blue">${k.region}</span><strong style="color:var(--cyan-600);">입주 ${k.companies}개사</strong></div>
-                    <strong style="display:block; font-size:15px; margin-bottom:4px;">🏢 ${k.name}</strong>
-                    <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">📍 ${k.addr} (공실 ${k.vacantRate})</div>
-                    <div style="font-size:12px; color:var(--text-2); background:#F8FAFC; padding:8px; border-radius:9px;">${k.target}</div>
-                  </div>
-                `).join('')}
-              </div>
             `}
           </div>
         </div>
@@ -843,8 +610,7 @@
 
     async function handleRegisterLead(e) {
       e.preventDefault();
-      const ext = getExt();
-      const base = getBaseStore(ext);
+      const ext = getExt(); const base = getBaseStore(ext);
       const name = document.getElementById('regName').value.trim();
       const addr = document.getElementById('regAddr').value.trim();
       const indCode = document.getElementById('regInd').value;
@@ -856,19 +622,17 @@
         size: document.getElementById('regSize').value, addr,
         lat: geo ? geo.lat : base.lat, lng: geo ? geo.lng : base.lng,
         storeCode: base.code, channel: base.channel, marketer: base.marketer,
-        tags: ['신규등록'], fav: true, custom: true, keyman: null, nextDate: '', logs: []
+        tags: ['법인폰 상담', '기업인터넷'], fav: true, custom: true, keyman: null, nextDate: '', logs: []
       };
-      ext.leads.unshift(item);
-      saveExt(ext);
+      ext.leads.unshift(item); saveExt(ext);
       await NANGMAN.cloudUpsertBizLead(item).catch(() => {});
-      APP.ledgerTab = 'fav';
-      APP.detail = { kind: 'lead', id: item.id };
+      APP.ledgerTab = 'fav'; APP.detail = { kind: 'lead', id: item.id };
       renderAll();
-      NANGMAN.toast(`${name} 등록 완료!`);
+      NANGMAN.toast(`${name} 법인이 클라우드에 등록되었습니다!`);
     }
 
-    /* ================= 6. 📊 MGMT DASHBOARD ================= */
-    function renderMgmtMain(ext, db, el) {
+    /* ================= 4. 소규모법인 영업관리 ================= */
+    function renderMgmtMain(ext, el) {
       const isMgr = user.role !== 'OWNER';
       const scoped = ext.leads.filter(l => isMgr || l.storeCode === APP.baseStoreCode);
       const activeLeads = scoped.filter(l => l.logs.length > 0);
@@ -878,26 +642,26 @@
 
       el.innerHTML = `
         <div class="mgmt-kpi-grid">
-          <div class="mgmt-kpi-card"><small>관리 기업</small><strong>${scoped.length}</strong></div>
-          <div class="mgmt-kpi-card"><small>활동 기업</small><strong style="color:var(--blue-600);">${activeLeads.length}</strong></div>
-          <div class="mgmt-kpi-card"><small>의사결정자 확보</small><strong style="color:var(--emerald-600);">${keymanLeads.length}</strong></div>
-          <div class="mgmt-kpi-card"><small>후속일 경과</small><strong style="color:var(--red-600);">${overdue.length}</strong></div>
-          <div class="mgmt-kpi-card"><small>신규개업 · 신축입주</small><strong style="color:var(--cyan-600);">${(db.newOpenings||[]).length} / ${(db.moveInApts||[]).length}</strong></div>
+          <div class="mgmt-kpi-card"><small>관리 법인</small><strong>${scoped.length}개사</strong></div>
+          <div class="mgmt-kpi-card"><small>활동 법인</small><strong style="color:var(--blue-600);">${activeLeads.length}개사</strong></div>
+          <div class="mgmt-kpi-card"><small>의사결정자 확보</small><strong style="color:var(--emerald-600);">${keymanLeads.length}명</strong></div>
+          <div class="mgmt-kpi-card"><small>후속일 경과</small><strong style="color:var(--red-600);">${overdue.length}건</strong></div>
+          <div class="mgmt-kpi-card"><small>누적 접촉 기록</small><strong style="color:var(--cyan-600);">${allLogs.length}건</strong></div>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h3>🏢 관리 기업 및 후속 일정 현황</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="exportMgmtSummaryCSV()">영업현황 CSV</button>
+            <h3>🏢 소규모법인 파이프라인 & 후속 일정</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMgmtSummaryCSV()">법인 영업현황 CSV</button>
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>업체명</th><th>유형 · 업종</th><th>의사결정자</th><th>접촉 기록</th><th>후속 예정일</th></tr></thead>
+              <thead><tr><th>법인명</th><th>유형 · 업종 · 규모</th><th>의사결정자 (키맨)</th><th>접촉 기록</th><th>후속 예정일</th></tr></thead>
               <tbody>
                 ${scoped.map(l => `
                   <tr style="cursor:pointer;" onclick="openDetail('lead','${l.id}')">
                     <td><strong>${l.name}</strong></td>
-                    <td><span class="badge badge-blue">${l.type}</span> ${l.industry}</td>
-                    <td>${l.keyman ? `${l.keyman.name} (${l.keyman.role})` : '미확보'}</td>
+                    <td><span class="badge badge-blue">${l.type}</span> ${l.industry} (${l.size})</td>
+                    <td>${l.keyman ? `<strong>${l.keyman.name}</strong> (${l.keyman.role})` : '<span style="color:var(--muted-2);">미확보</span>'}</td>
                     <td>${l.logs.length}건</td>
                     <td>${l.nextDate ? `<span class="badge ${l.nextDate<TODAY_STR?'badge-red':'badge-cyan'}">${l.nextDate}</span>` : '-'}</td>
                   </tr>
@@ -924,51 +688,28 @@
     }
 
     /* ================= RIGHT DETAIL DRAWER ================= */
-    function openDetail(kind, id) { APP.detail = { kind, id }; renderDetail(getExt(), NANGMAN.getDB()); }
+    function openDetail(kind, id) { APP.detail = { kind, id }; renderDetail(getExt()); }
     function closeDetail() { APP.detail = null; document.getElementById('bzDetailPanel').classList.add('is-hidden'); }
 
-    function renderDetail(ext, db) {
+    function renderDetail(ext) {
       const panel = document.getElementById('bzDetailPanel');
       if (!APP.detail) { panel.classList.add('is-hidden'); return; }
       panel.classList.remove('is-hidden');
 
-      if (APP.detail.kind === 'newopen') {
-        const no = (db.newOpenings || []).find(x => x.id === APP.detail.id);
-        if (!no) return closeDetail();
+      if (APP.detail.kind === 'kic') {
+        const k = ext.kics.find(x => x.id === APP.detail.id);
+        if (!k) return closeDetail();
         panel.innerHTML = `
-          <div class="bz-detail-hero" style="background:linear-gradient(135deg,#7F1D1D 0%,#DC2626 100%);">
-            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">🔥 신규개업</span></div>
-            <h3 style="font-size:19px; font-weight:900;">${no.name}</h3>
-            <div style="font-size:12px; color:#FEE2E2; margin-top:4px;">${no.category} · 인허가 ${no.permitDate}</div>
+          <div class="bz-detail-hero">
+            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">🏢 지산센터</span></div>
+            <h3 style="font-size:19px; font-weight:900;">${k.name}</h3>
+            <div style="font-size:12px; color:#BAE6FD; margin-top:4px;">${k.region} · 입주 ${k.companies}개사 (공실 ${k.vacantRate})</div>
           </div>
           <div class="bz-detail-scroll" style="padding:18px 20px;">
             <div class="m-card-item">
-              <div style="font-size:12.5px; margin-bottom:8px;">📍 ${no.addr}</div>
-              <div style="padding:10px; border-radius:10px; background:#FEF2F2; color:#991B1B; font-size:12.5px; font-weight:700; margin-bottom:10px;">🎁 ${no.packageRec}</div>
-              <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">메모: ${no.memo}</div>
-              <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-bottom:8px;" onclick="cycleNewOpenStatus('${no.id}')">방문 상태 변경 (현재: ${no.status}) ↻</button>
-              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${no.name} (신규개업)', '우리가게패키지')">🎧 마케터 우리가게패키지 SOS</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (APP.detail.kind === 'move') {
-        const mv = (db.moveInApts || []).find(x => x.id === APP.detail.id);
-        if (!mv) return closeDetail();
-        panel.innerHTML = `
-          <div class="bz-detail-hero" style="background:linear-gradient(135deg,#064E3B 0%,#059669 100%);">
-            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">🏘️ ${mv.households.toLocaleString()}세대</span></div>
-            <h3 style="font-size:19px; font-weight:900;">${mv.name}</h3>
-            <div style="font-size:12px; color:#D1FAE5; margin-top:4px;">입주예정 ${mv.moveMonth} · 사전점검 ${mv.preCheck}</div>
-          </div>
-          <div class="bz-detail-scroll" style="padding:18px 20px;">
-            <div class="m-card-item">
-              <div style="font-size:12.5px; margin-bottom:6px;">📍 ${mv.addr}</div>
-              <div style="font-size:12.5px; margin-bottom:10px;">🎒 연계 학군: <strong>${mv.nearSchool}</strong></div>
-              <div style="padding:10px; border-radius:10px; background:#ECFDF5; color:#065F46; font-size:12.5px; margin-bottom:12px;">💡 ${mv.memo}</div>
-              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${mv.name} 입주단지 공동 프로모션', '신축입주 지원')">🎧 담당 마케터 입주단지 공동 프로모션 요청</button>
+              <div style="font-size:12.5px; margin-bottom:8px;">📍 ${k.addr}</div>
+              <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;">💡 ${k.target}</div>
+              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')">🎧 마케터 지산센터 합동 공략 요청</button>
             </div>
           </div>
         `;
@@ -983,22 +724,30 @@
             <button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button>
             <button type="button" class="bz-detail-icon-btn" onclick="toggleLeadFav('${lead.id}')">${lead.fav?'★ 관심중':'☆ 관심저장'}</button>
           </div>
-          <span class="badge" style="background:rgba(56,189,248,0.28); color:#fff; margin-bottom:6px;">${lead.type} · ${lead.industry}</span>
+          <span class="badge" style="background:rgba(56,189,248,0.28); color:#fff; margin-bottom:6px;">${lead.type} · ${lead.industry} (${lead.size})</span>
           <h3 style="font-size:19px; font-weight:900;">${lead.name}</h3>
-          <div style="font-size:12px; color:#BAE6FD; margin-top:4px;">${lead.addr} · ${lead.dist}m</div>
+          <div style="font-size:12px; color:#BAE6FD; margin-top:4px;">사업자번호 ${lead.bizNo || '-'} · ${lead.dist}m</div>
         </div>
         <div class="bz-detail-scroll" style="padding:18px 20px;">
           <div class="m-card-item">
-            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')">🎧 담당 마케터 1클릭 견적·동행 SOS</button>
+            <div style="font-size:12.5px; margin-bottom:8px;">📍 ${lead.addr}</div>
+            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')">🎧 담당 마케터 1클릭 법인 견적·동행 SOS</button>
           </div>
           <div class="m-card-item">
-            <strong style="display:block; font-size:13px; margin-bottom:8px;">📝 영업활동 기록 추가</strong>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13px;">👤 의사결정자 (키맨)</strong>
+              <button type="button" class="btn btn-soft btn-xs" onclick="openKeymanModal('${lead.id}')">${lead.keyman?'수정':'+ 등록'}</button>
+            </div>
+            ${lead.keyman ? `<div style="font-size:13px;"><strong>${lead.keyman.name}</strong> · ${lead.keyman.role} (${lead.keyman.phone})</div>` : '<div style="font-size:12px; color:var(--muted);">키맨 미확보</div>'}
+          </div>
+          <div class="m-card-item">
+            <strong style="display:block; font-size:13px; margin-bottom:8px;">📝 법인 영업활동 기록</strong>
             <form onsubmit="addActivityLog(event, '${lead.id}')">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
                 <select class="input input-sm" id="actMethod"><option>방문</option><option>전화</option><option>문자</option><option>이메일</option></select>
                 <input type="date" class="input input-sm" id="actNextDate" value="${lead.nextDate||''}" />
               </div>
-              <textarea class="input" id="actNote" rows="2" required placeholder="상담 내용 입력" style="margin-bottom:8px;"></textarea>
+              <textarea class="input" id="actNote" rows="2" required placeholder="약정 만료일, 회선 수, 제안 조건 기록" style="margin-bottom:8px;"></textarea>
               <button type="submit" class="btn btn-dark btn-sm btn-full">클라우드 저장</button>
             </form>
           </div>
@@ -1014,6 +763,29 @@
       renderAll();
     }
 
+    function openKeymanModal(leadId) {
+      const l = getExt().leads.find(x => x.id === leadId); if (!l) return;
+      openModal(`
+        <div class="modal-head"><h3>의사결정자(키맨) 등록</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <form onsubmit="saveKeyman(event, '${leadId}')">
+          <div class="field"><label>성함 *</label><input class="input input-sm" id="kmName" value="${l.keyman?.name||''}" required /></div>
+          <div class="field"><label>직책 *</label><input class="input input-sm" id="kmRole" value="${l.keyman?.role||''}" required placeholder="대표이사 / 경영지원팀장" /></div>
+          <div class="field"><label>연락처</label><input class="input input-sm" id="kmPhone" value="${l.keyman?.phone||''}" /></div>
+          <button type="submit" class="btn btn-primary btn-full">저장</button>
+        </form>
+      `);
+    }
+
+    async function saveKeyman(e, leadId) {
+      e.preventDefault();
+      const ext = getExt(); const l = ext.leads.find(x => x.id === leadId); if (!l) return;
+      l.keyman = { name: document.getElementById('kmName').value.trim(), role: document.getElementById('kmRole').value.trim(), phone: document.getElementById('kmPhone').value.trim() };
+      saveExt(ext);
+      await NANGMAN.cloudUpsertBizLead(l).catch(() => {});
+      closeModal(); renderAll();
+      NANGMAN.toast('키맨 정보가 저장되었습니다.');
+    }
+
     async function addActivityLog(e, id) {
       e.preventDefault();
       const ext = getExt(); const l = ext.leads.find(x => x.id === id); if (!l) return;
@@ -1025,12 +797,12 @@
       await NANGMAN.cloudUpsertBizLead(l).catch(() => {});
       await NANGMAN.cloudAddBizLog(l.id, newLog).catch(() => {});
       renderAll();
-      NANGMAN.toast('영업활동이 클라우드에 저장되었습니다!');
+      NANGMAN.toast('법인 영업활동이 클라우드에 저장되었습니다!');
     }
 
-    /* ================= HIERARCHICAL BASE STORE PICKER (시·도 → 시·군·구 → 검색) ================= */
+    /* ================= HIERARCHICAL BASE STORE PICKER ================= */
     function openBaseStoreModal() {
-      if (user.role === 'OWNER') return NANGMAN.toast('판매점 사장님은 본인 소속 매장으로 자동 고정됩니다.');
+      if (user.role === 'OWNER') return NANGMAN.toast('판매점 사장님은 본인 소속 매장으로 고정됩니다.');
       renderBaseStorePickerBody();
       document.getElementById('modalHost').classList.remove('hidden');
     }
@@ -1062,10 +834,7 @@
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
           ${filtered.slice(0, 60).map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===APP.baseStoreCode?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
-              <div>
-                <strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong>
-                <span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span>
-              </div>
+              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
               <span class="badge ${s.code===APP.baseStoreCode?'badge-blue':'badge-slate'}">${s.code===APP.baseStoreCode?'현재 기준':s.marketer}</span>
             </button>
           `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
@@ -1073,19 +842,15 @@
       `;
     }
 
-    function switchBaseStore(code) {
-      APP.baseStoreCode = code; APP.detail = null; APP.kakaoMap = null;
-      closeModal(); renderAll();
-      NANGMAN.toast(`기준 거래선을 변경했습니다.`);
-    }
+    function switchBaseStore(code) { APP.baseStoreCode = code; APP.detail = null; APP.kakaoMap = null; closeModal(); renderAll(); NANGMAN.toast('기준 거래선을 변경했습니다.'); }
 
     function openQuickSos(bizName, reqType) {
       openModal(`
-        <div class="modal-head"><h3>🎧 1클릭 마케터 SOS 지원 요청</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-        <form onsubmit="submitQuickSos(event, '${bizName.replace(/'/g,'')}', '${reqType}')">
-          <div class="field"><label>대상 업체 / 단지</label><input class="input input-sm" value="${bizName}" readonly /></div>
-          <div class="field"><label>요청 유형</label><select class="input input-sm" id="qsType"><option ${reqType==='우리가게패키지'?'selected':''}>우리가게패키지</option><option ${reqType==='법인폰·기업인터넷'?'selected':''}>법인폰·기업인터넷</option><option ${reqType==='신축입주 지원'?'selected':''}>신축입주 지원</option><option>현장 동행 요청</option></select></div>
-          <div class="field"><label>요청 내용 *</label><textarea class="input" id="qsNote" rows="3" required placeholder="예: 견적서 및 개통 조건 안내 부탁드립니다."></textarea></div>
+        <div class="modal-head"><h3>🎧 1클릭 법인 마케터 SOS</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitQuickSos(event, '${bizName.replace(/'/g,'')}')">
+          <div class="field"><label>대상 법인 / 거점</label><input class="input input-sm" value="${bizName}" readonly /></div>
+          <div class="field"><label>지원 유형</label><select class="input input-sm" id="qsType"><option ${reqType==='법인폰·기업인터넷'?'selected':''}>법인폰·기업인터넷</option><option>기업전용회선·IoT</option><option ${reqType==='현장 동행 요청'?'selected':''}>현장 동행 요청</option></select></div>
+          <div class="field"><label>요청 상세 *</label><textarea class="input" id="qsNote" rows="3" required placeholder="예: 법인폰 15회선 견적 및 현장 동행 요청드립니다."></textarea></div>
           <button type="submit" class="btn btn-primary btn-full">☁️ 담당 마케터에게 즉시 전송</button>
         </form>
       `);
@@ -1103,8 +868,7 @@
       };
       const db = NANGMAN.getDB(); db.tickets.unshift(tk); NANGMAN.saveDB(db);
       await NANGMAN.cloudAddTicket(tk).catch(() => {});
-      closeModal();
-      NANGMAN.toast('마케터 SOS가 전송되었습니다! 포털 [지원 요청함]에서 바로 확인됩니다.');
+      closeModal(); NANGMAN.toast('법인 SOS 요청이 마케터에게 전송되었습니다!');
     }
 
     function moveToMyLocation() {
@@ -1115,12 +879,12 @@
     }
 
     function exportRadiusCSV() {
-      const rows = getFilteredBizLeads(getExt()).map(l => [l.bizNo, l.name, l.type, l.industry, l.dist+'m', l.addr]);
-      NANGMAN.exportCSV('낭만도매_BIZ_탐색결과.csv', ['사업자번호','업체명','유형','업종','거리','주소'], rows);
+      const rows = getFilteredBizLeads(getExt()).map(l => [l.bizNo, l.name, l.type, l.industry, l.size, l.dist+'m', l.addr]);
+      NANGMAN.exportCSV('낭만도매_BIZ_법인탐색.csv', ['사업자번호','법인명','유형','업종','규모','거리','주소'], rows);
     }
     function exportMgmtSummaryCSV() {
-      const rows = getExt().leads.map(l => [l.channel, l.marketer, l.name, l.type, l.industry, l.logs.length, l.nextDate]);
-      NANGMAN.exportCSV('낭만도매_BIZ_영업현황.csv', ['채널','마케터','업체명','유형','업종','접촉건수','후속일'], rows);
+      const rows = getExt().leads.map(l => [l.channel, l.marketer, l.name, l.type, l.industry, l.size, l.logs.length, l.nextDate]);
+      NANGMAN.exportCSV('낭만도매_BIZ_법인영업현황.csv', ['채널','마케터','법인명','유형','업종','규모','접촉건수','후속일'], rows);
     }
 
     function openModal(html) { document.getElementById('modalBox').innerHTML = html; document.getElementById('modalHost').classList.remove('hidden'); }
