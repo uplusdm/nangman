@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v3.1.0',
+    VERSION: 'v4.0.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -175,11 +175,10 @@ window.NANGMAN = (() => {
       const raw = localStorage.getItem(CONFIG.SETTINGS_KEY);
       const parsed = raw ? JSON.parse(raw) : {};
       return {
-        showDemoLogin: parsed.showDemoLogin !== false,
-        defaultUcrmUrl: parsed.defaultUcrmUrl || 'https://ucrm.lguplus.co.kr/'
+        showDemoLogin: parsed.showDemoLogin !== false
       };
     } catch {
-      return { showDemoLogin: true, defaultUcrmUrl: 'https://ucrm.lguplus.co.kr/' };
+      return { showDemoLogin: true };
     }
   }
 
@@ -480,10 +479,10 @@ window.NANGMAN = (() => {
         { id: 'mk03', pw: '1234', name: '이준호', role: 'MARKETER', title: '영남·호남권 마케터', channel: '영남권 판매점', storeName: '부산·경남 권역 거점' }
       ],
       stores: [
-        { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '파주시', dong: '와동동', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: true, ucrm: true, field: false } },
-        { code: 'DM-10488', name: '일산 스마트통신', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '고양시 일산동구', dong: '장항동', addr: '경기도 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: false, ucrm: false, field: false } },
-        { code: 'LR-20105', name: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', team: '대형유통1팀', marketer: '박서연', sido: '경기도', sigungu: '고양시 일산서구', dong: '대화동', addr: '경기도 고양시 일산서구 대화동 2703', lat: 37.6689, lng: 126.7460, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: true, ucrm: true, field: true } },
-        { code: 'DM-30219', name: '서면 모바일프라자', channel: '영남권 판매점', team: '부산경남도매', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: true, ucrm: false, field: true } }
+        { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '파주시', dong: '와동동', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-10488', name: '일산 스마트통신', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '고양시 일산동구', dong: '장항동', addr: '경기도 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: false, field: false } },
+        { code: 'LR-20105', name: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', team: '대형유통1팀', marketer: '박서연', sido: '경기도', sigungu: '고양시 일산서구', dong: '대화동', addr: '경기도 고양시 일산서구 대화동 2703', lat: 37.6689, lng: 126.7460, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-30219', name: '서면 모바일프라자', channel: '영남권 판매점', team: '부산경남도매', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } }
       ],
       owners: [
         { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', address: '경기도 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-26 09:40', visits7d: 5, bizHits: 12, kidsHits: 8 },
@@ -585,8 +584,7 @@ window.NANGMAN = (() => {
       lng: Number(s.lng) || 126.7520,
       status: s.status || '활성',
       must: s.must !== false,
-      ucrmUrl: s.ucrmUrl || s.ucrm_url || '',
-      kidsActs: s.kidsActs || s.kids_acts || s.acts || { place: false, karrot: false, ucrm: false, field: false }
+            kidsActs: (() => { const a = s.kidsActs || s.kids_acts || s.acts || {}; return { place: !!a.place, karrot: !!a.karrot, kakao: !!(a.kakao ?? a.ucrm), field: !!a.field }; })()
     };
   }
 
@@ -640,7 +638,7 @@ window.NANGMAN = (() => {
       code: r.code, name: r.name, channel: r.channel, team: r.team, marketer: r.marketer,
       sido: r.sido, sigungu: r.sigungu, dong: r.dong, addr: r.address,
       lat: r.lat, lng: r.lng, status: r.status, must: r.is_must,
-      ucrmUrl: r.ucrm_url, kidsActs: r.kids_acts
+      kidsActs: r.kids_acts
     });
   }
 
@@ -652,7 +650,7 @@ window.NANGMAN = (() => {
       address: n.addr, lat: n.lat, lng: n.lng, status: n.status,
       is_must: n.must, kids_acts: n.kidsActs, updated_at: new Date().toISOString()
     };
-    if (includeV3Cols) { base.sido = n.sido; base.sigungu = n.sigungu; base.ucrm_url = n.ucrmUrl || ''; }
+    if (includeV3Cols) { base.sido = n.sido; base.sigungu = n.sigungu; }
     return base;
   }
 
@@ -883,10 +881,10 @@ window.NANGMAN = (() => {
             dong: base.dong || base.sigungu || '인근동', addr: base.addr,
             lat: base.lat, lng: base.lng, must: base.must,
             prev26: 32, cur27: 18, target27: 45, incomingNear: 420,
-            acts: base.kidsActs || { place: false, karrot: false, ucrm: false, field: false },
+            acts: base.kidsActs || { place: false, karrot: false, kakao: false, field: false },
             placeInfo: { lastPost: '미확인', visitorReviews: 45, blogReviews: 8, photoUpdated: '2026-12-01', booking: false, rank: 4 },
             karrotInfo: { regulars: 22, lastPost: '최근 등록', responseRate: '88%' },
-            ucrmInfo: { sentCount: 30, openRate: '28%' },
+            kakaoInfo: { sentCount: 30, openRate: '28%' },
             fieldLogs: [],
             access: { totalStaff: 6, joined: 4, visits7d: 3, rate7d: 50.0 }
           };
