@@ -8,7 +8,7 @@ window.NANGMAN = (() => {
     VERSION: 'v1.0.0',
     // ★ 내일 카카오 디벨로퍼스에서 발급받은 JavaScript 키를 아래 따옴표 안에 넣으면
     //   BIZ와 KIDS 페이지에 실제 카카오맵이 자동으로 활성화됩니다!
-    KAKAO_JS_KEY: '',
+    KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     STORAGE_KEY: 'nangman_domae_db_v1',
     SESSION_KEY: 'nangman_domae_session_v1',
     VIEW_KEY: 'nangman_domae_view_v1'
