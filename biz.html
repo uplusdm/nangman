@@ -3,239 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v3.1 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
+  <title>낭만도매 BIZ v5.0 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
-    body { overflow-x: hidden; background: #EFF4FB; }
-    .bz-app { display: flex; min-height: 100vh; width: 100%; }
 
-    .bz-sidebar {
-      width: 248px; flex-shrink: 0;
-      background: linear-gradient(180deg, #091533 0%, #060E24 100%);
+    /* ========================================================================
+       v5.0 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       ======================================================================== */
+    body { overflow-x: hidden; }
+
+    body.theme-hub { background: radial-gradient(circle at 10% 0%, rgba(37,99,235,0.09) 0%, transparent 40%), #EEF3FB; }
+    body.theme-biz { background: radial-gradient(circle at 86% 0%, rgba(29,78,216,0.10) 0%, transparent 42%), linear-gradient(rgba(15,23,42,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.022) 1px, transparent 1px), #ECF0F8; background-size: 100% 100%, 38px 38px, 38px 38px, 100% 100%; }
+    body.theme-town { background: radial-gradient(circle at 88% 0%, rgba(16,185,129,0.12) 0%, transparent 42%), #EDF6F2; }
+    body.theme-kids { background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.13) 0%, transparent 42%), #EDF7FF; }
+
+    /* Unified Cinematic Hero Banners (Vivid Photo Visibility + Crisp Contrast) */
+    .ent-hero {
+      position: relative; border-radius: 22px; padding: 22px 26px; color: #fff;
+      overflow: hidden; box-shadow: 0 14px 34px rgba(11,23,54,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      background-size: cover; background-position: right center; background-repeat: no-repeat;
+      min-height: 146px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .ent-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .ent-hero > * { position: relative; z-index: 2; }
+    .ent-hero.hero-hub { background-image: url('./assets/bg-hub.png'), linear-gradient(135deg, #061028 0%, #153175 55%, #1D4ED8 100%); }
+    .ent-hero.hero-hub::after { background: linear-gradient(95deg, rgba(6,14,34,0.86) 0%, rgba(12,28,68,0.58) 46%, rgba(12,28,68,0.08) 100%); }
+    .ent-hero.hero-biz { background-image: url('./assets/bg-biz.png'), linear-gradient(135deg, #081229 0%, #1E3A8A 55%, #2563EB 100%); }
+    .ent-hero.hero-biz::after { background: linear-gradient(95deg, rgba(8,18,44,0.88) 0%, rgba(23,46,102,0.58) 46%, rgba(29,78,216,0.08) 100%); }
+    .ent-hero.hero-town { background-image: url('./assets/bg-town.png'), linear-gradient(135deg, #042F25 0%, #065F46 55%, #059669 100%); }
+    .ent-hero.hero-town::after { background: linear-gradient(95deg, rgba(4,38,30,0.86) 0%, rgba(6,78,59,0.54) 46%, rgba(5,150,105,0.06) 100%); }
+    .ent-hero.hero-kids { background-image: url('./assets/bg-kids.png'), linear-gradient(135deg, #082F49 0%, #0369A1 55%, #0EA5E9 100%); }
+    .ent-hero.hero-kids::after { background: linear-gradient(95deg, rgba(7,36,62,0.86) 0%, rgba(3,105,161,0.52) 46%, rgba(14,165,233,0.05) 100%); }
+
+    .ent-hero-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+    .ent-hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.26); backdrop-filter: blur(8px); color: #fff; margin-bottom: 7px;
+    }
+    .ent-hero h2 { font-size: 20.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.28); }
+    .ent-hero p { font-size: 12.5px; color: rgba(248,250,252,0.93); margin-top: 4px; max-width: 640px; }
+    .ent-hero-metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ent-hero-stat {
+      padding: 8px 13px; border-radius: 13px; background: rgba(7,17,42,0.52);
+      border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(10px); min-width: 94px;
+    }
+    .ent-hero-stat small { display: block; font-size: 10.5px; color: #CBD5E1; font-weight: 700; }
+    .ent-hero-stat strong { display: block; font-size: 16px; font-weight: 900; color: #fff; margin-top: 1px; }
+
+    /* Easy Step Hint Strip (Elementary-Friendly) */
+    .easy-guide-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 16px; border-radius: 15px; background: #fff;
+      border: 1.5px solid #BFDBFE; box-shadow: 0 3px 10px rgba(37,99,235,0.06);
+      font-size: 12.5px; color: var(--text-2); line-height: 1.5;
+    }
+    .easy-guide-strip strong { color: #1D4ED8; }
+
+    /* ================= PIXEL-LOCKED PC SIDEBAR (EXACT 256px ON ALL 4 PAGES) ================= */
+    .nm-shell { display: flex; min-height: 100vh; width: 100%; }
+    .nm-sidebar {
+      width: 256px; flex-shrink: 0;
       color: #E2E8F0; display: flex; flex-direction: column;
       position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
-      border-right: 1px solid rgba(255,255,255,0.07);
+      border-right: 1px solid rgba(255,255,255,0.08);
     }
-    .bz-side-head { padding: 18px 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .bz-brand-btn { display: flex; align-items: center; gap: 9px; text-align: left; margin-bottom: 10px; }
-    .bz-logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%);
-      color: #fff; font-weight: 900; font-size: 13px; display: grid; place-items: center;
-      box-shadow: 0 6px 16px rgba(37,99,235,0.45);
+    .nm-sidebar.side-hub { background: linear-gradient(180deg, #091533 0%, #050C20 100%); --side-accent: #2563EB; }
+    .nm-sidebar.side-biz { background: linear-gradient(180deg, #0A1436 0%, #060C22 100%); --side-accent: #2563EB; }
+    .nm-sidebar.side-town { background: linear-gradient(180deg, #062822 0%, #041715 100%); --side-accent: #059669; }
+    .nm-sidebar.side-kids { background: linear-gradient(180deg, #071A38 0%, #041026 100%); --side-accent: #0284C7; }
+
+    .nm-side-head {
+      padding: 18px 14px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      position: relative; z-index: 50;
     }
-    .bz-hub-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 12px; }
-    .bz-hub-pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 6px 4px; border-radius: 8px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
-      color: #CBD5E1; font-size: 10.5px; font-weight: 800; transition: all .15s;
+    .nm-brand-row { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 13px; text-decoration: none; color: inherit; }
+    .nm-brand-logo {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
     }
-    .bz-hub-pill:hover { background: rgba(59,130,246,0.3); color: #fff; }
-    .bz-base-store-card {
-      width: 100%; padding: 10px 12px; border-radius: 12px;
-      background: rgba(37,99,235,0.18); border: 1px solid rgba(96,165,250,0.32);
+    .nm-brand-logo.logo-hub { background: linear-gradient(135deg, #2563EB, #0EA5E9); }
+    .nm-brand-logo.logo-biz { background: linear-gradient(135deg, #1D4ED8, #4F46E5); }
+    .nm-brand-logo.logo-town { background: linear-gradient(135deg, #059669, #10B981); }
+    .nm-brand-logo.logo-kids { background: linear-gradient(135deg, #0284C7, #38BDF8); }
+    .nm-brand-text strong { display: block; font-size: 15.5px; font-weight: 900; color: #fff; line-height: 1.2; letter-spacing: -0.02em; }
+    .nm-brand-text span { display: block; font-size: 10.5px; color: #93C5FD; font-weight: 700; margin-top: 2px; }
+
+    /* FIXED 4-SLOT APP SWITCHER (EXACT SAME PIXEL COORDS ON ALL 4 PAGES!) */
+    .nm-app-switcher { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .nm-app-pill {
+      position: static; height: 48px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.10);
+      color: #CBD5E1; font-size: 10.5px; font-weight: 800; transition: all .15s; text-decoration: none;
+    }
+    .nm-app-pill .nm-ic { font-size: 14px; line-height: 1; }
+    .nm-app-pill:hover { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .nm-app-pill.is-cur-hub { background: linear-gradient(135deg, #2563EB, #1D4ED8); border-color: #60A5FA; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.45); }
+    .nm-app-pill.is-cur-biz { background: linear-gradient(135deg, #1D4ED8, #4F46E5); border-color: #818CF8; color: #fff; box-shadow: 0 4px 12px rgba(79,70,229,0.45); }
+    .nm-app-pill.is-cur-town { background: linear-gradient(135deg, #059669, #10B981); border-color: #6EE7B7; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.45); }
+    .nm-app-pill.is-cur-kids { background: linear-gradient(135deg, #0284C7, #06B6D4); border-color: #7DD3FC; color: #fff; box-shadow: 0 4px 12px rgba(2,132,199,0.45); }
+
+    /* Instant Rich Hover Tooltip (Zero Edge Clipping!) */
+    .nm-app-pill .nm-tip {
+      position: absolute; left: 0; right: 0; top: calc(100% + 7px); z-index: 120;
+      pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s;
+      background: rgba(5, 11, 29, 0.98); color: #fff;
+      border: 1px solid rgba(96, 165, 250, 0.6); border-radius: 11px;
+      padding: 8px 10px; text-align: center; line-height: 1.4;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    }
+    .nm-app-pill .nm-tip b { display: block; font-size: 11.5px; color: #38BDF8; margin-bottom: 1px; }
+    .nm-app-pill .nm-tip span { display: block; font-size: 11px; color: #E2E8F0; font-weight: 600; }
+    .nm-app-pill:hover .nm-tip, .nm-app-pill:focus-visible .nm-tip { opacity: 1; transform: translateY(0); }
+
+    .nm-base-store-btn {
+      width: 100%; margin-top: 11px; padding: 9px 11px; border-radius: 11px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
       text-align: left; transition: all .15s;
     }
-    .bz-base-store-card:hover { background: rgba(37,99,235,0.28); }
-    .bz-base-store-card small { display: flex; justify-content: space-between; font-size: 10.5px; color: #93C5FD; font-weight: 700; margin-bottom: 3px; }
-    .bz-base-store-card strong { display: block; font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm-base-store-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.34); }
+    .nm-base-store-btn small { display: flex; justify-content: space-between; font-size: 10.5px; color: #93C5FD; font-weight: 700; margin-bottom: 2px; }
+    .nm-base-store-btn strong { display: block; font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .bz-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .bz-nav-btn {
+    .nm-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .nm-nav-btn {
       width: 100%; display: flex; align-items: center; gap: 10px;
       padding: 10.5px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #CBD5E1;
       transition: all .15s; text-align: left;
     }
-    .bz-nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .bz-nav-btn.is-active {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-      color: #fff; font-weight: 800; box-shadow: 0 6px 16px rgba(29,78,216,0.4);
-    }
-    .bz-nav-tag { margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 99px; background: #0EA5E9; color: #fff; }
-    .bz-side-footer {
+    .nm-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nm-nav-btn.is-active { background: var(--side-accent, #2563EB); color: #fff; font-weight: 800; box-shadow: 0 6px 16px rgba(0,0,0,0.28); }
+    .nm-nav-badge { margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px; background: #0EA5E9; color: #fff; }
+    .nm-nav-badge.is-hot { background: #EF4444; }
+    .nm-nav-badge.is-move { background: #10B981; }
+
+    .nm-side-footer {
       padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08);
-      background: rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px;
+      background: rgba(0,0,0,0.22); display: flex; align-items: center; gap: 10px;
     }
 
-    .bz-main { margin-left: 248px; flex: 1; min-width: 0; display: flex; min-height: 100vh; }
-    .bz-center { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 18px 28px; gap: 12px; }
+    /* ================= MAIN COLUMN & UNIFIED PC TOPBAR ================= */
+    .nm-main { margin-left: 256px; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    .nm-topbar {
+      height: 60px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .nm-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nm-topbar-left h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm-topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn-help-circle {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 30px; padding: 0 11px; border-radius: 99px;
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;
+      font-size: 12px; font-weight: 900; transition: all .15s;
+    }
+    .btn-help-circle:hover { background: #DBEAFE; }
+
+    /* ================= MOBILE HEADER + 4-APP STRIP + BOTTOM BAR (INSIDE .nm-main!) ================= */
+    .nm-m-header {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 17, 42, 0.98); backdrop-filter: blur(14px);
+      color: #fff; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nm-m-header.mh-town { background: rgba(5, 36, 30, 0.98); }
+    .nm-m-header.mh-kids { background: rgba(7, 30, 56, 0.98); }
+
+    .nm-m-pc-btn {
+      display: none; align-items: center; gap: 4px;
+      padding: 5px 11px; border-radius: 99px;
+      background: #38BDF8; color: #061028; font-size: 11.5px; font-weight: 900;
+      box-shadow: 0 3px 10px rgba(56,189,248,0.45);
+    }
+    .nm-m-help-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center;
+    }
+
+    .nm-m-appbar {
+      display: none;
+      grid-template-columns: repeat(4, 1fr); gap: 5px;
+      padding: 7px 10px; background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 49px; z-index: 55;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    .nm-m-app-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 6px 4px; border-radius: 11px; background: #F1F5F9; color: #475569;
+      text-decoration: none; border: 1.5px solid transparent; transition: all .14s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .nm-m-app-btn strong { font-size: 11.5px; font-weight: 900; line-height: 1.2; }
+    .nm-m-app-btn small { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
+    .nm-m-app-btn.is-cur-hub { background: #EFF6FF; border-color: #2563EB; color: #1D4ED8; }
+    .nm-m-app-btn.is-cur-biz { background: #EEF2FF; border-color: #4F46E5; color: #3730A3; }
+    .nm-m-app-btn.is-cur-town { background: #ECFDF5; border-color: #059669; color: #065F46; }
+    .nm-m-app-btn.is-cur-kids { background: #E0F2FE; border-color: #0284C7; color: #0369A1; }
+
+    .nm-m-bottom {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 65; background: rgba(7, 17, 42, 0.96); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 6px 5px;
+      box-shadow: 0 12px 32px rgba(7,17,39,0.35);
+    }
+    .nm-m-bottom.mb-town { background: rgba(5, 36, 30, 0.96); }
+    .nm-m-bottom.mb-kids { background: rgba(7, 30, 56, 0.96); }
+
+    /* ================= PC MOBILE-PREVIEW MODE (CLEAN CENTERED 430px PHONE FRAME) ================= */
+    body.force-mobile {
+      background: #CBD5E1 !important;
+      background-image: radial-gradient(circle at 50% 0%, #E2E8F0 0%, #94A3B8 100%) !important;
+    }
+    body.force-mobile .nm-sidebar,
+    body.force-mobile .nm-topbar { display: none !important; }
+    body.force-mobile .nm-shell { display: block !important; }
+    body.force-mobile .nm-main {
+      margin-left: auto !important; margin-right: auto !important;
+      max-width: 430px !important; width: 100% !important; min-height: 100vh;
+      background: #F1F5FB; box-shadow: 0 0 64px rgba(11,23,54,0.36);
+      padding-bottom: 88px; position: relative;
+    }
+    body.force-mobile .nm-m-header { display: flex !important; }
+    body.force-mobile .nm-m-pc-btn { display: inline-flex !important; }
+    body.force-mobile .nm-m-appbar { display: grid !important; }
+    body.force-mobile .nm-m-bottom {
+      display: grid !important; left: 50% !important; right: auto !important;
+      transform: translateX(-50%); width: 410px;
+    }
+    body.force-mobile .ent-hero { padding: 15px 16px; min-height: 112px; border-radius: 18px; background-position: center; }
+    body.force-mobile .ent-hero h2 { font-size: 16.5px; }
+    body.force-mobile .ent-hero p { font-size: 11.5px; }
+    body.force-mobile .ent-hero-stat { min-width: 78px; padding: 6px 10px; }
+    body.force-mobile .ent-hero-stat strong { font-size: 14px; }
+    body.force-mobile .launch-grid,
+    body.force-mobile .weapon-grid,
+    body.force-mobile .grid-2,
+    body.force-mobile .kd-split,
+    body.force-mobile .kd-split-wide,
+    body.force-mobile .kd-split-equal,
+    body.force-mobile .dday-strip { grid-template-columns: 1fr !important; }
+    body.force-mobile .kpi-4,
+    body.force-mobile .kd-kpi-5,
+    body.force-mobile .kd-kpi-4,
+    body.force-mobile .kd-kpi-3,
+    body.force-mobile .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    body.force-mobile .bz-workspace,
+    body.force-mobile .tw-workspace { flex-direction: column !important; }
+    body.force-mobile .bz-detail,
+    body.force-mobile .tw-detail { position: fixed !important; inset: 0; max-width: 430px; margin: 0 auto; width: 100% !important; height: 100dvh; z-index: 95; }
+
+    /* ================= REAL MOBILE VIEWPORT (<= 960px) ================= */
+    @media (max-width: 960px) {
+      .nm-sidebar, .nm-topbar { display: none !important; }
+      .nm-shell { display: block; }
+      .nm-main { margin-left: 0 !important; padding-bottom: 88px; }
+      .nm-m-header { display: flex !important; }
+      .nm-m-appbar { display: grid !important; }
+      .nm-m-bottom { display: grid !important; }
+      .ent-hero { padding: 15px 16px; min-height: 112px; border-radius: 18px; }
+      .ent-hero h2 { font-size: 16.5px; }
+      .ent-hero p { font-size: 11.5px; }
+      .ent-hero-stat { min-width: 78px; padding: 6px 10px; }
+      .ent-hero-stat strong { font-size: 14px; }
+    }
+
+
+    .bz-workspace { flex: 1; display: flex; min-width: 0; }
+    .bz-center { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 32px; gap: 12px; }
+    body.force-mobile .bz-center { padding: 12px 12px 24px; }
     .bz-detail {
-      width: 410px; flex-shrink: 0; background: #fff; border-left: 1px solid var(--line);
-      display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; overflow: hidden;
+      width: 400px; flex-shrink: 0; background: #fff; border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; height: calc(100vh - 60px); position: sticky; top: 60px; overflow: hidden;
       box-shadow: -8px 0 28px rgba(15,23,42,0.05);
     }
     .bz-detail.is-hidden { display: none; }
     .bz-detail-scroll { flex: 1; overflow-y: auto; }
     .bz-detail-hero { padding: 18px 20px 20px; background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); color: #fff; }
     .bz-detail-hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .bz-detail-icon-btn { padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; font-weight: 700; }
+    .bz-detail-icon-btn { padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.16); color: #fff; font-size: 12px; font-weight: 700; }
 
-    .bz-controls {
-      background: #fff; border-radius: 18px; border: 1px solid var(--line);
-      padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px;
-    }
+    .bz-controls { background: #fff; border-radius: 18px; border: 1px solid var(--line); padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px; }
     .bz-search-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .bz-search-box {
-      flex: 1; min-width: 190px; display: flex; align-items: center; gap: 8px;
-      height: 40px; padding: 0 13px; border-radius: 12px; background: #F8FAFC; border: 1.5px solid var(--line);
-    }
+    .bz-search-box { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 13px; border-radius: 12px; background: #F8FAFC; border: 1.5px solid var(--line); }
     .bz-search-box input { border: none; background: transparent; width: 100%; font-size: 13.5px; color: var(--text); outline: none; }
     .bz-filter-line { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .bz-filter-line::-webkit-scrollbar { display: none; }
     .bz-filter-label { flex-shrink: 0; width: 34px; font-size: 11px; font-weight: 800; color: var(--muted); }
-    .bz-chip {
-      flex-shrink: 0; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--line); background: #fff; color: var(--muted); white-space: nowrap; transition: all .13s;
-    }
+    .bz-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: var(--muted); white-space: nowrap; transition: all .13s; }
     .bz-chip:hover { border-color: var(--blue-400); color: var(--blue-600); }
     .bz-chip.on-navy { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
     .bz-chip.on-blue { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
     .bz-chip.on-cyan { background: var(--cyan-600); border-color: var(--cyan-600); color: #fff; }
     .bz-chip.on-purple { background: #7C3AED; border-color: #7C3AED; color: #fff; }
 
-    .bz-map-wrap {
-      position: relative; flex: 1; min-height: 510px;
-      border-radius: 20px; overflow: hidden; border: 1.5px solid #CBD5E1; background: #E8F0FA;
-    }
-    #kakaoMapCanvas { width: 100%; height: 100%; min-height: 510px; }
-    .bz-map-float-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 12;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: none;
-    }
+    .bz-map-wrap { position: relative; flex: 1; min-height: 490px; border-radius: 20px; overflow: hidden; border: 1.5px solid #CBD5E1; background: #E8F0FA; }
+    #kakaoMapCanvas { width: 100%; height: 100%; min-height: 490px; }
+    body.force-mobile .bz-map-wrap, body.force-mobile #kakaoMapCanvas { min-height: 360px; }
+    .bz-map-float-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: none; }
     .bz-map-float-top > * { pointer-events: auto; }
-    .bz-map-legend {
-      position: absolute; left: 12px; bottom: 12px; z-index: 12;
-      background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
-      border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px;
-      box-shadow: 0 8px 24px rgba(15,23,42,0.12); font-size: 11px; color: var(--text-2);
-    }
-    .bz-map-loc-btn {
-      position: absolute; right: 12px; bottom: 12px; z-index: 12;
-      padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
-      box-shadow: 0 6px 18px rgba(15,23,42,0.14); font-size: 12px; font-weight: 800; color: var(--navy-900);
-    }
+    .bz-map-legend { position: absolute; left: 12px; bottom: 12px; z-index: 12; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); font-size: 11px; color: var(--text-2); }
+    .bz-map-loc-btn { position: absolute; right: 12px; bottom: 12px; z-index: 12; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(15,23,42,0.14); font-size: 12px; font-weight: 800; color: var(--navy-900); }
 
     .km-pin-wrap { display: flex; flex-direction: column; align-items: center; transform: translateY(-6px); cursor: pointer; }
-    .km-pin-circle {
-      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-      color: #fff; font-size: 11px; font-weight: 900; border: 2.5px solid #fff;
-      box-shadow: 0 4px 12px rgba(11,23,54,0.32);
-    }
+    .km-pin-circle { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 900; border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(11,23,54,0.32); }
     .km-pin-circle.t-corp { background: #1D4ED8; }
     .km-pin-circle.t-small { background: #0284C7; }
     .km-pin-circle.t-kic { background: #0F172A; border-color: #38BDF8; }
     .km-pin-circle.t-global { background: #7C3AED; }
-    .km-pin-tag {
-      margin-top: 2px; padding: 2px 7px; border-radius: 7px;
-      background: rgba(255,255,255,0.96); border: 1px solid #CBD5E1;
-      font-size: 10.5px; font-weight: 800; color: #0F172A; white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15,23,42,0.12);
-    }
-    .km-base-pin {
-      padding: 6px 12px; border-radius: 12px; background: linear-gradient(135deg, #0B1736, #1D4ED8);
-      color: #fff; font-size: 11.5px; font-weight: 900; border: 2px solid #38BDF8;
-      box-shadow: 0 8px 22px rgba(11,23,54,0.42); white-space: nowrap; cursor: pointer;
-    }
+    .km-pin-tag { margin-top: 2px; padding: 2px 7px; border-radius: 7px; background: rgba(255,255,255,0.96); border: 1px solid #CBD5E1; font-size: 10.5px; font-weight: 800; color: #0F172A; white-space: nowrap; box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+    .km-base-pin { padding: 6px 12px; border-radius: 12px; background: linear-gradient(135deg, #0B1736, #1D4ED8); color: #fff; font-size: 11.5px; font-weight: 900; border: 2px solid #38BDF8; box-shadow: 0 8px 22px rgba(11,23,54,0.42); white-space: nowrap; cursor: pointer; }
 
-    .bz-feed-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-    .bz-lead-card {
-      background: #fff; border-radius: 16px; border: 1.5px solid var(--line);
-      padding: 15px 16px; cursor: pointer; transition: all .15s; box-shadow: var(--shadow-sm);
-    }
+    .bz-feed-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .bz-lead-card { background: #fff; border-radius: 16px; border: 1.5px solid var(--line); padding: 15px 16px; cursor: pointer; transition: all .15s; box-shadow: var(--shadow-sm); }
     .bz-lead-card:hover { border-color: var(--blue-400); transform: translateY(-2px); }
-    .bz-lead-card.is-selected { border-color: var(--blue-600); background: #F5F9FF; }
-
     .mgmt-kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .mgmt-kpi-card {
-      background: #fff; border-radius: 15px; border: 1.5px solid var(--line);
-      padding: 14px 16px; cursor: pointer; text-align: left;
-    }
-    .mgmt-kpi-card.is-active { border-color: var(--blue-600); background: #F5F9FF; }
+    .mgmt-kpi-card { background: #fff; border-radius: 15px; border: 1.5px solid var(--line); padding: 14px 16px; text-align: left; }
     .mgmt-kpi-card strong { display: block; font-size: 24px; font-weight: 900; margin-top: 6px; }
     .act-item { padding: 11px 13px; border-radius: 12px; background: #F8FAFC; border: 1px solid var(--line-soft); margin-bottom: 8px; }
-    .ind-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
-    .ind-bar-track { flex: 1; height: 10px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
-    .ind-bar-fill { height: 100%; background: linear-gradient(90deg, #1D4ED8, #0EA5E9); border-radius: 99px; }
 
-    .bz-m-header { display: none; }
-    .bz-m-bottom { display: none; }
-    @media (max-width: 1180px) { .bz-detail { width: 360px; } .mgmt-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 1180px) { .bz-detail { width: 350px; } .mgmt-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 960px) {
-      .bz-sidebar { display: none; }
-      .bz-main { margin-left: 0; flex-direction: column; padding-bottom: 82px; }
-      .bz-center { padding: 12px 12px 20px; }
-      .bz-m-header {
-        display: flex; align-items: center; justify-content: space-between;
-        position: sticky; top: 0; z-index: 45; background: rgba(11,23,54,0.96);
-        backdrop-filter: blur(12px); color: #fff; padding: 10px 14px;
-      }
-      .bz-m-bottom {
-        display: grid; grid-template-columns: repeat(5, 1fr);
-        position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-        z-index: 48; background: rgba(11,23,54,0.95); backdrop-filter: blur(16px);
-        border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 6px 5px;
-      }
-      .bz-detail { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 70; }
-      .bz-map-wrap, #kakaoMapCanvas { min-height: 390px; }
+      .bz-workspace { flex-direction: column; }
+      .bz-center { padding: 12px 12px 24px; }
+      .bz-detail { position: fixed; inset: 0; width: 100%; height: 100dvh; top: 0; z-index: 95; }
+      .bz-map-wrap, #kakaoMapCanvas { min-height: 360px; }
       .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
-<body>
-  <header class="bz-m-header">
-    <div style="display:flex; align-items:center; gap:6px;">
-      <a href="./index.html" style="padding:5px 8px; border-radius:8px; background:rgba(255,255,255,0.14); font-size:11px; font-weight:700;">← 허브</a>
-      <strong style="font-size:14px; font-weight:900;">🎯 BIZ (법인)</strong>
-    </div>
-    <div style="display:flex; gap:5px; align-items:center;">
-      <a href="./town.html" style="padding:5px 8px; border-radius:8px; background:rgba(16,185,129,0.4); font-size:11px; font-weight:800;">🏘️ TOWN</a>
-      <button type="button" onclick="openBaseStoreModal()" style="max-width:130px; padding:5px 8px; border-radius:8px; background:rgba(37,99,235,0.45); color:#fff; font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🏬 <span id="mBaseStoreName">-</span></button>
-    </div>
-  </header>
-
-  <div class="bz-app">
-    <aside class="bz-sidebar">
-      <div class="bz-side-head">
-        <button type="button" class="bz-brand-btn" onclick="setMenu('biz')">
-          <div class="bz-logo">BZ</div>
-          <div>
-            <strong style="display:block; font-size:15.5px; font-weight:900; color:#fff;">낭만도매 BIZ</strong>
-            <span style="display:block; font-size:10px; color:#93C5FD; font-weight:600;">소규모법인 · 기업영업 전용</span>
+<body class="theme-biz">
+  <div class="nm-shell">
+    <aside class="nm-sidebar side-biz">
+      <div class="nm-side-head">
+        <a href="./biz.html" class="nm-brand-row">
+          <div class="nm-brand-logo logo-biz">BZ</div>
+          <div class="nm-brand-text">
+            <strong>낭만도매 AX</strong>
+            <span>BIZ · 소규모법인 전용</span>
           </div>
-        </button>
-        <div class="bz-hub-links">
-          <a href="./index.html" class="bz-hub-pill">← 허브</a>
-          <a href="./town.html" class="bz-hub-pill" style="background:rgba(16,185,129,0.22); color:#A7F3D0;">🏘️ TOWN</a>
-          <a href="./kids.html" class="bz-hub-pill" style="background:rgba(6,182,212,0.22); color:#BAE6FD;">🎓 KIDS</a>
-        </div>
-        <button type="button" class="bz-base-store-card" onclick="openBaseStoreModal()">
-          <small><span>📍 기준 거래선 (시·도 검색)</span><span>변경 ▾</span></small>
+        </a>
+        <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" aria-label="포털 허브 (통합 홈)"><span class="nm-ic">🏠</span><span>허브</span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill is-cur-biz" aria-label="BIZ (소규모법인)"><span class="nm-ic">🎯</span><span>BIZ</span><span class="nm-tip"><b>BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" aria-label="TOWN (소호 · 입주)"><span class="nm-ic">🏘️</span><span>TOWN</span><span class="nm-tip"><b>TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" aria-label="KIDS (초등 · 제휴)"><span class="nm-ic">🎓</span><span>KIDS</span><span class="nm-tip"><b>KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
+        <button type="button" class="nm-base-store-btn" onclick="openBaseStoreModal()">
+          <small><span>📍 기준 매장 (시·도 검색)</span><span>변경 ▾</span></small>
           <strong id="pcBaseStoreName">-</strong>
         </button>
       </div>
 
-      <nav class="bz-nav" id="pcSidebarNav"></nav>
+      <nav class="nm-nav" id="pcSidebarNav"></nav>
 
-      <div class="bz-side-footer">
+      <div class="nm-side-footer">
         <div class="avatar-circle" id="pcUserAvatar" style="width:34px; height:34px; font-size:13px;">정</div>
         <div style="flex:1; min-width:0;">
           <strong id="pcUserName" style="display:block; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</strong>
           <span id="pcUserChannel" style="display:block; font-size:10.5px; color:#93C5FD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</span>
         </div>
-        <button type="button" onclick="NANGMAN.logout()" title="로그아웃" style="color:#94A3B8; font-size:12px;">⎋</button>
+        <button type="button" onclick="NANGMAN.logout()" title="로그아웃" style="color:#94A3B8; font-size:13px;">⎋</button>
       </div>
     </aside>
 
-    <div class="bz-main">
-      <main class="bz-center" id="bzCenter"></main>
-      <aside class="bz-detail is-hidden" id="bzDetailPanel"></aside>
+    <div class="nm-main">
+      <header class="nm-m-header">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <div class="nm-brand-logo logo-biz" style="width:28px; height:28px; font-size:11px; border-radius:8px;">BZ</div>
+          <strong style="font-size:14px; font-weight:900; white-space:nowrap;">BIZ 법인</strong>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" onclick="openBaseStoreModal()" style="max-width:105px; padding:4px 8px; border-radius:8px; background:rgba(37,99,235,0.45); color:#fff; font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🏬 <span id="mBaseStoreName">-</span></button>
+          <button type="button" class="nm-m-help-btn" onclick="openEasyAppGuideModal()" title="메뉴 안내">?</button>
+          <button type="button" class="nm-m-pc-btn" onclick="applyViewMode(false)">🖥️ PC보기</button>
+        </div>
+      </header>
+
+      <div class="nm-m-appbar" id="nmMobileAppbar"><a href="./index.html" class="nm-m-app-btn" data-app-tip="🏠 포털 허브: 오늘의 할 일, 사장님 초대·승인, 마케터 도움 요청함을 봅니다."><strong>🏠 허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn is-cur-biz" data-app-tip="🎯 BIZ (소규모법인): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>🎯 BIZ</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="🏘️ TOWN (소호·입주): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>🏘️ TOWN</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="🎓 KIDS (초등·제휴): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>🎓 KIDS</strong><small>초등·제휴</small></a></div>
+
+      <header class="nm-topbar">
+        <div class="nm-topbar-left">
+          <h1>🎯 낭만도매 BIZ — 소규모법인 · 지식산업센터</h1>
+        </div>
+        <div class="nm-topbar-right">
+          <button type="button" class="btn-help-circle" onclick="openEasyAppGuideModal()">? 메뉴안내</button>
+          <div class="view-toggle-group">
+            <button type="button" id="btnDeskMode" class="view-toggle-btn is-active" onclick="applyViewMode(false)">🖥️ PC</button>
+            <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="applyViewMode(true)">📱 모바일</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="bz-workspace">
+        <main class="bz-center" id="bzCenter"></main>
+        <aside class="bz-detail is-hidden" id="bzDetailPanel"></aside>
+      </div>
     </div>
   </div>
 
-  <nav class="bz-m-bottom" id="mBottomTabs"></nav>
+  <nav class="nm-m-bottom" id="mBottomTabs"></nav>
 
   <div id="modalHost" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
     <div class="modal-box" id="modalBox" style="max-width:620px;"></div>
@@ -243,6 +418,77 @@
 
   <script src="./js/common.js"></script>
   <script>
+
+    /* ================= SHARED v5.0 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    function initViewModeAndMobileGuides() {
+      const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
+      if (savedView === 'mobile') applyViewMode(true, false);
+
+      document.querySelectorAll('.nm-m-app-btn[data-app-tip]').forEach(el => {
+        let timer = null;
+        let held = false;
+        const start = () => {
+          held = false;
+          timer = setTimeout(() => {
+            held = true;
+            NANGMAN.toast(el.getAttribute('data-app-tip'));
+          }, 450);
+        };
+        const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+        el.addEventListener('touchstart', start, { passive: true });
+        el.addEventListener('touchend', cancel);
+        el.addEventListener('touchmove', cancel);
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', cancel);
+        el.addEventListener('mouseleave', cancel);
+        el.addEventListener('click', (e) => { if (held) { e.preventDefault(); held = false; } });
+      });
+    }
+
+    function applyViewMode(isMob, save = true) {
+      document.body.classList.toggle('force-mobile', isMob);
+      document.getElementById('btnDeskMode')?.classList.toggle('is-active', !isMob);
+      document.getElementById('btnMobMode')?.classList.toggle('is-active', isMob);
+      if (save) localStorage.setItem(NANGMAN.CONFIG.VIEW_KEY, isMob ? 'mobile' : 'desktop');
+      setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 120);
+    }
+
+    function openEasyAppGuideModal() {
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">10초 초간단 안내</span>
+            <h3>낭만도매 4개 메뉴, 이렇게 쓰세요!</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;">
+          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB;">
+            <strong style="display:block; font-size:14.5px; color:#1D4ED8; margin-bottom:3px;">🏠 허브 — 오늘 할 일 · 도움 요청함</strong>
+            <span style="font-size:12.5px; color:var(--text-2);">아침에 켜서 오늘 돈 되는 소식을 보고, 마케터에게 견적·도움을 요청하거나(사장님) 가입 승인(마케터)을 합니다.</span>
+          </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5;">
+            <strong style="display:block; font-size:14.5px; color:#3730A3; margin-bottom:3px;">🎯 BIZ — 소규모법인 · 회사 전용</strong>
+            <span style="font-size:12.5px; color:var(--text-2);">매장 주변 법인 회사와 지식산업센터를 지도에서 찾아 법인폰·기업인터넷을 제안합니다.</span>
+          </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #059669;">
+            <strong style="display:block; font-size:14.5px; color:#065F46; margin-bottom:3px;">🏘️ TOWN — 새로 연 가게 · 입주 아파트</strong>
+            <span style="font-size:12.5px; color:var(--text-2);">어제 영업신고 뜬 가게(우리가게패키지)와 곧 이사 올 신축 아파트를 가장 먼저 선점합니다.</span>
+          </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #0284C7;">
+            <strong style="display:block; font-size:14.5px; color:#0369A1; margin-bottom:3px;">🎓 KIDS — 초등학교 · 학원 제휴 · 블로그</strong>
+            <span style="font-size:12.5px; color:var(--text-2);">2027 초등 예비소집일, 주변 소아과·태권도장 제휴, 네이버 검색 순위와 AI 홍보 문구를 씁니다.</span>
+          </div>
+          <div class="m-card-item" style="margin:0; background:#F8FAFC;">
+            <strong style="display:block; font-size:13px; color:#0F172A; margin-bottom:2px;">💡 초간단 팁</strong>
+            <span style="font-size:12px; color:var(--muted);">• PC에서는 왼쪽 위 4개 버튼에 마우스를 올리면 안내가 바로 뜹니다.<br/>• 모바일에서는 위 4개 버튼을 <strong>길게 꾹 누르거나</strong> <strong>?</strong> 버튼을 누르면 언제든 안내를 볼 수 있습니다.<br/>• BIZ · TOWN · KIDS 어디에 들어가도 <strong>🌏 외국인 6개 국어 상담 카드</strong>가 들어 있어요!</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">이해했어요! 바로 시작하기</button>
+      `);
+    }
+
+
     const user = NANGMAN.requireAuth('biz');
     const EXT_KEY = NANGMAN.CONFIG.BIZ_KEY;
     const TODAY_STR = '2026-12-26';
@@ -317,6 +563,7 @@
 
     async function initApp() {
       if (!user) return;
+      initViewModeAndMobileGuides();
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
       if (['biz','kic','ledger','mgmt','global'].includes(tabParam)) APP.menu = tabParam;
@@ -383,29 +630,38 @@
     function renderSidebar(ext) {
       const isMgr = user.role !== 'OWNER';
       const items = [
-        { key: 'biz', icon: '🎯', label: '소규모법인 기회지도' },
+        { key: 'biz', icon: '🎯', label: isMgr ? '소규모법인 지도' : '주변 회사 찾기' },
         { key: 'kic', icon: '🏢', label: '지식산업센터', tag: ext.kics.length },
-        { key: 'ledger', icon: '📋', label: '법인 영업장부 · 등록', tag: ext.leads.filter(l=>l.fav).length || '' },
-        { key: 'mgmt', icon: '📊', label: isMgr ? '소규모법인 영업관리' : '내 법인 실적' },
-        { key: 'global', icon: '🌏', label: '외국인 다국어 카드', tag: '6개어' }
+        { key: 'ledger', icon: '⭐', label: isMgr ? '법인 장부 · 등록' : '내가 찜한 회사', tag: ext.leads.filter(l=>l.fav).length || '' },
+        ...(isMgr ? [{ key: 'mgmt', icon: '📊', label: '법인 영업 현황' }] : []),
+        { key: 'global', icon: '🌏', label: '외국인 6개 국어 카드', tag: '6개어' }
       ];
       document.getElementById('pcSidebarNav').innerHTML = items.map(it => `
-        <button type="button" class="bz-nav-btn ${APP.menu===it.key?'is-active':''}" onclick="setMenu('${it.key}')">
+        <button type="button" class="nm-nav-btn ${APP.menu===it.key?'is-active':''}" onclick="setMenu('${it.key}')">
           <span style="width:20px; text-align:center;">${it.icon}</span>
           <span>${it.label}</span>
-          ${it.tag ? `<span class="bz-nav-tag">${it.tag}</span>` : ''}
+          ${it.tag ? `<span class="nm-nav-badge">${it.tag}</span>` : ''}
         </button>
       `).join('');
     }
 
     function renderMobileBottom() {
-      const tabs = [
-        { key: 'biz', icon: '🎯', label: '법인지도' },
-        { key: 'kic', icon: '🏢', label: '지산센터' },
-        { key: 'ledger', icon: '📋', label: '장부' },
-        { key: 'mgmt', icon: '📊', label: '영업관리' },
-        { key: 'global', icon: '🌏', label: '외국인' }
-      ];
+      const isMgr = user.role !== 'OWNER';
+      const tabs = isMgr
+        ? [
+            { key: 'biz', icon: '🎯', label: '법인지도' },
+            { key: 'kic', icon: '🏢', label: '지산센터' },
+            { key: 'ledger', icon: '⭐', label: '찜·등록' },
+            { key: 'mgmt', icon: '📊', label: '영업현황' },
+            { key: 'global', icon: '🌏', label: '외국인' }
+          ]
+        : [
+            { key: 'biz', icon: '🎯', label: '회사찾기' },
+            { key: 'kic', icon: '🏢', label: '지산센터' },
+            { key: 'ledger', icon: '⭐', label: '찜한회사' },
+            { key: 'global', icon: '🌏', label: '외국인' }
+          ];
+      document.getElementById('mBottomTabs').style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
       document.getElementById('mBottomTabs').innerHTML = tabs.map(t => `
         <button type="button" class="m-tab-btn ${APP.menu===t.key?'is-active':''}" onclick="setMenu('${t.key}')">
           <span style="font-size:15px;">${t.icon}</span>
@@ -414,14 +670,38 @@
       `).join('');
     }
 
+    function buildBizHero(ext) {
+      const base = getBaseStore(ext);
+      const leads = getFilteredBizLeads(ext);
+      return `
+        <div class="ent-hero hero-biz">
+          <div class="ent-hero-top">
+            <div>
+              <span class="ent-hero-eyebrow">🏢 NANGMAN BIZ · CORPORATE & ENTERPRISE RADAR</span>
+              <h2>소규모법인 · 지식산업센터 기업영업 관제</h2>
+              <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 반경 법인·소기업 약정만료와 의사결정자(키맨)를 체계적으로 공략합니다.</p>
+            </div>
+            <div class="ent-hero-metrics">
+              <div class="ent-hero-stat"><small>반경 법인</small><strong>${leads.length}개사</strong></div>
+              <div class="ent-hero-stat"><small>지식산업센터</small><strong>${ext.kics.length}개 거점</strong></div>
+              <div class="ent-hero-stat"><small>관심 법인</small><strong>${ext.leads.filter(l=>l.fav).length}개사</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderCenter(ext) {
       const el = document.getElementById('bzCenter');
-      if (APP.menu === 'biz') renderBizMain(ext, el);
-      else if (APP.menu === 'kic') renderKicMain(ext, el);
-      else if (APP.menu === 'ledger') renderLedgerMain(ext, el);
-      else if (APP.menu === 'mgmt') renderMgmtMain(ext, el);
+      const easyBar = user.role !== 'ADMIN' ? `<div class="easy-guide-strip"><div><strong>💡 BIZ 쉬운 사용법:</strong> 지도에서 <strong>파란 핀(회사)</strong>을 누르면 상세정보가 열려요. 견적이 필요하면 <strong>[🆘 마케터 도움 요청]</strong>을 눌러주세요!</div><button type="button" class="btn btn-soft btn-xs" onclick="openEasyAppGuideModal()">? 안내</button></div>` : '';
+      el.innerHTML = buildBizHero(ext) + easyBar + '<div id="bzPageBody" style="display:flex; flex-direction:column; gap:12px; flex:1;"></div>';
+      const bodyEl = document.getElementById('bzPageBody');
+      if (APP.menu === 'biz') renderBizMain(ext, bodyEl);
+      else if (APP.menu === 'kic') renderKicMain(ext, bodyEl);
+      else if (APP.menu === 'ledger') renderLedgerMain(ext, bodyEl);
+      else if (APP.menu === 'mgmt') renderMgmtMain(ext, bodyEl);
       else if (APP.menu === 'global') {
-        el.innerHTML = NANGMAN.buildGlobalSectionHTML({ lang: APP.glLang, bigMode: APP.glBig, context: 'biz', baseStore: getBaseStore(ext) });
+        bodyEl.innerHTML = NANGMAN.buildGlobalSectionHTML({ lang: APP.glLang, bigMode: APP.glBig, context: 'biz', baseStore: getBaseStore(ext) });
       }
     }
 
@@ -891,6 +1171,7 @@
     function closeModal() { document.getElementById('modalHost').classList.add('hidden'); }
 
     initApp();
+  
   </script>
 </body>
 </html>
