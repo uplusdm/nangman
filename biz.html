@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>낭만도매 BIZ — 소규모 법인·상권 레이더</title>
+  <meta name="theme-color" content="#1D4ED8" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    .biz-wrap { max-width: 1440px; margin: 0 auto; padding: 18px 20px 40px; }
+    .biz-filter-card {
+      background: #fff; border-radius: 18px; border: 1px solid var(--line);
+      padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .biz-workspace {
+      display: grid; grid-template-columns: 1.25fr 420px; gap: 16px;
+      height: calc(100vh - 235px); min-height: 520px;
+    }
+    .biz-list-col {
+      background: #fff; border-radius: 22px; border: 1px solid var(--line);
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .biz-list-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+    .biz-card {
+      padding: 15px; border-radius: 16px; border: 1.5px solid var(--line);
+      background: #fff; margin-bottom: 10px; cursor: pointer; transition: all .15s;
+    }
+    .biz-card:hover { border-color: var(--blue-400); }
+    .biz-card.is-active { border-color: var(--blue-600); background: #F5F9FF; box-shadow: 0 6px 18px rgba(29,78,216,0.1); }
+    .m-seg-toggle { display: none; }
+
+    @media (max-width: 960px) {
+      .biz-wrap { padding: 12px 12px 32px; }
+      .biz-workspace { grid-template-columns: 1fr; height: auto; min-height: 0; }
+      .biz-map-col { height: 420px; }
+      .biz-map-col.m-hide, .biz-list-col.m-hide { display: none; }
+      .m-seg-toggle { display: inline-flex; }
+    }
+    body.force-mobile .biz-wrap { padding: 12px; }
+    body.force-mobile .biz-workspace { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    body.force-mobile .biz-map-col { height: 390px; }
+    body.force-mobile .biz-map-col.m-hide, body.force-mobile .biz-list-col.m-hide { display: none; }
+    body.force-mobile .m-seg-toggle { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <header class="subapp-header">
+    <div class="subapp-left">
+      <a href="./index.html" class="back-hub-btn">← 허브</a>
+      <select class="app-switcher" onchange="if(this.value==='kids') location.href='./kids.html';">
+        <option value="biz" selected>🎯 낭만도매 BIZ</option>
+        <option value="kids">🎓 낭만도매 KIDS</option>
+      </select>
+      <span id="storeBadge" style="font-size:12px; color:#BAE6FD; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.12); color:#fff;" onclick="openAddLeadModal()">+ 업체 등록</button>
+      <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.12); color:#fff;" onclick="NANGMAN.logout()">로그아웃</button>
+    </div>
+  </header>
+
+  <main class="biz-wrap">
+    <div class="biz-filter-card">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <input class="input input-sm" id="qSearch" style="flex:1; min-width:180px;" placeholder="업체명 · 업종 · 주소 검색" oninput="renderBiz()" />
+        <div class="view-toggle-group m-seg-toggle">
+          <button type="button" class="view-toggle-btn is-active" id="segMap" onclick="setMobilePane('map')">지도</button>
+          <button type="button" class="view-toggle-btn" id="segList" onclick="setMobilePane('list')">목록</button>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportBizCSV()">CSV</button>
+      </div>
+
+      <div class="pill-row">
+        <span style="font-size:11.5px; font-weight:800; color:var(--muted); margin-right:4px;">반경</span>
+        <button type="button" class="filter-pill" data-r="500" onclick="setRadius(500)">500m</button>
+        <button type="button" class="filter-pill is-active" data-r="1000" onclick="setRadius(1000)">1km</button>
+        <button type="button" class="filter-pill" data-r="2000" onclick="setRadius(2000)">2km</button>
+        <button type="button" class="filter-pill" data-r="3000" onclick="setRadius(3000)">3km</button>
+
+        <span style="width:1px; height:18px; background:var(--line); margin:0 4px;"></span>
+        <span style="font-size:11.5px; font-weight:800; color:var(--muted); margin-right:4px;">유형</span>
+        <button type="button" class="filter-pill is-active-blue" data-t="전체" onclick="setType('전체')">전체</button>
+        <button type="button" class="filter-pill" data-t="법인" onclick="setType('법인')">법인</button>
+        <button type="button" class="filter-pill" data-t="소기업" onclick="setType('소기업')">소기업</button>
+        <button type="button" class="filter-pill" data-t="소상공인" onclick="setType('소상공인')">소상공인</button>
+
+        <select class="input input-sm" id="indFilter" style="width:auto; min-width:155px;" onchange="renderBiz()">
+          <option value="">전체 업종 (10대)</option>
+          <option value="manufacturing">제조·공장</option>
+          <option value="construction">건설·인테리어</option>
+          <option value="it">IT·소프트웨어</option>
+          <option value="logistics">물류·운송</option>
+          <option value="medical">병의원·요양</option>
+          <option value="professional">세무·법률·전문서비스</option>
+          <option value="food">음식점·카페</option>
+        </select>
+
+        <button type="button" class="filter-pill" id="favOnlyBtn" onclick="toggleFavOnly()">★ 관심만</button>
+      </div>
+    </div>
+
+    <div class="biz-workspace">
+      <div class="biz-map-col" id="bizMapCol">
+        <div class="map-stage" id="kakaoMapContainer"></div>
+      </div>
+
+      <div class="biz-list-col" id="bizListCol">
+        <div class="panel-head" style="padding:14px 16px;">
+          <div>
+            <h3 id="listCountTitle">탐색 기업 0개사</h3>
+            <p style="font-size:11.5px;">업체 클릭 시 상세 상담·견적 요청 가능</p>
+          </div>
+          <span class="badge badge-blue" id="radiusBadge">반경 1km</span>
+        </div>
+        <div class="biz-list-scroll" id="bizListEl"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modalHost" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <script src="./js/common.js"></script>
+  <script>
+    const user = NANGMAN.requireAuth('biz');
+    const BIZ = { radius: 1000, type: '전체', favOnly: false, selectedId: null, mobilePane: 'map', kakaoMap: null };
+
+    if (user) {
+      document.getElementById('storeBadge').textContent = `📍 ${user.storeName || user.channel}`;
+      renderBiz();
+    }
+
+    function setRadius(r) {
+      BIZ.radius = r;
+      document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('is-active', Number(b.dataset.r) === r));
+      document.getElementById('radiusBadge').textContent = r >= 1000 ? `반경 ${r/1000}km` : `반경 ${r}m`;
+      renderBiz();
+    }
+    function setType(t) {
+      BIZ.type = t;
+      document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('is-active-blue', b.dataset.t === t));
+      renderBiz();
+    }
+    function toggleFavOnly() {
+      BIZ.favOnly = !BIZ.favOnly;
+      document.getElementById('favOnlyBtn').classList.toggle('is-active', BIZ.favOnly);
+      renderBiz();
+    }
+    function setMobilePane(p) {
+      BIZ.mobilePane = p;
+      document.getElementById('segMap').classList.toggle('is-active', p === 'map');
+      document.getElementById('segList').classList.toggle('is-active', p === 'list');
+      document.getElementById('bizMapCol').classList.toggle('m-hide', p !== 'map');
+      document.getElementById('bizListCol').classList.toggle('m-hide', p !== 'list');
+    }
+
+    function getFilteredLeads() {
+      const db = NANGMAN.getDB();
+      const q = (document.getElementById('qSearch').value || '').trim().toLowerCase();
+      const ind = document.getElementById('indFilter').value;
+      return db.bizLeads.filter(b =>
+        b.dist <= BIZ.radius &&
+        (BIZ.type === '전체' || b.type === BIZ.type) &&
+        (!ind || b.indCode === ind) &&
+        (!BIZ.favOnly || b.fav) &&
+        (!q || b.name.toLowerCase().includes(q) || b.industry.toLowerCase().includes(q) || b.addr.toLowerCase().includes(q))
+      ).sort((a, b) => a.dist - b.dist);
+    }
+
+    function renderBiz() {
+      const leads = getFilteredLeads();
+      document.getElementById('listCountTitle').textContent = `탐색 기업 ${leads.length}개사`;
+
+      // Map Rendering (Auto-uses KakaoMap if key is set, else Royal Blue Radar)
+      NANGMAN.loadKakaoMap(
+        (maps) => renderRealKakaoMap(maps, leads),
+        () => renderRadarFallback(leads)
+      );
+
+      // List Rendering
+      const listEl = document.getElementById('bizListEl');
+      if (leads.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:48px 16px; color:var(--muted); font-size:13px;">
+          <strong style="display:block; color:var(--text); font-size:15px; margin-bottom:6px;">조건에 맞는 주변 기업이 없습니다</strong>
+          반경을 넓히거나 필터를 조정해 보세요.
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = leads.map(b => `
+        <div class="biz-card ${BIZ.selectedId === b.id ? 'is-active' : ''}" onclick="openLeadDetail('${b.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; gap:5px; align-items:center;">
+              <span class="badge ${b.type==='법인'?'badge-blue':b.type==='소기업'?'badge-cyan':'badge-slate'}">${b.type}</span>
+              <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${b.industry} · ${b.size}</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); toggleFav('${b.id}')" style="font-size:16px; color:${b.fav?'#F59E0B':'#CBD5E1'};">${b.fav?'★':'☆'}</button>
+          </div>
+          <strong style="font-size:15px; display:block; margin-bottom:4px;">${b.name}</strong>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${b.addr} · <strong style="color:var(--blue-600);">${b.dist}m</strong></div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${b.tags.map(t => `<span class="badge badge-blue" style="font-weight:700;">${t}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRadarFallback(leads) {
+      const box = document.getElementById('kakaoMapContainer');
+      const ringSize = BIZ.radius === 500 ? 180 : BIZ.radius === 1000 ? 270 : BIZ.radius === 2000 ? 350 : 410;
+      box.innerHTML = `
+        <div class="map-status-banner">
+          <span>🛰️ <strong>카카오맵 연동 준비 완료</strong> · 내일 js/common.js에 키 입력 시 실지도 즉시 전환</span>
+          <span class="badge badge-cyan">${leads.length}개 표시</span>
+        </div>
+        <div class="radar-ring" style="width:${ringSize}px; height:${ringSize}px;"></div>
+        <div class="radar-center-pin">📍 ${user.storeName || '내 기준 매장'}</div>
+        ${leads.map(b => {
+          const cls = b.type === '법인' ? 'corp' : b.type === '소기업' ? 'small' : 'soho';
+          return `
+            <button type="button" class="radar-pin ${BIZ.selectedId === b.id ? 'is-selected' : ''}"
+              style="left:${b.rx}%; top:${b.ry}%;" onclick="openLeadDetail('${b.id}')">
+              <div class="radar-pin-dot ${cls}">${b.type.slice(0,1)}</div>
+              <div class="radar-pin-label">${b.name}</div>
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderRealKakaoMap(maps, leads) {
+      const container = document.getElementById('kakaoMapContainer');
+      container.innerHTML = '';
+      const center = new maps.LatLng(user.lat || 37.7135, user.lng || 126.7520);
+      const map = new maps.Map(container, { center, level: BIZ.radius <= 1000 ? 5 : 6 });
+      new maps.Circle({
+        center, radius: BIZ.radius, strokeWeight: 2, strokeColor: '#1D4ED8',
+        strokeOpacity: 0.7, strokeStyle: 'dashed', fillColor: '#2563EB', fillOpacity: 0.08
+      }).setMap(map);
+
+      leads.forEach(b => {
+        const marker = new maps.Marker({ position: new maps.LatLng(b.lat, b.lng), map, title: b.name });
+        maps.event.addListener(marker, 'click', () => openLeadDetail(b.id));
+      });
+    }
+
+    function toggleFav(id) {
+      const db = NANGMAN.getDB();
+      const b = db.bizLeads.find(x => x.id === id);
+      if (!b) return;
+      b.fav = !b.fav;
+      NANGMAN.saveDB(db);
+      renderBiz();
+      NANGMAN.toast(b.fav ? `${b.name}을(를) 관심 BIZ에 저장했습니다.` : '관심 BIZ에서 해제했습니다.');
+    }
+
+    function openLeadDetail(id) {
+      BIZ.selectedId = id;
+      const db = NANGMAN.getDB();
+      const b = db.bizLeads.find(x => x.id === id);
+      if (!b) return;
+      renderBiz();
+
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue">${b.type} · ${b.industry}</span>
+            <h3 style="margin-top:6px;">${b.name}</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+          📍 ${b.addr} · 반경 <strong style="color:var(--blue-600);">${b.dist}m</strong> · 규모 ${b.size}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;">
+          ${b.tags.map(t => `<span class="badge badge-cyan">추천기회: ${t}</span>`).join('')}
+        </div>
+
+        <form onsubmit="saveLeadMemo(event, '${b.id}')">
+          <div class="field">
+            <label>영업 상담 메모</label>
+            <textarea class="input" id="memoText" rows="3" placeholder="키맨 정보, 약정 만료일, 상담 내용 기록">${b.memo || ''}</textarea>
+          </div>
+          <div class="field">
+            <label>다음 후속 예정일</label>
+            <input type="date" class="input input-sm" id="memoDate" value="${b.nextDate || ''}" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="submit" class="btn btn-outline">메모 저장</button>
+            <button type="button" class="btn btn-primary" onclick="openSupportModal('${b.id}')">🎧 마케터 지원 요청</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveLeadMemo(e, id) {
+      e.preventDefault();
+      const db = NANGMAN.getDB();
+      const b = db.bizLeads.find(x => x.id === id);
+      if (!b) return;
+      b.memo = document.getElementById('memoText').value.trim();
+      b.nextDate = document.getElementById('memoDate').value;
+      NANGMAN.saveDB(db);
+      closeModal();
+      NANGMAN.toast('상담 메모와 후속 일정이 저장되었습니다.');
+    }
+
+    function openSupportModal(leadId) {
+      const db = NANGMAN.getDB();
+      const b = db.bizLeads.find(x => x.id === leadId);
+      if (!b) return;
+      openModal(`
+        <div class="modal-head">
+          <h3>담당 마케터 1클릭 지원 요청</h3>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;"><strong>${b.name}</strong> 건의 견적·개통 지원을 담당 마케터에게 바로 보냅니다.</p>
+        <form onsubmit="submitSupport(event, '${b.name}')">
+          <div class="field">
+            <label>지원 요청 유형</label>
+            <select class="input input-sm" id="supType">
+              <option value="법인폰·기업인터넷">법인폰 · 기업인터넷 견적</option>
+              <option value="소호패키지">소호(SOHO) 패키지 결합</option>
+              <option value="CCTV·IoT">CCTV · 차량관제 · AI 전화</option>
+              <option value="현장 동행 요청">마케터 현장 동행 미팅</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>요청 상세 내용</label>
+            <textarea class="input" id="supNote" rows="3" placeholder="예: 15회선 신규 전환 견적표 및 방문 가능 일정 요청합니다." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">지원 요청 즉시 전송</button>
+        </form>
+      `);
+    }
+
+    function submitSupport(e, bizName) {
+      e.preventDefault();
+      const db = NANGMAN.getDB();
+      db.tickets.unshift({
+        id: 'tk_' + Date.now(),
+        ownerId: user.id,
+        ownerName: user.name,
+        storeName: user.storeName || user.channel,
+        channel: user.channel,
+        marketerId: user.marketerId || 'mk01',
+        marketerName: user.marketerName || '김도현',
+        bizName,
+        type: document.getElementById('supType').value,
+        note: document.getElementById('supNote').value.trim(),
+        status: '접수',
+        createdAt: NANGMAN.nowStr()
+      });
+      NANGMAN.saveDB(db);
+      closeModal();
+      NANGMAN.toast('담당 마케터에게 지원 요청이 전송되었습니다! (허브 지원 요청함 연동)');
+    }
+
+    function openAddLeadModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3>반경 밖 업체 직접 등록</h3>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form onsubmit="addLead(event)">
+          <div class="field"><label>업체명 *</label><input class="input input-sm" id="nlName" required placeholder="예: (주)파주테크" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field"><label>유형</label><select class="input input-sm" id="nlType"><option>법인</option><option>소기업</option><option>소상공인</option></select></div>
+            <div class="field"><label>규모</label><select class="input input-sm" id="nlSize"><option>5인 미만</option><option>5~9인</option><option selected>10~49인</option><option>50~99인</option></select></div>
+          </div>
+          <div class="field"><label>주소</label><input class="input input-sm" id="nlAddr" placeholder="주소 입력" required /></div>
+          <button type="submit" class="btn btn-primary btn-full">BIZ 레이더에 등록</button>
+        </form>
+      `);
+    }
+
+    function addLead(e) {
+      e.preventDefault();
+      const db = NANGMAN.getDB();
+      db.bizLeads.unshift({
+        id: 'b_' + Date.now(),
+        name: document.getElementById('nlName').value.trim(),
+        type: document.getElementById('nlType').value,
+        industry: '직접등록', indCode: 'it',
+        size: document.getElementById('nlSize').value,
+        dist: 480, rx: 42 + Math.floor(Math.random()*20), ry: 36 + Math.floor(Math.random()*25),
+        lat: 37.7140, lng: 126.7530,
+        addr: document.getElementById('nlAddr').value.trim(),
+        tags: ['신규등록', '상담예정'], fav: true, memo: '', nextDate: ''
+      });
+      NANGMAN.saveDB(db);
+      closeModal();
+      renderBiz();
+      NANGMAN.toast('신규 타깃 업체가 BIZ 레이더에 등록되었습니다.');
+    }
+
+    function exportBizCSV() {
+      const rows = getFilteredLeads().map(b => [b.name, b.type, b.industry, b.size, b.dist+'m', b.addr, b.tags.join('/'), b.memo]);
+      NANGMAN.exportCSV('낭만도매_BIZ_리스트.csv', ['업체명','유형','업종','규모','거리','주소','추천기회','상담메모'], rows);
+    }
+
+    function openModal(html) { document.getElementById('modalBox').innerHTML = html; document.getElementById('modalHost').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('modalHost').classList.add('hidden'); }
+  </script>
+</body>
+</html>

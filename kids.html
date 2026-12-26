@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>낭만도매 KIDS — 학사·제휴·매장 경쟁력 분석</title>
+  <meta name="theme-color" content="#0284C7" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    .kids-wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; }
+    .kids-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px;
+    }
+    .dday-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .dday-card {
+      background: #fff; border-radius: 16px; padding: 16px; border: 1.5px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-output-box {
+      background: #F0F9FF; border: 1.5px solid #BAE6FD; border-radius: 16px;
+      padding: 16px; font-size: 13.5px; line-height: 1.75; white-space: pre-line; color: var(--text);
+    }
+    @media (max-width: 960px) {
+      .kids-wrap { padding: 12px 12px 36px; }
+      .dday-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-kpi-4 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="subapp-header" style="background:linear-gradient(90deg, #0B1736 0%, #0C4A6E 100%);">
+    <div class="subapp-left">
+      <a href="./index.html" class="back-hub-btn">← 허브</a>
+      <select class="app-switcher" onchange="if(this.value==='biz') location.href='./biz.html';">
+        <option value="biz">🎯 낭만도매 BIZ</option>
+        <option value="kids" selected>🎓 낭만도매 KIDS</option>
+      </select>
+      <span id="kStoreBadge" style="font-size:12px; color:#BAE6FD; font-weight:700;"></span>
+    </div>
+    <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.12); color:#fff;" onclick="NANGMAN.logout()">로그아웃</button>
+  </header>
+
+  <main class="kids-wrap">
+    <div class="kids-tabs">
+      <button type="button" class="filter-pill is-active" id="kt_school" onclick="setKidsTab('school')">🏫 학사·상권 레이더</button>
+      <button type="button" class="filter-pill" id="kt_partner" onclick="setKidsTab('partner')">🤝 제휴영업 맵 (소아과·학원)</button>
+      <button type="button" class="filter-pill" id="kt_compete" onclick="setKidsTab('compete')">📈 매장 경쟁력 분석 · AI 소식</button>
+      <button type="button" class="filter-pill" id="kt_activity" onclick="setKidsTab('activity')">🎯 4대 활동 진단 & 코칭</button>
+    </div>
+
+    <div id="kidsBody"></div>
+  </main>
+
+  <script src="./js/common.js"></script>
+  <script>
+    const user = NANGMAN.requireAuth('kids');
+    const KIDS = { tab: 'school', keyword: '운정동 휴대폰', partnerCat: '전체' };
+
+    if (user) {
+      document.getElementById('kStoreBadge').textContent = `📍 ${user.storeName || user.channel}`;
+      renderKids();
+    }
+
+    function setKidsTab(t) {
+      KIDS.tab = t;
+      ['school','partner','compete','activity'].forEach(k => {
+        document.getElementById('kt_' + k).classList.toggle('is-active', k === t);
+      });
+      renderKids();
+    }
+
+    function renderKids() {
+      const db = NANGMAN.getDB();
+      const el = document.getElementById('kidsBody');
+
+      if (KIDS.tab === 'school') {
+        const sumIncoming = db.kidsSchools.reduce((s, x) => s + x.incoming27, 0);
+        el.innerHTML = `
+          <div class="grid-kpi-4">
+            <div class="kpi-card"><small>2027 입학 예정 추정 인원</small><strong style="color:var(--blue-600);">${sumIncoming}명</strong><div class="kpi-sub">반경 1.5km 초등학교 ${db.kidsSchools.length}개교</div></div>
+            <div class="kpi-card"><small>핵심 상권 (S·A급)</small><strong>${db.kidsSchools.length}개교</strong><div class="kpi-sub">S급 3개교 · A급 1개교</div></div>
+            <div class="kpi-card"><small>연계 대단지 아파트</small><strong>26단지</strong><div class="kpi-sub">예비 학부모 핵심 거점</div></div>
+            <div class="kpi-card"><small>가장 빠른 예비소집일</small><strong style="color:var(--cyan-600);">D-9</strong><div class="kpi-sub">해솔초 2027-01-04</div></div>
+          </div>
+
+          <h3 style="font-size:15px; font-weight:900; margin-bottom:10px;">다가오는 초등학교 예비소집일 D-Day</h3>
+          <div class="dday-grid">
+            ${db.kidsSchools.map(s => `
+              <div class="dday-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <span class="badge ${s.grade==='S급'?'badge-blue':'badge-cyan'}">${s.grade} 핵심</span>
+                  <strong style="font-size:13px; color:var(--blue-600);">${s.dday}</strong>
+                </div>
+                <strong style="font-size:15px; display:block; margin-bottom:4px;">${s.name}</strong>
+                <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">${s.eventDate}</div>
+                <div style="font-size:12px; font-weight:700; color:var(--text-2);">예정 ${s.incoming27}명 · 거리 ${s.dist}m · ${s.apts}단지</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            <div class="map-stage" id="kidsSchoolMap" style="min-height:380px;">
+              <div class="map-status-banner">
+                <span>🎓 <strong>KIDS 학사 상권 지도</strong> · 내일 js/common.js 키 입력 시 실제 카카오맵 자동 전환</span>
+              </div>
+              <div class="radar-ring" style="width:280px; height:280px;"></div>
+              <div class="radar-center-pin">📍 ${user.storeName || '기준 판매점'}</div>
+              ${db.kidsSchools.map(s => `
+                <div class="radar-pin" style="left:${s.rx}%; top:${s.ry}%;">
+                  <div class="radar-pin-dot school">초</div>
+                  <div class="radar-pin-label">${s.name} (${s.incoming27}명)</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>반경 내 공략 초등학교 목록</h3></div>
+              <div class="panel-body">
+                ${db.kidsSchools.map(s => `
+                  <div class="m-card-item">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                      <strong>${s.name} <span class="badge badge-blue">${s.grade}</span></strong>
+                      <span class="badge ${s.status==='공략완료'?'badge-emerald':s.status==='공략중'?'badge-cyan':'badge-slate'}">${s.status}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted);">입학 예정 ${s.incoming27}명 · 예비소집일 ${s.eventDate} · ${s.dist}m</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        bindKidsKakaoIfReady(db.kidsSchools);
+      } else if (KIDS.tab === 'partner') {
+        const list = db.kidsPartners.filter(p => KIDS.partnerCat === '전체' || p.cat === KIDS.partnerCat);
+        el.innerHTML = `
+          <div class="pill-row" style="margin-bottom:14px;">
+            ${['전체','소아과·약국','태권도·체육','미술·음악'].map(c => `
+              <button type="button" class="filter-pill ${KIDS.partnerCat===c?'is-active-blue':''}" onclick="KIDS.partnerCat='${c}'; renderKids();">${c}</button>
+            `).join('')}
+          </div>
+          <div class="grid-2">
+            <div class="map-stage" style="min-height:380px;">
+              <div class="map-status-banner"><span>🤝 <strong>주변 제휴처 우선순위 맵</strong> · 소아과·약국·학원 ${list.length}곳</span></div>
+              <div class="radar-ring" style="width:260px; height:260px;"></div>
+              <div class="radar-center-pin">📍 ${user.storeName || '기준 판매점'}</div>
+              ${list.map(p => `
+                <div class="radar-pin" style="left:${p.rx}%; top:${p.ry}%;">
+                  <div class="radar-pin-dot partner">${p.rank.slice(0,1)}</div>
+                  <div class="radar-pin-label">${p.name}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>우선 제휴 추천 리스트 (${list.length}곳)</h3></div>
+              <div class="panel-body">
+                ${list.map(p => `
+                  <div class="m-card-item">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                      <strong>${p.name}</strong>
+                      <span class="badge ${p.rank==='1순위'?'badge-blue':'badge-cyan'}">${p.rank}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">${p.cat} · 매장으로부터 ${p.dist}m</div>
+                    <div style="font-size:12px; color:var(--text-2);">${p.memo || '제휴 컨택 전 — 키즈폰 사은품 공동 이벤트 제안 추천'}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (KIDS.tab === 'compete') {
+        const keywords = ['운정동 휴대폰', '운정동 성지', '운정동 키즈폰', '운정동 인터넷'];
+        el.innerHTML = `
+          <div class="panel" style="margin-bottom:18px;">
+            <div class="panel-head">
+              <div>
+                <h3>우리 매장 네이버 검색 경쟁력 진단 (사장님 킬러 기능)</h3>
+                <p>고객이 동네 핵심 키워드를 검색했을 때 우리 판매점의 노출 순위와 상위 블로그를 분석합니다.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="pill-row" style="margin-bottom:16px;">
+                ${keywords.map(k => `
+                  <button type="button" class="filter-pill ${KIDS.keyword===k?'is-active-blue':''}" onclick="KIDS.keyword='${k}'; renderKids();">${k}</button>
+                `).join('')}
+              </div>
+
+              <div class="grid-kpi-4">
+                <div class="kpi-card"><small>우리 매장 검색 노출 순위</small><strong style="color:var(--blue-600);">3위</strong><div class="kpi-sub">네이버 지역검색 TOP 5 기준</div></div>
+                <div class="kpi-card"><small>검색 키워드</small><strong style="font-size:18px;">${KIDS.keyword}</strong><div class="kpi-sub">실시간 연동 예정</div></div>
+                <div class="kpi-card"><small>네이버 플레이스 최근 소식</small><strong style="font-size:18px; color:var(--emerald-600);">3일 전</strong><div class="kpi-sub">권장 주기: 주 1회 이상</div></div>
+                <div class="kpi-card"><small>당근 비즈프로필 단골</small><strong>48명</strong><div class="kpi-sub">전월 대비 +12명</div></div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <h4 style="font-size:14px; font-weight:800; margin-bottom:10px;">네이버 지역검색 상위 5개 매장 비교</h4>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>순위</th><th>매장명</th><th>거리</th><th>구분</th></tr></thead>
+                      <tbody>
+                        <tr><td><strong>1</strong></td><td>운정 휴대폰 성지 본점</td><td>410m</td><td><span class="badge badge-slate">경쟁 판매점</span></td></tr>
+                        <tr><td><strong>2</strong></td><td>산내 모바일 통신센터</td><td>620m</td><td><span class="badge badge-slate">경쟁 판매점</span></td></tr>
+                        <tr style="background:#EFF6FF;"><td><strong style="color:var(--blue-600);">3</strong></td><td><strong>${user.storeName || '운정 하이퍼모바일'} (내 매장)</strong></td><td>0m</td><td><span class="badge badge-blue">낭만도매</span></td></tr>
+                        <tr><td><strong>4</strong></td><td>LG유플러스 운정중앙점</td><td>780m</td><td><span class="badge badge-cyan">소매 대리점</span></td></tr>
+                        <tr><td><strong>5</strong></td><td>가람 스마트폰 아울렛</td><td>910m</td><td><span class="badge badge-slate">경쟁 판매점</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 style="font-size:14px; font-weight:800; margin-bottom:10px;">✨ AI 네이버 플레이스 · 당근 홍보 소식 자동 생성</h4>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <select class="input input-sm" id="aiChannel" onchange="generateAiPost()">
+                      <option value="네이버 플레이스">네이버 플레이스 소식용</option>
+                      <option value="당근 비즈프로필">당근 비즈프로필용</option>
+                    </select>
+                    <select class="input input-sm" id="aiTopic" onchange="generateAiPost()">
+                      <option value="키즈폰 입학 특가">2027 초등 입학 키즈폰</option>
+                      <option value="인터넷·TV 결합">인터넷·TV 최대 혜택</option>
+                      <option value="소상공인·법인폰">주변 사장님 법인·소호폰</option>
+                    </select>
+                  </div>
+                  <div class="ai-output-box" id="aiPostOut"></div>
+                  <button type="button" class="btn btn-primary btn-sm btn-full" style="margin-top:10px;" onclick="copyAiPost()">홍보 문구 1클릭 복사하기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        generateAiPost();
+      } else if (KIDS.tab === 'activity') {
+        const gauges = [
+          { title: '네이버 플레이스', pct: 68, color: '#059669', sub: '주 1회 소식 등록 완료' },
+          { title: '당근 비즈프로필', pct: 42, color: '#D97706', sub: '단골 소식 업데이트 권장' },
+          { title: 'BIZ · 제휴 영업', pct: 54, color: '#1D4ED8', sub: '법인·소아과 컨택 진행중' },
+          { title: '마케터 지원 연계', pct: 81, color: '#0284C7', sub: '견적·동행 지원 완료율' }
+        ];
+        el.innerHTML = `
+          <div class="grid-kpi-4">
+            ${gauges.map(g => {
+              const r = 36, c = 2 * Math.PI * r, offset = c * (1 - g.pct / 100);
+              return `
+                <div class="kpi-card" style="text-align:center;">
+                  <div class="gauge-wrap">
+                    <div style="position:relative; width:92px; height:92px;">
+                      <svg class="gauge-svg" viewBox="0 0 92 92">
+                        <circle class="gauge-bg" cx="46" cy="46" r="${r}"></circle>
+                        <circle class="gauge-fg" cx="46" cy="46" r="${r}" stroke="${g.color}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle>
+                      </svg>
+                      <div style="position:absolute; inset:0; display:grid; place-items:center; font-size:18px; font-weight:900; color:${g.color};">${g.pct}%</div>
+                    </div>
+                    <strong style="font-size:14px;">${g.title}</strong>
+                    <span style="font-size:11.5px; color:var(--muted);">${g.sub}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>우선 코칭 대상 판매점 (마케터 현장 컨설팅)</h3><p>온라인 노출과 제휴 활동 보강 시 즉시 매출 상승이 기대되는 판매점</p></div>
+            </div>
+            <div class="panel-body">
+              ${db.owners.map(o => `
+                <div class="m-card-item" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <strong style="font-size:14px;">${o.storeName}</strong>
+                    <span style="font-size:12px; color:var(--muted); margin-left:6px;">${o.channel} · 담당 ${o.marketerName}</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <span class="badge badge-emerald">플레이스 양호</span>
+                    <span class="badge badge-amber">당근 보강필요</span>
+                    <button type="button" class="btn btn-soft btn-xs" onclick="NANGMAN.toast('${o.storeName} 코칭 가이드가 복사되었습니다.')">코칭 가이드</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function bindKidsKakaoIfReady(schools) {
+      NANGMAN.loadKakaoMap((maps) => {
+        const box = document.getElementById('kidsSchoolMap');
+        if (!box) return;
+        box.innerHTML = '';
+        const center = new maps.LatLng(user.lat || 37.7135, user.lng || 126.7520);
+        const map = new maps.Map(box, { center, level: 5 });
+        new maps.Circle({
+          center, radius: 1500, strokeWeight: 2, strokeColor: '#0284C7',
+          strokeOpacity: 0.75, strokeStyle: 'dashed', fillColor: '#0EA5E9', fillOpacity: 0.08
+        }).setMap(map);
+        schools.forEach(s => {
+          new maps.Marker({ position: new maps.LatLng(s.lat, s.lng), map, title: s.name });
+        });
+      });
+    }
+
+    function generateAiPost() {
+      const ch = document.getElementById('aiChannel')?.value || '네이버 플레이스';
+      const topic = document.getElementById('aiTopic')?.value || '키즈폰 입학 특가';
+      const store = user.storeName || '운정 하이퍼모바일';
+      const templates = {
+        '키즈폰 입학 특가': `[${store} · ${ch} 안내]\n🎒 2027 초등학교 입학 준비, 우리 아이 첫 키즈폰!\n\n해솔초·한빛초 인근 학부모님들이 가장 많이 찾으시는 2027 키즈폰 사전 상담을 시작합니다.\n✔ 위치 확인·유해 차단 설정까지 매장에서 1:1 완벽 세팅\n✔ 기존 가족 결합 시 통신비 추가 할인 무료 진단\n\n방문 전 전화/채팅으로 문의 주시면 대기 없이 친절하게 안내해 드립니다!`,
+        '인터넷·TV 결합': `[${store} · ${ch} 안내]\n📺 우리 집 인터넷 약정 끝났다면? 지금이 점검 타이밍!\n\n통신 3사 비교부터 휴대폰 가족결합 최대 할인까지 한 번에 투명하게 안내해 드립니다.\n✔ 당일 설치 가능 여부 1분 조회\n✔ 기존 위약금·결합 할인 손해 없는지 무료 체크\n\n부담 없이 들러서 커피 한 잔 하시며 비교해 보세요!`,
+        '소상공인·법인폰': `[${store} · ${ch} 안내]\n🏢 주변 사장님·법인 담당자님 전용 통신비 절감 컨설팅!\n\n매장 인터넷 + 포스기 + CCTV + 법인폰까지 따로 내시던 통신비를 한 번에 묶어 드립니다.\n✔ 사업자 전용 요금제 & 세금계산서 깔끔 처리\n✔ 요청 시 매장·사무실 직접 방문 상담 가능`
+      };
+      const out = document.getElementById('aiPostOut');
+      if (out) out.textContent = templates[topic];
+    }
+
+    function copyAiPost() {
+      const text = document.getElementById('aiPostOut')?.textContent || '';
+      navigator.clipboard?.writeText(text);
+      NANGMAN.toast('AI 홍보 문구가 클립보드에 복사되었습니다! 네이버/당근에 바로 붙여넣으세요.');
+    }
+  </script>
+</body>
+</html>
