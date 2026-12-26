@@ -1,281 +1,38 @@
-/* ==========================================================================
-   낭만도매 AX 포털 — 공통 코어 모듈 (Auth, SSO, Seed Data, KakaoMap Loader)
-   ========================================================================== */
+/* ============================================================================
+   낭만도매 AX 포털 — 공통 코어 모듈 v2.5 (Supabase Cloud DB + KakaoMap + Auth)
+   ============================================================================ */
 
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v1.0.0',
-    // ★ 내일 카카오 디벨로퍼스에서 발급받은 JavaScript 키를 아래 따옴표 안에 넣으면
-    //   BIZ와 KIDS 페이지에 실제 카카오맵이 자동으로 활성화됩니다!
+    VERSION: 'v2.5.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
+    SUPABASE_URL: 'https://bpwkoirrogvfelazqril.supabase.co',
+    SUPABASE_KEY: 'sb_publishable_ipeEW7uuD0kb2mQq2f_GSg_Wvybn4Hn',
     STORAGE_KEY: 'nangman_domae_db_v1',
+    BIZ_KEY: 'nangman_biz_fullspec_v2',
+    KIDS_KEY: 'nangman_kids_fullspec_v2',
     SESSION_KEY: 'nangman_domae_session_v1',
     VIEW_KEY: 'nangman_domae_view_v1'
   };
 
-  /* Crisp Lucide-style Inline SVG Icons */
-  const icons = {
-    hub: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
-    biz: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
-    kids: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
-    spark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
-    home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-    news: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`,
-    users: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-    chart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
-    headset: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
-    desktop: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-    mobile: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
-    mapPin: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
-    download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-    user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-    lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-    arrowRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
-    logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+  let cloudState = {
+    status: 'checking', // checking | online | error | offline
+    lastSync: '',
+    error: ''
   };
 
-  /* Initial Nationwide Wholesale Seed Data */
-  function createSeedData() {
-    return {
-      staff: [
-        { id: 'admin01', pw: '1234', name: '정기선', role: 'ADMIN', title: '전국 총괄 CM · 도매채널혁신팀', channel: '전국 도매 전체', storeName: '전국 도매 관제센터', lat: 37.7135, lng: 126.7520, apps: { biz: true, kids: true } },
-        { id: 'mk01', pw: '1234', name: '김도현', role: 'MARKETER', title: '수도권 일반판매점 마케터', channel: '수도권 판매점', storeName: '파주·일산 권역 거점', lat: 37.7135, lng: 126.7520, apps: { biz: true, kids: true } },
-        { id: 'mk02', pw: '1234', name: '박서연', role: 'MARKETER', title: '대형유통 채널 마케터', channel: '대형유통(이마트·삼성)', storeName: '수도권 대형유통 거점', lat: 37.6689, lng: 126.7460, apps: { biz: true, kids: true } },
-        { id: 'mk03', pw: '1234', name: '이준호', role: 'MARKETER', title: '영남권 판매점 마케터', channel: '영남권 판매점', storeName: '부산 서면 거점', lat: 35.1578, lng: 129.0600, apps: { biz: true, kids: true } }
-      ],
-      owners: [
-        { id: 'ow01', name: '최민수', dob: '840512', phone: '010-2345-6789', role: 'OWNER', storeName: '운정 하이퍼모바일', storeCode: 'DM-10421', channel: '수도권 판매점', address: '경기 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', lat: 37.7135, lng: 126.7520, apps: { biz: true, kids: true }, active: true, lastLogin: '2026-12-25 18:40', visits7d: 9, bizHits: 14, kidsHits: 8 },
-        { id: 'ow02', name: '강지영', dob: '881103', phone: '010-9876-5432', role: 'OWNER', storeName: '일산 스마트통신', storeCode: 'DM-10488', channel: '수도권 판매점', address: '경기 고양시 일산동구 장항동 756', marketerId: 'mk01', marketerName: '김도현', lat: 37.6584, lng: 126.7712, apps: { biz: true, kids: false }, active: true, lastLogin: '2026-12-25 11:15', visits7d: 5, bizHits: 9, kidsHits: 0 },
-        { id: 'ow03', name: '윤성호', dob: '790224', phone: '010-3344-5566', role: 'OWNER', storeName: '이마트 킨텍스점 통신관', storeCode: 'LR-20105', channel: '대형유통(이마트·삼성)', address: '경기 고양시 일산서구 대화동 2703', marketerId: 'mk02', marketerName: '박서연', lat: 37.6689, lng: 126.7460, apps: { biz: true, kids: true }, active: true, lastLogin: '2026-12-24 16:05', visits7d: 7, bizHits: 6, kidsHits: 12 },
-        { id: 'ow04', name: '정하늘', dob: '910718', phone: '010-7788-1122', role: 'OWNER', storeName: '서면 모바일프라자', storeCode: 'DM-30219', channel: '영남권 판매점', address: '부산 부산진구 부전동 503-15', marketerId: 'mk03', marketerName: '이준호', lat: 35.1578, lng: 129.0600, apps: { biz: false, kids: true }, active: true, lastLogin: '2026-12-23 14:22', visits7d: 4, bizHits: 0, kidsHits: 11 },
-        { id: 'ow05', name: '오태준', dob: '860909', phone: '010-4455-8899', role: 'OWNER', storeName: '강변 테크노 1호 판매점', storeCode: 'SH-40012', channel: '집단상가', address: '서울 광진구 구의동 546-4', marketerId: 'mk01', marketerName: '김도현', lat: 37.5357, lng: 127.0956, apps: { biz: true, kids: true }, active: true, lastLogin: '2026-12-25 19:10', visits7d: 12, bizHits: 21, kidsHits: 5 }
-      ],
-      bizLeads: [
-        { id: 'b1', name: '(주)한빛정밀기계', type: '법인', industry: '제조·공장', indCode: 'manufacturing', size: '10~49인', dist: 420, rx: 63, ry: 34, lat: 37.7168, lng: 126.7555, addr: '경기 파주시 와동동 1480-2', tags: ['법인폰 15회선', '기업인터넷'], fav: true, memo: '대표님과 1차 통화 완료, 1월 약정 만료 예정', nextDate: '2026-12-30' },
-        { id: 'b2', name: '모던스페이스 인테리어', type: '소상공인', industry: '건설·인테리어', indCode: 'construction', size: '5~9인', dist: 290, rx: 38, ry: 58, lat: 37.7112, lng: 126.7495, addr: '경기 파주시 동패동 1759', tags: ['소호패키지', '포스결합'], fav: false, memo: '', nextDate: '' },
-        { id: 'b3', name: '운정바른정형외과의원', type: '소기업', industry: '병의원·요양', indCode: 'medical', size: '10~49인', dist: 680, rx: 72, ry: 64, lat: 37.7095, lng: 126.7580, addr: '경기 파주시 목동동 937', tags: ['기업전화 8대', 'CCTV 결합'], fav: true, memo: '원무과장님 명함 확보, 견적서 전달 예정', nextDate: '2026-12-28' },
-        { id: 'b4', name: '(주)넥스트로지스 물류', type: '법인', industry: '물류·운송', indCode: 'logistics', size: '50~99인', dist: 1450, rx: 24, ry: 30, lat: 37.7215, lng: 126.7410, addr: '경기 파주시 문발동 511', tags: ['법인폰 30회선', '차량관제 IoT'], fav: false, memo: '', nextDate: '' },
-        { id: 'b5', name: '클라우드랩 소프트', type: '법인', industry: 'IT·소프트웨어', indCode: 'it', size: '10~49인', dist: 920, rx: 46, ry: 22, lat: 37.7202, lng: 126.7510, addr: '경기 파주시 야당동 1074', tags: ['기업기가인터넷', '법인태블릿'], fav: false, memo: '', nextDate: '' },
-        { id: 'b6', name: '해솔키즈치과의원', type: '소기업', industry: '병의원·요양', indCode: 'medical', size: '5~9인', dist: 510, rx: 30, ry: 72, lat: 37.7082, lng: 126.7485, addr: '경기 파주시 목동동 945', tags: ['소호인터넷', 'AI 전화'], fav: false, memo: '', nextDate: '' },
-        { id: 'b7', name: '세무법인 다온', type: '소기업', industry: '세무·법률·전문서비스', indCode: 'professional', size: '5~9인', dist: 1850, rx: 80, ry: 44, lat: 37.7155, lng: 126.7680, addr: '경기 파주시 와동동 1304', tags: ['기업전화', '팩스결합'], fav: false, memo: '', nextDate: '' },
-        { id: 'b8', name: '카페 로스터리 블루', type: '소상공인', industry: '음식점·카페', indCode: 'food', size: '5인 미만', dist: 340, rx: 57, ry: 60, lat: 37.7121, lng: 126.7538, addr: '경기 파주시 와동동 1428', tags: ['소호패키지', '테이블오더'], fav: false, memo: '', nextDate: '' }
-      ],
-      kidsSchools: [
-        { id: 'ks1', name: '해솔초등학교', grade: 'S급', incoming27: 186, dday: 'D-9', eventDate: '2027-01-04 (월) 14:00', dist: 380, apts: 6, rx: 36, ry: 34, lat: 37.7160, lng: 126.7480, status: '공략중' },
-        { id: 'ks2', name: '한빛초등학교', grade: 'S급', incoming27: 214, dday: 'D-10', eventDate: '2027-01-05 (화) 14:00', dist: 620, apts: 8, rx: 68, ry: 42, lat: 37.7148, lng: 126.7582, status: '미활동' },
-        { id: 'ks3', name: '가람초등학교', grade: 'A급', incoming27: 142, dday: 'D-11', eventDate: '2027-01-06 (수) 13:30', dist: 940, apts: 5, rx: 62, ry: 72, lat: 37.7072, lng: 126.7565, status: '미활동' },
-        { id: 'ks4', name: '산내초등학교', grade: 'S급', incoming27: 198, dday: 'D-12', eventDate: '2027-01-07 (목) 14:00', dist: 1240, apts: 7, rx: 24, ry: 66, lat: 37.7088, lng: 126.7405, status: '공략완료' }
-      ],
-      kidsPartners: [
-        { id: 'kp1', name: '운정튼튼소아청소년과', cat: '소아과·약국', rank: '1순위', dist: 210, rx: 45, ry: 42, lat: 37.7145, lng: 126.7510, memo: '대기실 팝업 배너 제휴 협의중' },
-        { id: 'kp2', name: '해솔온누리약국', cat: '소아과·약국', rank: '1순위', dist: 240, rx: 56, ry: 45, lat: 37.7142, lng: 126.7535, memo: '' },
-        { id: 'kp3', name: '청룡태권도 본관', cat: '태권도·체육', rank: '2순위', dist: 410, rx: 32, ry: 55, lat: 37.7122, lng: 126.7470, memo: '차량 홍보물 배포 동의' },
-        { id: 'kp4', name: '리틀피카소 미술학원', cat: '미술·음악', rank: '2순위', dist: 520, rx: 64, ry: 58, lat: 37.7115, lng: 126.7560, memo: '' },
-        { id: 'kp5', name: '도레미 피아노 교습소', cat: '미술·음악', rank: '3순위', dist: 710, rx: 74, ry: 30, lat: 37.7175, lng: 126.7600, memo: '' }
-      ],
-      news: [
-        { id: 'n1', cat: '중요 공지', title: '2027 전국도매영업담당 「낭만도매 AX 포털」 정식 오픈 안내', body: '성과는 치열하게, 활동은 똘똘하게(AX 내재화), 조직은 사랑으로! 전국 판매점과 대형유통 파트너를 위한 통합 AX 허브가 오픈했습니다. BIZ·KIDS를 한 번의 로그인으로 이용하세요.', date: '2026-12-26', readBy: [] },
-        { id: 'n2', cat: '신규 기능', title: '모바일 앱 전용 모드 & PC 관제 모드 듀얼 레이아웃 적용', body: '현장 판매점 사장님들의 스마트폰 사용성을 극대화한 모바일 전용 UI와 전국 마케터·관리자용 데스크탑 관제 UI를 동시 지원합니다.', date: '2026-12-26', readBy: [] },
-        { id: 'n3', cat: '데이터 업데이트', title: '2027학년도 전국 초등학교 예비소집일 D-Day 및 제휴처 데이터 반영', body: '낭만도매 KIDS에서 매장 반경 1.5km 이내 초등학교 예비소집일과 소아과·약국·태권도장 우선 제휴처를 바로 확인하실 수 있습니다.', date: '2026-12-24', readBy: ['admin01'] },
-        { id: 'n4', cat: '신규 기능', title: '사장님 1클릭 「담당 마케터 견적·개통 지원 요청」 연동 개시', body: '소규모 법인 영업 중 견적이나 개통 절차가 낯설다면 BIZ 업체 카드에서 바로 담당 마케터에게 지원을 요청하세요.', date: '2026-12-22', readBy: ['admin01'] }
-      ],
-      tickets: [
-        { id: 'tk1', ownerId: 'ow01', ownerName: '최민수', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', bizName: '(주)한빛정밀기계', type: '법인폰·기업인터넷', note: '15회선 신규 전환 + 기업기가인터넷 동시 견적 요청드립니다.', status: '검토중', createdAt: '2026-12-25 15:20' },
-        { id: 'tk2', ownerId: 'ow05', ownerName: '오태준', storeName: '강변 테크노 1호 판매점', channel: '집단상가', marketerId: 'mk01', marketerName: '김도현', bizName: '세무법인 다온', type: '소호패키지', note: '기업전화 6대 및 인터넷 결합 조건표 확인 부탁드려요.', status: '접수', createdAt: '2026-12-25 17:45' },
-        { id: 'tk3', ownerId: 'ow03', ownerName: '윤성호', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', marketerId: 'mk02', marketerName: '박서연', bizName: '운정바른정형외과의원', type: 'CCTV·기업결합', note: '병원 이전 일정에 맞춰 1월 초 방문 동행 요청합니다.', status: '견적제안', createdAt: '2026-12-24 10:12' }
-      ]
-    };
-  }
-
-  function getDB() {
-    try {
-      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
-      if (!raw) {
-        const seed = createSeedData();
-        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(seed));
-        return seed;
-      }
-      return JSON.parse(raw);
-    } catch (e) {
-      return createSeedData();
-    }
-  }
-
-  function saveDB(db) {
-    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(db));
-  }
-
-  function resetDB() {
-    const seed = createSeedData();
-    saveDB(seed);
-    return seed;
-  }
-
-  /* Session & SSO */
-  function getSession() {
-    try {
-      const raw = localStorage.getItem(CONFIG.SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
-  }
-
-  function setSession(userObj) {
-    localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(userObj));
-  }
-
-  function logout(redirectToHub = true) {
-    localStorage.removeItem(CONFIG.SESSION_KEY);
-    if (redirectToHub) window.location.href = './index.html';
-  }
-
-  function normalizePhone(v) {
-    return (v || '').replace(/[^0-9]/g, '');
-  }
-
-  function loginStaff(id, pw) {
-    const db = getDB();
-    const found = db.staff.find(s => s.id === id.trim() && s.pw === pw.trim());
-    if (!found) return { ok: false, msg: '사번(ID) 또는 비밀번호를 확인해 주세요.' };
-    setSession({ ...found, loginAt: nowStr() });
-    return { ok: true, user: found };
-  }
-
-  function loginOwner(name, dob, phone) {
-    const db = getDB();
-    const cleanPhone = normalizePhone(phone);
-    const cleanDob = (dob || '').replace(/[^0-9]/g, '');
-    const idx = db.owners.findIndex(o =>
-      o.name.trim() === name.trim() &&
-      o.dob === cleanDob &&
-      normalizePhone(o.phone) === cleanPhone
-    );
-    if (idx === -1) return { ok: false, msg: '등록된 사장님 정보와 일치하지 않습니다. 담당 마케터에게 등록 여부를 확인해 주세요.' };
-    if (!db.owners[idx].active) return { ok: false, msg: '접속이 비활성화된 계정입니다. 관리자에게 문의해 주세요.' };
-    db.owners[idx].lastLogin = nowStr();
-    db.owners[idx].visits7d = (db.owners[idx].visits7d || 0) + 1;
-    saveDB(db);
-    const user = db.owners[idx];
-    setSession({ ...user, title: `${user.storeName} 사장님`, loginAt: nowStr() });
-    return { ok: true, user };
-  }
-
-  function quickLogin(role) {
-    const db = getDB();
-    if (role === 'ADMIN') {
-      const u = db.staff[0];
-      setSession({ ...u, loginAt: nowStr() });
-      return u;
-    }
-    if (role === 'MARKETER') {
-      const u = db.staff[1];
-      setSession({ ...u, loginAt: nowStr() });
-      return u;
-    }
-    const o = db.owners[0];
-    setSession({ ...o, title: `${o.storeName} 사장님`, loginAt: nowStr() });
-    return o;
-  }
-
-  function requireAuth(requiredApp = null) {
-    const user = getSession();
-    if (!user) {
-      window.location.href = './index.html';
-      return null;
-    }
-    // Sync latest permissions for owner
-    if (user.role === 'OWNER') {
-      const db = getDB();
-      const latest = db.owners.find(o => o.id === user.id);
-      if (latest) {
-        user.apps = latest.apps;
-        user.storeName = latest.storeName;
-        setSession(user);
-      }
-      if (requiredApp && (!user.apps || !user.apps[requiredApp])) {
-        alert(`현재 계정은 [${requiredApp.toUpperCase()}] 서비스 이용 권한이 없습니다. 담당 마케터에게 권한 활성화를 요청해 주세요.`);
-        window.location.href = './index.html';
-        return null;
-      }
-    }
-    return user;
-  }
-
-  /* View Mode (Auto / Desktop / Mobile Frame Preview) */
-  function getViewMode() {
-    return localStorage.getItem(CONFIG.VIEW_KEY) || 'auto';
-  }
-  function setViewMode(mode) {
-    localStorage.setItem(CONFIG.VIEW_KEY, mode);
-    applyViewMode();
-  }
-  function applyViewMode() {
-    const mode = getViewMode();
-    document.body.classList.remove('force-mobile', 'force-desktop');
-    if (mode === 'mobile') document.body.classList.add('force-mobile');
-    if (mode === 'desktop') document.body.classList.add('force-desktop');
-  }
-
-  /* KakaoMap Dynamic Loader (Tomorrow 1-Minute Plug-in) */
-  function loadKakaoMap(onReady, onFallback) {
-    if (!CONFIG.KAKAO_JS_KEY) {
-      if (onFallback) onFallback();
-      return;
-    }
-    if (window.kakao && window.kakao.maps) {
-      window.kakao.maps.load(() => onReady(window.kakao.maps));
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${CONFIG.KAKAO_JS_KEY}&autoload=false&libraries=services`;
-    script.onload = () => window.kakao.maps.load(() => onReady(window.kakao.maps));
-    script.onerror = () => { if (onFallback) onFallback(); };
-    document.head.appendChild(script);
-  }
-
-  /* Utilities */
+  /* ========================================================================
+     1. UTILITIES
+     ======================================================================== */
   function nowStr() {
     const d = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
-  function maskPhone(p) {
-    const d = normalizePhone(p);
-    if (d.length === 11) return `${d.slice(0,3)}-****-${d.slice(7)}`;
-    return p;
-  }
-
-  function maskDob(dob) {
-    if (!dob || dob.length < 6) return '******';
-    return `${dob.slice(0,2)}.**.${dob.slice(4,6)}`;
-  }
-
-  function exportCSV(filename, headers, rows) {
-    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast(`${filename} 다운로드가 완료되었습니다.`);
-  }
-
-  function toast(msg) {
-    let wrap = document.querySelector('.toast-container');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.className = 'toast-container';
-      document.body.appendChild(wrap);
-    }
-    const el = document.createElement('div');
-    el.className = 'toast-item';
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2400);
-    setTimeout(() => el.remove(), 2700);
+  function cleanPhone(v) {
+    return String(v || '').replace(/[^0-9]/g, '');
   }
 
   function roleLabel(role) {
@@ -284,12 +41,826 @@ window.NANGMAN = (() => {
     return '판매점 사장님';
   }
 
+  function toast(msg) {
+    let host = document.getElementById('nmToastHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'nmToastHost';
+      host.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:92vw;';
+      document.body.appendChild(host);
+    }
+    const item = document.createElement('div');
+    item.textContent = msg;
+    item.style.cssText = 'background:rgba(11,23,54,0.95);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(7,17,39,0.34);border:1px solid rgba(96,165,250,0.38);backdrop-filter:blur(10px);transition:opacity .25s, transform .25s;';
+    host.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = '0';
+      item.style.transform = 'translateY(8px)';
+      setTimeout(() => item.remove(), 260);
+    }, 2800);
+  }
+
+  function exportCSV(filename, headers, rows) {
+    const esc = v => {
+      const s = String(v == null ? '' : v).replace(/"/g, '""');
+      return /[",\n\r]/.test(s) ? `"${s}"` : s;
+    };
+    const lines = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))];
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    toast(`${filename} 다운로드가 완료되었습니다.`);
+  }
+
+  /* ========================================================================
+     2. SUPABASE REST API CLIENT (Supports Publishable Key & Legacy JWT)
+     ======================================================================== */
+  function isCloudConfigured() {
+    return Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
+  }
+
+  function sbHeaders(extra = {}) {
+    const h = {
+      apikey: CONFIG.SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      ...extra
+    };
+    if (CONFIG.SUPABASE_KEY && CONFIG.SUPABASE_KEY.startsWith('eyJ')) {
+      h.Authorization = `Bearer ${CONFIG.SUPABASE_KEY}`;
+    }
+    return h;
+  }
+
+  async function sbRequest(method, path, body = null, extraHeaders = {}) {
+    if (!isCloudConfigured()) {
+      cloudState.status = 'offline';
+      throw new Error('Supabase 미설정');
+    }
+    const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`;
+    const opts = { method, headers: sbHeaders(extraHeaders) };
+    if (body !== null) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const text = await res.text();
+    if (!res.ok) {
+      let detail = text;
+      try { detail = JSON.parse(text).message || text; } catch {}
+      throw new Error(`HTTP ${res.status}: ${detail}`);
+    }
+    cloudState.status = 'online';
+    cloudState.lastSync = nowStr();
+    cloudState.error = '';
+    return text ? JSON.parse(text) : [];
+  }
+
+  const sb = {
+    select(table, query = '') {
+      const q = query ? `?${query}` : '?select=*';
+      return sbRequest('GET', `${table}${q}`);
+    },
+    insert(table, rows) {
+      return sbRequest('POST', table, rows, { Prefer: 'return=representation' });
+    },
+    upsert(table, rows, onConflict = '') {
+      const q = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : '';
+      return sbRequest('POST', `${table}${q}`, rows, { Prefer: 'resolution=merge-duplicates,return=representation' });
+    },
+    update(table, matchQuery, patch) {
+      return sbRequest('PATCH', `${table}?${matchQuery}`, patch, { Prefer: 'return=representation' });
+    },
+    remove(table, matchQuery) {
+      return sbRequest('DELETE', `${table}?${matchQuery}`, null, { Prefer: 'return=representation' });
+    },
+    async healthCheck() {
+      try {
+        await sb.select('staff', 'select=id&limit=1');
+        return { ok: true, state: { ...cloudState } };
+      } catch (err) {
+        cloudState.status = 'error';
+        cloudState.error = err.message || '연결 실패';
+        return { ok: false, error: cloudState.error, state: { ...cloudState } };
+      }
+    }
+  };
+
+  /* ========================================================================
+     3. LOCAL SEED & CACHE MANAGEMENT
+     ======================================================================== */
+  function createDefaultPortalDB() {
+    return {
+      staff: [
+        { id: 'admin01', pw: '1234', name: '정기선', role: 'ADMIN', title: '전국 총괄 CM · 도매채널혁신팀', channel: '전국 도매 전체', storeName: '전국 도매 관제센터' },
+        { id: 'mk01', pw: '1234', name: '김도현', role: 'MARKETER', title: '수도권 일반판매점 마케터', channel: '수도권 판매점', storeName: '파주·일산 권역 거점' },
+        { id: 'mk02', pw: '1234', name: '박서연', role: 'MARKETER', title: '대형유통 채널 마케터', channel: '대형유통(이마트·삼성)', storeName: '수도권 대형유통 거점' }
+      ],
+      stores: [
+        { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', dong: '운정동', addr: '경기 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, kidsActs: { place: true, karrot: true, ucrm: true, field: false } },
+        { code: 'DM-10488', name: '일산 스마트통신', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', dong: '장항동', addr: '경기 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, kidsActs: { place: true, karrot: false, ucrm: false, field: false } },
+        { code: 'LR-20105', name: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', team: '대형유통1팀', marketer: '박서연', dong: '대화동', addr: '경기 고양시 일산서구 대화동 2703', lat: 37.6689, lng: 126.7460, status: '활성', must: true, kidsActs: { place: true, karrot: true, ucrm: true, field: true } },
+        { code: 'LR-20188', name: '삼성스토어 운정점', channel: '대형유통(이마트·삼성)', team: '대형유통1팀', marketer: '박서연', dong: '목동동', addr: '경기 파주시 목동동 934', lat: 37.7102, lng: 126.7574, status: '활성', must: false, kidsActs: { place: true, karrot: false, ucrm: true, field: false } },
+        { code: 'SH-40012', name: '강변 테크노 1호 판매점', channel: '집단상가', team: '서울동부도매', marketer: '김도현', dong: '구의동', addr: '서울 광진구 구의동 546-4', lat: 37.5357, lng: 127.0956, status: '활성', must: false, kidsActs: { place: false, karrot: true, ucrm: false, field: true } },
+        { code: 'DM-30219', name: '서면 모바일프라자', channel: '영남권 판매점', team: '부산경남도매', marketer: '이준호', dong: '부전동', addr: '부산 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '저조', must: true, kidsActs: { place: true, karrot: true, ucrm: false, field: true } }
+      ],
+      owners: [
+        { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', address: '경기 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appKids: true, active: true, lastLogin: '2026-12-26 09:40', visits7d: 5, bizHits: 12, kidsHits: 8 },
+        { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'LR-20105', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', address: '경기 고양시 일산서구 대화동 2703', marketerId: 'mk02', marketerName: '박서연', appBiz: true, appKids: true, active: true, lastLogin: '2026-12-25 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 },
+        { id: 'ow03', name: '오태준', dob: '880721', phone: '01034567890', storeCode: 'SH-40012', storeName: '강변 테크노 1호 판매점', channel: '집단상가', address: '서울 광진구 구의동 546-4', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appKids: false, active: true, lastLogin: '2026-12-24 11:20', visits7d: 2, bizHits: 7, kidsHits: 0 }
+      ],
+      tickets: [
+        { id: 'tk_seed1', ownerId: 'ow01', ownerName: '최민수', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', bizName: '(주)한빛정밀기계', type: '법인폰·기업인터넷', note: '기존 타사 15회선 1월 약정 만료. 법인 결합 견적표 요청드립니다.', status: '접수', createdAt: '2026-12-25 14:20' },
+        { id: 'tk_seed2', ownerId: 'ow02', ownerName: '윤성호', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', marketerId: 'mk02', marketerName: '박서연', bizName: '(주)그린패키지 유통', type: '현장 동행 요청', note: '총무부장님과 1차 통화 완료. 법인 특판 조건 동행 미팅 부탁드립니다.', status: '진행중', createdAt: '2026-12-24 10:15' }
+      ],
+      news: [
+        { id: 'nw_seed1', appScope: 'ALL', category: '시스템 오픈', title: '낭만도매 클라우드 실시간 DB 및 전국 거래선 엑셀 업로드 오픈', body: '이제 총괄 관리자와 마케터가 등록한 전국 도매 거래선, 사장님 계정, BIZ 영업활동, KIDS 4대 활동이 Supabase 서울 서버를 통해 모든 PC와 스마트폰에 실시간 공유됩니다.', readBy: [], createdAt: '2026-12-26 14:00' },
+        { id: 'nw_seed2', appScope: 'BIZ', category: '영업 안내', title: '2027 1분기 소규모법인 약정만료 집중 공략 프로모션', body: '10~99인 규모 제조·물류·병의원 법인 고객 대상 도매 전용 결합 인센티브가 확대되었습니다. BIZ 지도에서 반경 2km 법인을 바로 탐색해 보세요.', readBy: [], createdAt: '2026-12-24 09:00' }
+      ]
+    };
+  }
+
+  function getDB() {
+    try {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (!raw) {
+        const seed = createDefaultPortalDB();
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(seed));
+        return seed;
+      }
+      const parsed = JSON.parse(raw);
+      const def = createDefaultPortalDB();
+      return {
+        staff: parsed.staff || def.staff,
+        stores: parsed.stores || def.stores,
+        owners: parsed.owners || def.owners,
+        tickets: parsed.tickets || def.tickets,
+        news: parsed.news || def.news
+      };
+    } catch {
+      return createDefaultPortalDB();
+    }
+  }
+
+  function saveDB(db) {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(db));
+  }
+
+  /* ========================================================================
+     4. SUPABASE ROW MAPPERS & REAL-TIME CLOUD SYNC
+     ======================================================================== */
+  function mapStoreFromSB(r) {
+    return {
+      code: r.code,
+      name: r.name,
+      channel: r.channel || '수도권 판매점',
+      team: r.team || '전국도매',
+      marketer: r.marketer || '김도현',
+      dong: r.dong || '',
+      addr: r.address || '',
+      lat: Number(r.lat) || 37.7135,
+      lng: Number(r.lng) || 126.7520,
+      status: r.status || '활성',
+      must: r.is_must !== false,
+      kidsActs: r.kids_acts || { place: false, karrot: false, ucrm: false, field: false }
+    };
+  }
+
+  function mapStoreToSB(s) {
+    return {
+      code: String(s.code).trim(),
+      name: String(s.name).trim(),
+      channel: s.channel || '수도권 판매점',
+      team: s.team || '전국도매',
+      marketer: s.marketer || '김도현',
+      dong: s.dong || '',
+      address: s.addr || s.address || '',
+      lat: Number(s.lat) || 37.7135,
+      lng: Number(s.lng) || 126.7520,
+      status: s.status || '활성',
+      is_must: s.must !== false,
+      kids_acts: s.kidsActs || s.acts || { place: false, karrot: false, ucrm: false, field: false },
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function mapOwnerFromSB(r) {
+    return {
+      id: r.id,
+      name: r.name,
+      dob: r.dob,
+      phone: r.phone,
+      storeCode: r.store_code || '',
+      storeName: r.store_name,
+      channel: r.channel || '수도권 판매점',
+      address: r.address || '',
+      marketerId: r.marketer_id || 'mk01',
+      marketerName: r.marketer_name || '김도현',
+      appBiz: r.app_biz !== false,
+      appKids: r.app_kids !== false,
+      active: r.active !== false,
+      lastLogin: r.last_login ? String(r.last_login).replace('T', ' ').slice(0, 16) : '-',
+      visits7d: Number(r.visits_7d) || 0,
+      bizHits: Number(r.biz_hits) || 0,
+      kidsHits: Number(r.kids_hits) || 0
+    };
+  }
+
+  function mapOwnerToSB(o) {
+    return {
+      id: o.id,
+      name: o.name,
+      dob: String(o.dob || '').replace(/[^0-9]/g, ''),
+      phone: cleanPhone(o.phone),
+      store_code: o.storeCode || '',
+      store_name: o.storeName,
+      channel: o.channel || '수도권 판매점',
+      address: o.address || '',
+      marketer_id: o.marketerId || 'mk01',
+      marketer_name: o.marketerName || '김도현',
+      app_biz: o.appBiz !== false,
+      app_kids: o.appKids !== false,
+      active: o.active !== false,
+      visits_7d: Number(o.visits7d) || 0,
+      biz_hits: Number(o.bizHits) || 0,
+      kids_hits: Number(o.kidsHits) || 0
+    };
+  }
+
+  function mapTicketFromSB(r) {
+    return {
+      id: r.id,
+      ownerId: r.owner_id,
+      ownerName: r.owner_name,
+      storeName: r.store_name,
+      channel: r.channel,
+      marketerId: r.marketer_id,
+      marketerName: r.marketer_name,
+      bizName: r.biz_name,
+      type: r.req_type,
+      note: r.note,
+      status: r.status || '접수',
+      createdAt: r.created_at ? String(r.created_at).replace('T', ' ').slice(0, 16) : nowStr()
+    };
+  }
+
+  function mapNewsFromSB(r) {
+    return {
+      id: r.id,
+      appScope: r.app_scope || 'ALL',
+      category: r.category || '공지',
+      title: r.title,
+      body: r.body,
+      readBy: Array.isArray(r.read_by) ? r.read_by : [],
+      createdAt: r.created_at ? String(r.created_at).replace('T', ' ').slice(0, 16) : nowStr()
+    };
+  }
+
+  /* Pull all portal tables from Supabase & seed empty tables once */
+  async function syncPortalFromCloud() {
+    const db = getDB();
+    try {
+      const [staffRows, storeRows, ownerRows, ticketRows, newsRows] = await Promise.all([
+        sb.select('staff', 'select=*&order=id.asc'),
+        sb.select('stores', 'select=*&order=updated_at.desc'),
+        sb.select('owners', 'select=*&order=created_at.desc'),
+        sb.select('support_tickets', 'select=*&order=created_at.desc'),
+        sb.select('portal_news', 'select=*&order=created_at.desc')
+      ]);
+
+      if (staffRows.length > 0) {
+        db.staff = staffRows.map(r => ({
+          id: r.id, pw: r.pw, name: r.name, role: r.role,
+          title: r.title || '', channel: r.channel || '', storeName: r.store_name || ''
+        }));
+      }
+
+      if (storeRows.length > 0) {
+        db.stores = storeRows.map(mapStoreFromSB);
+      } else {
+        await cloudUpsertStores(db.stores).catch(() => {});
+      }
+
+      if (ownerRows.length > 0) {
+        db.owners = ownerRows.map(mapOwnerFromSB);
+      } else {
+        await sb.upsert('owners', db.owners.map(mapOwnerToSB), 'id').catch(() => {});
+      }
+
+      if (ticketRows.length > 0) {
+        db.tickets = ticketRows.map(mapTicketFromSB);
+      } else {
+        const seedTickets = db.tickets.map(t => ({
+          id: t.id, owner_id: t.ownerId, owner_name: t.ownerName, store_name: t.storeName,
+          channel: t.channel, marketer_id: t.marketerId, marketer_name: t.marketerName,
+          biz_name: t.bizName, req_type: t.type, note: t.note, status: t.status
+        }));
+        await sb.upsert('support_tickets', seedTickets, 'id').catch(() => {});
+      }
+
+      if (newsRows.length > 0) {
+        db.news = newsRows.map(mapNewsFromSB);
+      } else {
+        const seedNews = db.news.map(n => ({
+          id: n.id, app_scope: n.appScope || 'ALL', category: n.category,
+          title: n.title, body: n.body, read_by: n.readBy || []
+        }));
+        await sb.upsert('portal_news', seedNews, 'id').catch(() => {});
+      }
+
+      saveDB(db);
+      return { ok: true, db };
+    } catch (err) {
+      cloudState.status = 'error';
+      cloudState.error = err.message || '동기화 오류';
+      return { ok: false, db, error: cloudState.error };
+    }
+  }
+
+  /* Sync Stores + BIZ Leads + BIZ Logs for biz.html */
+  async function syncBizFromCloud(localExt) {
+    try {
+      const [storeRows, leadRows, logRows] = await Promise.all([
+        sb.select('stores', 'select=*&order=updated_at.desc'),
+        sb.select('biz_leads', 'select=*&order=created_at.desc'),
+        sb.select('biz_logs', 'select=*&order=created_at.desc')
+      ]);
+
+      if (storeRows.length > 0) {
+        const favMap = new Map((localExt.stores || []).map(s => [s.code, Boolean(s.fav)]));
+        localExt.stores = storeRows.map(r => {
+          const s = mapStoreFromSB(r);
+          return { ...s, fav: favMap.has(s.code) ? favMap.get(s.code) : Boolean(s.must) };
+        });
+      }
+
+      if (leadRows.length > 0) {
+        const logsByLead = new Map();
+        logRows.forEach(lg => {
+          if (!logsByLead.has(lg.lead_id)) logsByLead.set(lg.lead_id, []);
+          logsByLead.get(lg.lead_id).push({
+            id: 'sb_' + lg.id,
+            date: lg.created_at ? String(lg.created_at).replace('T', ' ').slice(0, 16) : nowStr(),
+            method: lg.method,
+            writer: lg.writer,
+            note: lg.note
+          });
+        });
+
+        localExt.leads = leadRows.map(r => ({
+          id: r.id,
+          bizNo: r.biz_no || '',
+          name: r.name,
+          type: r.biz_type || '법인',
+          indCode: r.ind_code || 'retail',
+          industry: r.industry || '도소매·유통',
+          size: r.emp_size || '미확인',
+          addr: r.address || '',
+          lat: Number(r.lat) || 37.7135,
+          lng: Number(r.lng) || 126.7520,
+          storeCode: r.store_code || (localExt.stores[0] ? localExt.stores[0].code : 'DM-10421'),
+          channel: r.channel || '수도권 판매점',
+          marketer: r.marketer || '김도현',
+          tags: Array.isArray(r.tags) ? r.tags : [],
+          fav: Boolean(r.is_fav),
+          custom: Boolean(r.is_custom),
+          keyman: r.keyman || null,
+          nextDate: r.next_date || '',
+          logs: logsByLead.get(r.id) || []
+        }));
+      } else if (localExt.leads && localExt.leads.length > 0) {
+        // Seed initial BIZ leads into Supabase once
+        await Promise.all(localExt.leads.map(l => cloudUpsertBizLead(l))).catch(() => {});
+      }
+
+      return { ok: true, ext: localExt };
+    } catch (err) {
+      cloudState.status = 'error';
+      cloudState.error = err.message || 'BIZ 동기화 오류';
+      return { ok: false, ext: localExt, error: cloudState.error };
+    }
+  }
+
+  /* Sync Stores + KIDS Activities + News for kids.html */
+  async function syncKidsFromCloud(localKids) {
+    try {
+      const [storeRows, newsRows] = await Promise.all([
+        sb.select('stores', 'select=*&order=updated_at.desc'),
+        sb.select('portal_news', 'select=*&order=created_at.desc')
+      ]);
+
+      if (storeRows.length > 0) {
+        const existingMap = new Map((localKids.stores || []).map(s => [s.code, s]));
+        localKids.stores = storeRows.map(r => {
+          const base = mapStoreFromSB(r);
+          const prev = existingMap.get(base.code);
+          const regionId = base.channel.includes('대형유통') ? 'r_large'
+            : base.channel.includes('집단상가') ? 'r_hub'
+            : base.channel.includes('영남') ? 'r_youngnam'
+            : (base.channel.includes('충청') || base.channel.includes('호남')) ? 'r_chungcheong'
+            : 'r_metro';
+          if (prev) {
+            return {
+              ...prev,
+              name: base.name,
+              channel: base.channel,
+              marketer: base.marketer,
+              dong: base.dong || prev.dong,
+              addr: base.addr || prev.addr,
+              lat: base.lat,
+              lng: base.lng,
+              must: base.must,
+              regionId,
+              acts: base.kidsActs || prev.acts
+            };
+          }
+          return {
+            code: base.code,
+            name: base.name,
+            regionId,
+            channel: base.channel,
+            marketer: base.marketer,
+            dong: base.dong || '인근동',
+            addr: base.addr,
+            lat: base.lat,
+            lng: base.lng,
+            must: base.must,
+            prev26: 32,
+            cur27: 18,
+            target27: 45,
+            incomingNear: 420,
+            acts: base.kidsActs || { place: false, karrot: false, ucrm: false, field: false },
+            placeInfo: { lastPost: '미확인', visitorReviews: 45, blogReviews: 8, photoUpdated: '2026-12-01', booking: false, rank: 4 },
+            karrotInfo: { regulars: 22, lastPost: '최근 등록', responseRate: '88%' },
+            ucrmInfo: { sentCount: 30, openRate: '28%' },
+            fieldLogs: [],
+            access: { totalStaff: 6, joined: 4, visits7d: 3, rate7d: 50.0 }
+          };
+        });
+      }
+
+      const kidsNews = newsRows.filter(n => !n.app_scope || n.app_scope === 'KIDS' || n.app_scope === 'ALL');
+      if (kidsNews.length > 0) {
+        const localIds = new Set((localKids.news || []).map(x => x.id));
+        kidsNews.forEach(n => {
+          if (!localIds.has(n.id)) {
+            localKids.news.unshift({
+              id: n.id,
+              cat: n.category || '공지',
+              date: n.created_at ? String(n.created_at).slice(0, 10) : nowStr().slice(0, 10),
+              title: n.title,
+              body: n.body,
+              readBy: Array.isArray(n.read_by) ? n.read_by : []
+            });
+          }
+        });
+      }
+
+      return { ok: true, db: localKids };
+    } catch (err) {
+      cloudState.status = 'error';
+      cloudState.error = err.message || 'KIDS 동기화 오류';
+      return { ok: false, db: localKids, error: cloudState.error };
+    }
+  }
+
+  /* Write-through Cloud Operations */
+  async function cloudUpsertStores(stores) {
+    if (!stores || stores.length === 0) return [];
+    const payload = stores.map(mapStoreToSB);
+    const out = [];
+    for (let i = 0; i < payload.length; i += 100) {
+      const chunk = payload.slice(i, i + 100);
+      const res = await sb.upsert('stores', chunk, 'code');
+      out.push(...res);
+    }
+    return out;
+  }
+
+  async function cloudDeleteStore(code) {
+    return sb.remove('stores', `code=eq.${encodeURIComponent(code)}`);
+  }
+
+  async function cloudUpsertOwners(owners) {
+    if (!owners || owners.length === 0) return [];
+    const payload = owners.map(mapOwnerToSB);
+    const out = [];
+    for (let i = 0; i < payload.length; i += 100) {
+      const chunk = payload.slice(i, i + 100);
+      const res = await sb.upsert('owners', chunk, 'id');
+      out.push(...res);
+    }
+    return out;
+  }
+
+  async function cloudUpsertOwner(owner) {
+    return sb.upsert('owners', [mapOwnerToSB(owner)], 'id');
+  }
+
+  async function cloudDeleteOwner(id) {
+    return sb.remove('owners', `id=eq.${encodeURIComponent(id)}`);
+  }
+
+  async function cloudUpsertBizLead(lead) {
+    const row = {
+      id: lead.id,
+      biz_no: lead.bizNo || '',
+      name: lead.name,
+      biz_type: lead.type || '법인',
+      ind_code: lead.indCode || 'retail',
+      industry: lead.industry || '도소매·유통',
+      emp_size: lead.size || '미확인',
+      address: lead.addr || '',
+      lat: Number(lead.lat) || 37.7135,
+      lng: Number(lead.lng) || 126.7520,
+      store_code: lead.storeCode || '',
+      channel: lead.channel || '',
+      marketer: lead.marketer || '',
+      tags: Array.isArray(lead.tags) ? lead.tags : [],
+      is_fav: Boolean(lead.fav),
+      is_custom: Boolean(lead.custom),
+      keyman: lead.keyman || null,
+      next_date: lead.nextDate || ''
+    };
+    return sb.upsert('biz_leads', [row], 'id');
+  }
+
+  async function cloudAddBizLog(leadId, log) {
+    return sb.insert('biz_logs', [{
+      lead_id: leadId,
+      method: log.method,
+      writer: log.writer,
+      note: log.note
+    }]);
+  }
+
+  async function cloudAddTicket(t) {
+    return sb.upsert('support_tickets', [{
+      id: t.id,
+      owner_id: t.ownerId,
+      owner_name: t.ownerName,
+      store_name: t.storeName,
+      channel: t.channel,
+      marketer_id: t.marketerId,
+      marketer_name: t.marketerName,
+      biz_name: t.bizName,
+      req_type: t.type,
+      note: t.note,
+      status: t.status || '접수'
+    }], 'id');
+  }
+
+  async function cloudUpdateTicketStatus(id, status) {
+    return sb.update('support_tickets', `id=eq.${encodeURIComponent(id)}`, { status });
+  }
+
+  async function cloudAddNews(n) {
+    return sb.upsert('portal_news', [{
+      id: n.id,
+      app_scope: n.appScope || 'ALL',
+      category: n.category || '공지',
+      title: n.title,
+      body: n.body,
+      read_by: n.readBy || []
+    }], 'id');
+  }
+
+  async function cloudUpdateStoreKidsActs(code, acts) {
+    return sb.update('stores', `code=eq.${encodeURIComponent(code)}`, {
+      kids_acts: acts,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  /* ========================================================================
+     5. AUTHENTICATION & SESSION
+     ======================================================================== */
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(CONFIG.SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setSession(userObj) {
+    if (!userObj) localStorage.removeItem(CONFIG.SESSION_KEY);
+    else localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(userObj));
+  }
+
+  async function loginStaff(id, pw) {
+    const cleanId = String(id || '').trim();
+    const cleanPw = String(pw || '').trim();
+    let staffList = getDB().staff;
+    try {
+      const rows = await sb.select('staff', `id=eq.${encodeURIComponent(cleanId)}&select=*`);
+      if (rows && rows.length > 0) {
+        const r = rows[0];
+        if (String(r.pw) === cleanPw) {
+          const user = { id: r.id, name: r.name, role: r.role, title: r.title, channel: r.channel, storeName: r.store_name, appBiz: true, appKids: true };
+          setSession(user);
+          return { ok: true, user };
+        }
+        return { ok: false, message: '비밀번호가 일치하지 않습니다.' };
+      }
+    } catch {}
+    const found = staffList.find(s => s.id === cleanId && s.pw === cleanPw);
+    if (!found) return { ok: false, message: '사번(ID) 또는 비밀번호를 확인해 주세요.' };
+    const user = { id: found.id, name: found.name, role: found.role, title: found.title, channel: found.channel, storeName: found.storeName, appBiz: true, appKids: true };
+    setSession(user);
+    return { ok: true, user };
+  }
+
+  async function loginOwner(name, dob, phone) {
+    const cName = String(name || '').trim();
+    const cDob = String(dob || '').replace(/[^0-9]/g, '');
+    const cPhone = cleanPhone(phone);
+    let owner = null;
+
+    try {
+      const rows = await sb.select('owners', `name=eq.${encodeURIComponent(cName)}&dob=eq.${encodeURIComponent(cDob)}&select=*`);
+      const matched = (rows || []).find(r => cleanPhone(r.phone) === cPhone);
+      if (matched) owner = mapOwnerFromSB(matched);
+    } catch {}
+
+    if (!owner) {
+      const db = getDB();
+      owner = db.owners.find(o => o.name === cName && String(o.dob) === cDob && cleanPhone(o.phone) === cPhone);
+    }
+
+    if (!owner) return { ok: false, message: '등록된 사장님 정보와 일치하지 않습니다. 담당 마케터에게 등록 여부를 확인해 주세요.' };
+    if (!owner.active) return { ok: false, message: '현재 접속이 중지된 계정입니다. 담당 마케터에게 문의해 주세요.' };
+
+    owner.visits7d = (Number(owner.visits7d) || 0) + 1;
+    owner.lastLogin = nowStr();
+    const db = getDB();
+    const idx = db.owners.findIndex(o => o.id === owner.id);
+    if (idx >= 0) db.owners[idx] = owner;
+    else db.owners.unshift(owner);
+    saveDB(db);
+
+    sb.update('owners', `id=eq.${encodeURIComponent(owner.id)}`, {
+      last_login: new Date().toISOString(),
+      visits_7d: owner.visits7d
+    }).catch(() => {});
+
+    const user = {
+      id: owner.id, name: owner.name, role: 'OWNER',
+      storeCode: owner.storeCode, storeName: owner.storeName,
+      channel: owner.channel, marketerId: owner.marketerId, marketerName: owner.marketerName,
+      appBiz: owner.appBiz, appKids: owner.appKids
+    };
+    setSession(user);
+    return { ok: true, user };
+  }
+
+  function quickDemoLogin(role) {
+    const db = getDB();
+    let user = null;
+    if (role === 'ADMIN') {
+      const a = db.staff.find(s => s.role === 'ADMIN') || db.staff[0];
+      user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appKids: true };
+    } else if (role === 'MARKETER') {
+      const m = db.staff.find(s => s.role === 'MARKETER') || db.staff[1] || db.staff[0];
+      user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appKids: true };
+    } else {
+      const o = db.owners[0];
+      user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz, appKids: o.appKids };
+    }
+    setSession(user);
+    return user;
+  }
+
+  function requireAuth(appKey = '') {
+    const user = getSession();
+    if (!user) {
+      window.location.href = './index.html';
+      return null;
+    }
+    if (user.role === 'OWNER') {
+      if (appKey === 'biz' && user.appBiz === false) {
+        alert('현재 계정은 낭만도매 BIZ 접근 권한이 비활성화되어 있습니다.');
+        window.location.href = './index.html';
+        return null;
+      }
+      if (appKey === 'kids' && user.appKids === false) {
+        alert('현재 계정은 낭만도매 KIDS 접근 권한이 비활성화되어 있습니다.');
+        window.location.href = './index.html';
+        return null;
+      }
+      if (appKey === 'biz' || appKey === 'kids') {
+        const db = getDB();
+        const o = db.owners.find(x => x.id === user.id);
+        if (o) {
+          if (appKey === 'biz') o.bizHits = (o.bizHits || 0) + 1;
+          if (appKey === 'kids') o.kidsHits = (o.kidsHits || 0) + 1;
+          saveDB(db);
+          sb.update('owners', `id=eq.${encodeURIComponent(o.id)}`, appKey === 'biz' ? { biz_hits: o.bizHits } : { kids_hits: o.kidsHits }).catch(() => {});
+        }
+      }
+    }
+    return user;
+  }
+
+  function logout() {
+    setSession(null);
+    window.location.href = './index.html';
+  }
+
+  /* ========================================================================
+     6. KAKAO MAPS SDK LOADER & PROMISE GEOCODER
+     ======================================================================== */
+  let kakaoPromise = null;
+
+  function loadKakaoMap(onReady, onError) {
+    if (!CONFIG.KAKAO_JS_KEY) {
+      if (onError) onError(new Error('KAKAO_JS_KEY 없음'));
+      return Promise.reject(new Error('KAKAO_JS_KEY 없음'));
+    }
+    if (window.kakao && window.kakao.maps && window.kakao.maps.LatLng) {
+      if (onReady) onReady(window.kakao.maps);
+      return Promise.resolve(window.kakao.maps);
+    }
+    if (!kakaoPromise) {
+      kakaoPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CONFIG.KAKAO_JS_KEY)}&libraries=services,clusterer&autoload=false`;
+        s.async = true;
+        s.onload = () => {
+          if (!window.kakao || !window.kakao.maps) return reject(new Error('Kakao SDK 로드 실패'));
+          window.kakao.maps.load(() => resolve(window.kakao.maps));
+        };
+        s.onerror = () => reject(new Error('Kakao SDK 스크립트 로드 오류'));
+        document.head.appendChild(s);
+      });
+    }
+    return kakaoPromise
+      .then(maps => { if (onReady) onReady(maps); return maps; })
+      .catch(err => { if (onError) onError(err); throw err; });
+  }
+
+  function geocodeAddress(address, fallbackName = '') {
+    return new Promise((resolve) => {
+      const addr = String(address || '').trim();
+      if (!addr && !fallbackName) return resolve(null);
+      loadKakaoMap()
+        .then(maps => {
+          if (!maps.services) return resolve(null);
+          const geocoder = new maps.services.Geocoder();
+          geocoder.addressSearch(addr, (res, status) => {
+            if (status === maps.services.Status.OK && res[0]) {
+              const dong = res[0].address?.region_3depth_name || res[0].road_address?.region_3depth_name || '';
+              return resolve({ lat: parseFloat(res[0].y), lng: parseFloat(res[0].x), dong });
+            }
+            // Fallback to keyword search if road address had extra detail
+            const ps = new maps.services.Places();
+            ps.keywordSearch(addr || fallbackName, (kres, kstatus) => {
+              if (kstatus === maps.services.Status.OK && kres[0]) {
+                return resolve({ lat: parseFloat(kres[0].y), lng: parseFloat(kres[0].x), dong: '' });
+              }
+              resolve(null);
+            });
+          });
+        })
+        .catch(() => resolve(null));
+    });
+  }
+
   return {
-    CONFIG, icons,
-    getDB, saveDB, resetDB,
-    getSession, setSession, logout,
-    loginStaff, loginOwner, quickLogin, requireAuth,
-    getViewMode, setViewMode, applyViewMode,
-    loadKakaoMap, nowStr, maskPhone, maskDob, exportCSV, toast, roleLabel
+    CONFIG,
+    sb,
+    getCloudState: () => ({ ...cloudState }),
+    syncPortalFromCloud,
+    syncBizFromCloud,
+    syncKidsFromCloud,
+    cloudUpsertStores,
+    cloudDeleteStore,
+    cloudUpsertOwners,
+    cloudUpsertOwner,
+    cloudDeleteOwner,
+    cloudUpsertBizLead,
+    cloudAddBizLog,
+    cloudAddTicket,
+    cloudUpdateTicketStatus,
+    cloudAddNews,
+    cloudUpdateStoreKidsActs,
+    getDB,
+    saveDB,
+    getSession,
+    setSession,
+    loginStaff,
+    loginOwner,
+    quickDemoLogin,
+    requireAuth,
+    logout,
+    loadKakaoMap,
+    geocodeAddress,
+    roleLabel,
+    nowStr,
+    cleanPhone,
+    toast,
+    exportCSV
   };
 })();
