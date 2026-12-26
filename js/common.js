@@ -1,21 +1,22 @@
 /* ============================================================================
-   낭만도매 AX 포털 — 공통 코어 모듈 v3.0
-   (Supabase Cloud DB + KakaoMap + Hierarchical Region Parser + NEW-OPEN / MOVE / GLOBAL)
+   낭만도매 AX 포털 — 공통 코어 모듈 v3.1 (Triple Hub: BIZ · TOWN · KIDS)
+   (Supabase Cloud DB + KakaoMap + Hierarchical Region Parser + Shared 6-Lang Global Card)
    ============================================================================ */
 
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v3.0.0',
+    VERSION: 'v3.1.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
     SUPABASE_URL: 'https://bpwkoirrogvfelazqril.supabase.co',
     SUPABASE_KEY: 'sb_publishable_ipeEW7uuD0kb2mQq2f_GSg_Wvybn4Hn',
     GITHUB_REPO: 'https://github.com/uplusdm/nangman',
-    STORAGE_KEY: 'nangman_domae_db_v3',
-    BIZ_KEY: 'nangman_biz_fullspec_v3',
-    KIDS_KEY: 'nangman_kids_fullspec_v3',
+    STORAGE_KEY: 'nangman_domae_db_v31',
+    BIZ_KEY: 'nangman_biz_fullspec_v31',
+    TOWN_KEY: 'nangman_town_fullspec_v31',
+    KIDS_KEY: 'nangman_kids_fullspec_v31',
     SESSION_KEY: 'nangman_domae_session_v1',
     VIEW_KEY: 'nangman_domae_view_v1',
     SETTINGS_KEY: 'nangman_domae_settings_v3'
@@ -36,7 +37,7 @@ window.NANGMAN = (() => {
   };
 
   let cloudState = {
-    status: 'checking', // checking | online | error | offline
+    status: 'checking',
     lastSync: '',
     error: '',
     v3TablesReady: false
@@ -95,13 +96,10 @@ window.NANGMAN = (() => {
           break;
         }
       }
-      if (sido) {
-        if (parts[1]) {
-          sigungu = parts[1];
-          // Handle 시 + 구 (예: 고양시 일산동구, 성남시 분당구, 창원시 성산구)
-          if (parts[2] && /시$/.test(parts[1]) && /구$/.test(parts[2])) {
-            sigungu = `${parts[1]} ${parts[2]}`;
-          }
+      if (sido && parts[1]) {
+        sigungu = parts[1];
+        if (parts[2] && /시$/.test(parts[1]) && /구$/.test(parts[2])) {
+          sigungu = `${parts[1]} ${parts[2]}`;
         }
       }
     }
@@ -114,10 +112,7 @@ window.NANGMAN = (() => {
       else if (fallbackChannel.includes('호남') || fallbackChannel.includes('전남')) sido = '전라남도';
       else sido = '기타 지역';
     }
-    return {
-      sido: sido || '기타 지역',
-      sigungu: sigungu || '전체'
-    };
+    return { sido: sido || '기타 지역', sigungu: sigungu || '전체' };
   }
 
   function calcDist(lat1, lng1, lat2, lng2) {
@@ -136,8 +131,7 @@ window.NANGMAN = (() => {
     const target = new Date(clean.length === 7 ? `${clean}-01` : clean);
     if (isNaN(target.getTime())) return null;
     const now = new Date();
-    const diff = Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    return diff;
+    return Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   }
 
   function toast(msg) {
@@ -190,33 +184,37 @@ window.NANGMAN = (() => {
   }
 
   function saveSettings(patch) {
-    const cur = getSettings();
-    const next = { ...cur, ...patch };
+    const next = { ...getSettings(), ...patch };
     localStorage.setItem(CONFIG.SETTINGS_KEY, JSON.stringify(next));
     return next;
   }
 
   /* ========================================================================
-     2. MULTILINGUAL GLOBAL PACK (6 LANGUAGES FOR LG U+ FOREIGNER CONSULTING)
+     2. SHARED 6-LANGUAGE MULTILINGUAL CONSULTING PACK (BIZ · TOWN · KIDS)
      ======================================================================== */
   const GLOBAL_PACK = {
     vi: {
       code: 'vi', flag: '🇻🇳', name: '베트남어 (Tiếng Việt)',
       headline: 'Chào mừng đến với LG U+! Đăng ký sim trả sau & Internet dễ dàng.',
-      sub: 'Gói cước dành riêng cho người nước ngoài — Dữ liệu tốc độ cao + Gọi quốc tế miễn phí',
+      sub: 'Gói cước dành riêng cho người nước ngoài — Data tốc độ cao + Gọi quốc tế miễn phí',
       plans: [
         { name: 'Gói Ngoại kiều 37 (월 37,000원)', detail: 'Data 5GB + 400Kbps · Gọi nội mạng miễn phí · Gọi quốc tế 30 phút' },
         { name: 'Gói Ngoại kiều 55 (월 55,000원)', detail: 'Data 12GB + 1Mbps · Gọi quốc tế 60 phút · Roaming ưu đãi x2' },
         { name: 'Gói Ngoại kiều 85 (월 85,000원)', detail: 'Data KHÔNG GIỚI HẠN 5G · Gọi quốc tế 100 phút · Giảm giá Internet nhà' }
       ],
       docsTitle: 'Giấy tờ cần thiết (구비서류)',
-      docs: ['Thẻ đăng ký người nước ngoài (외국인등록증 · ARC)', 'Hộ chiếu còn hạn (여권)', 'Thẻ ngân hàng Hàn Quốc (국내 은행 계좌/카드 — 자동이체용)'],
+      docs: ['Thẻ đăng ký người nước ngoài (외국인등록증 · ARC)', 'Hộ chiếu còn hạn (여권)', 'Thẻ ngân hàng Hàn Quốc (국내 은행 계좌/카드)'],
       phrases: [
         { ko: '외국인등록증(ARC)과 여권을 보여주시겠어요?', tr: 'Vui lòng cho tôi xem Thẻ đăng ký người nước ngoài (ARC) và Hộ chiếu.' },
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: 'Chuyển sang gói trả sau giúp tiết kiệm chi phí hàng tháng nhiều hơn.' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: 'Đăng ký kèm Internet tại nhà sẽ được giảm giá thêm hàng tháng.' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: 'Vui lòng ký tên tại đây, sim sẽ được kích hoạt ngay trong 10 phút.' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: 'Đăng ký cùng đồng nghiệp công ty sẽ nhận ưu đãi Wi-Fi ký túc xá và quà tặng nhóm!' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: 'Hỗ trợ lắp đặt Internet và CCTV cho nhà mới hoặc cửa hàng ngay trong ngày!' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: 'Cài đặt miễn phí ứng dụng định vị và chặn nội dung xấu cho điện thoại trẻ em (Kids Phone)!' }
+      }
     },
     zh: {
       code: 'zh', flag: '🇨🇳', name: '중국어 (中文)',
@@ -228,13 +226,18 @@ window.NANGMAN = (() => {
         { name: '外国人专属 85套餐 (월 85,000원)', detail: '5G 无限高速流量 · 国际通话 100分钟 · 家庭宽带合绑立减' }
       ],
       docsTitle: '办理所需证件 (구비서류)',
-      docs: ['外国人登录证 (외국인등록증 · ARC)', '有效护照 (여권)', '韩国银行卡/存折 (국내 은행 계좌/카드 — 자동이체용)'],
+      docs: ['外国人登录证 (외국인등록증 · ARC)', '有效护照 (여권)', '韩国银行卡/存折 (국내 은행 계좌/카드)'],
       phrases: [
         { ko: '외국인등록증(ARC)과 여권을 보여주시겠어요?', tr: '请出示您的外国人登录证(ARC)和护照。' },
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: '换成后付费套餐的话，每月话费会更划算。' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: '与家庭宽带一起办理可以享受额外折扣。' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: '请在这里签名，10分钟内即可开通使用。' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: '与公司同事一起办理可享宿舍Wi-Fi及团体专属优惠！' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: '新房入住或新店开业的宽带与监控(CCTV)支持最快当日安装！' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: '免费为您设置小学生儿童手机的实时定位和不良内容拦截功能！' }
+      }
     },
     th: {
       code: 'th', flag: '🇹🇭', name: '태국어 (ภาษาไทย)',
@@ -252,7 +255,12 @@ window.NANGMAN = (() => {
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: 'เปลี่ยนเป็นรายเดือนจะประหยัดค่าโทรศัพท์รายเดือนได้มากกว่าครับ/ค่ะ' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: 'สมัครพร้อมอินเทอร์เน็ตบ้านจะได้รับส่วนลดเพิ่มเติมครับ/ค่ะ' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: 'เซ็นชื่อตรงนี้แล้วจะเปิดใช้งานได้ภายใน 10 นาทีครับ/ค่ะ' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: 'สมัครพร้อมเพื่อนร่วมงาน รับสิทธิพิเศษ Wi-Fi หอพักและของแถมกลุ่มครับ/ค่ะ' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: 'บริการติดตั้งอินเทอร์เน็ตและกล้องวงจรปิดสำหรับบ้านใหม่หรือร้านค้าภายในวันเดียวครับ/ค่ะ' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: 'ตั้งค่าแอปติดตามตำแหน่งและบล็อกเนื้อหาไม่เหมาะสมสำหรับโทรศัพท์เด็กฟรีครับ/ค่ะ' }
+      }
     },
     en: {
       code: 'en', flag: '🇺🇸', name: '영어 (English)',
@@ -264,13 +272,18 @@ window.NANGMAN = (() => {
         { name: 'Foreigner Postpaid 85 (₩85,000/mo)', detail: '5G Unlimited data · 100 min Int\'l call · Home Internet bundle discount' }
       ],
       docsTitle: 'Required Documents (구비서류)',
-      docs: ['Alien Registration Card (외국인등록증 · ARC)', 'Valid Passport (여권)', 'Korean Bank Account or Card (자동이체용 계좌/카드)'],
+      docs: ['Alien Registration Card (외국인등록증 · ARC)', 'Valid Passport (여권)', 'Korean Bank Account or Card (국내 은행 계좌/카드)'],
       phrases: [
         { ko: '외국인등록증(ARC)과 여권을 보여주시겠어요?', tr: 'Could you please show me your ARC (Alien Registration Card) and passport?' },
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: 'Switching to a postpaid plan saves more on your monthly bill.' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: 'Bundling with home Wi-Fi gives you an extra monthly discount.' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: 'Please sign here, and your line will be activated within 10 minutes.' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: 'Sign up with your coworkers for special dorm Wi-Fi and group benefits!' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: 'Fast setup available for your new apartment Wi-Fi or shop Internet + CCTV!' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: 'We set up GPS location tracking and parental controls on your child\'s Kids Phone for free!' }
+      }
     },
     ru: {
       code: 'ru', flag: '🇷🇺', name: '러시아어 (Русский)',
@@ -288,7 +301,12 @@ window.NANGMAN = (() => {
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: 'Переход на постоплатный тариф выгоднее каждый месяц.' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: 'При подключении с домашним интернетом действует дополнительная скидка.' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: 'Подпишите здесь, и связь подключится в течение 10 минут.' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: 'При подключении с коллегами действуют скидки на Wi-Fi в общежитии!' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: 'Быстрая установка интернета и видеонаблюдения (CCTV) для новой квартиры или магазина!' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: 'Бесплатная настройка GPS-контроля и защиты детей на детском телефоне!' }
+      }
     },
     uz: {
       code: 'uz', flag: '🇺🇿', name: '우즈벡어 (Oʻzbekcha)',
@@ -306,34 +324,123 @@ window.NANGMAN = (() => {
         { ko: '후불 요금제로 바꾸면 매달 통신비가 더 저렴해집니다.', tr: 'Oylik (postpaid) tarifga o\'tsangiz har oy arzonroq tushadi.' },
         { ko: '집 인터넷과 함께 묶으면 추가 할인을 받을 수 있어요.', tr: 'Uy interneti bilan birga ulasangiz qo\'shimcha chegirma beriladi.' },
         { ko: '여기에 서명해 주시면 10분 안에 바로 개통됩니다.', tr: 'Bu yerga imzo cheksangiz 10 daqiqada ulab beramiz.' }
-      ]
+      ],
+      contextPhrase: {
+        biz: { ko: '[법인·산단] 회사 동료들과 함께 개통하면 기숙사 와이파이·단체 혜택을 드립니다.', tr: 'Hamkasblaringiz bilan birga ulansangiz yotoqxona Wi-Fi va guruh chegirmalari bor!' },
+        town: { ko: '[소호·입주] 새로 이사하신 집·매장 인터넷과 CCTV를 당일 설치해 드립니다.', tr: 'Yangi uy yoki do\'koningiz uchun Internet va CCTV ni tezda o\'rnatib beramiz!' },
+        kids: { ko: '[다문화 키즈] 초등학생 자녀 키즈폰 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', tr: 'Farzandingiz telefoni uchun GPS kuzatuv va xavfsizlik ilovalarini bepul sozlab beramiz!' }
+      }
     }
   };
+
+  /* Reusable 6-Language Global Card Renderer for BIZ, TOWN, KIDS */
+  function buildGlobalSectionHTML({ lang = 'vi', bigMode = false, context = 'biz', baseStore = null, onLangFn = 'setGlobalLang', onBigFn = 'toggleGlobalBig' }) {
+    const pack = GLOBAL_PACK[lang] || GLOBAL_PACK.vi;
+    const db = getDB();
+    const ctxMeta = {
+      biz: { badge: '🎯 BIZ 법인·산단 근로자 특화', grad: 'linear-gradient(135deg,#0B1736 0%,#1E3A8A 55%,#4338CA 100%)' },
+      town: { badge: '🏘️ TOWN 소호·입주·원룸 특화', grad: 'linear-gradient(135deg,#064E3B 0%,#0F766E 55%,#0284C7 100%)' },
+      kids: { badge: '🎓 KIDS 다문화 학부모·키즈폰 특화', grad: 'linear-gradient(135deg,#07203F 0%,#0369A1 55%,#6D28D9 100%)' }
+    }[context] || { badge: '🌏 LG U+ 외국인 상담 카드', grad: 'linear-gradient(135deg,#0B1736 0%,#1E3A8A 55%,#4338CA 100%)' };
+
+    const extraPhrase = pack.contextPhrase && pack.contextPhrase[context];
+    const allPhrases = extraPhrase ? [extraPhrase, ...pack.phrases] : pack.phrases;
+
+    const hubs = (db.globalHubs || []).map(g => ({
+      ...g,
+      dist: baseStore ? calcDist(baseStore.lat, baseStore.lng, g.lat, g.lng) : null
+    })).sort((a, b) => (a.dist ?? 999999) - (b.dist ?? 999999));
+
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="pill-row">
+          ${Object.values(GLOBAL_PACK).map(l => `
+            <button type="button" class="filter-pill ${lang===l.code?'is-active-blue':''}" onclick="${onLangFn}('${l.code}')">${l.flag} ${l.name}</button>
+          `).join('')}
+        </div>
+        <button type="button" class="btn ${bigMode?'btn-primary':'btn-outline'} btn-sm" onclick="${onBigFn}()">
+          ${bigMode ? '📱 일반 화면 복귀' : '🔍 손님께 보여주기 (큰 글씨 모드)'}
+        </button>
+      </div>
+
+      <div style="border-radius:22px; padding:${bigMode?'30px':'22px'}; background:${ctxMeta.grad}; color:#fff; box-shadow:0 14px 34px rgba(11,23,54,0.22);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">${ctxMeta.badge} · ${pack.flag} ${pack.name}</span>
+          <span style="font-size:11.5px; color:#E0F2FE;">LG U+ 외국인 전용 후불 7종 공식 안내</span>
+        </div>
+        <h2 style="font-size:${bigMode?'26px':'20px'}; font-weight:900; line-height:1.35; margin-bottom:6px;">${pack.headline}</h2>
+        <p style="font-size:${bigMode?'16px':'13px'}; color:#E0F2FE; margin-bottom:16px;">${pack.sub}</p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px; margin-bottom:14px;">
+          ${pack.plans.map(p => `
+            <div style="padding:13px 15px; border-radius:14px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18);">
+              <strong style="display:block; font-size:${bigMode?'16px':'14px'}; margin-bottom:4px;">${p.name}</strong>
+              <span style="font-size:${bigMode?'14px':'12px'}; color:#E0F2FE; line-height:1.5;">${p.detail}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="padding:12px 15px; border-radius:13px; background:rgba(0,0,0,0.25); font-size:${bigMode?'15px':'12.5px'};">
+          <strong style="color:#7DD3FC;">📋 ${pack.docsTitle}:</strong> ${pack.docs.join('  /  ')}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>💬 손님께 바로 보여주는 현장 상담 문구</h3><p>문구를 클릭하면 복사되어 카톡/문자로 바로 보낼 수 있습니다.</p></div>
+          </div>
+          <div class="panel-body">
+            ${allPhrases.map((p, idx) => `
+              <div class="m-card-item" style="cursor:pointer; ${idx===0?'border-color:#93C5FD; background:#EFF6FF;':''}" onclick="NANGMAN.copyText('${p.tr.replace(/'/g,"\\'")}', '번역 문구를 복사했습니다!')">
+                <div style="font-size:12px; font-weight:800; color:var(--blue-600); margin-bottom:4px;">🇰🇷 ${p.ko}</div>
+                <div style="font-size:${bigMode?'18px':'14.5px'}; font-weight:800; color:var(--navy-900);">${p.tr}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>🏭 전국 주요 외국인 밀집 거점 (${hubs.length}곳)</h3><p>산업단지 · 다문화특구 · 대학 어학당 공략 팁</p></div>
+          </div>
+          <div class="panel-body">
+            ${hubs.map(g => `
+              <div class="m-card-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <strong>${g.name}</strong>
+                  <span class="badge badge-blue">${g.estPop}</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">
+                  ${g.sido} ${g.sigungu}${g.dist !== null ? ` · ${(g.dist/1000).toFixed(1)}km` : ''} · ${g.topLangs.map(c => GLOBAL_PACK[c]?.flag || '').join(' ')}
+                </div>
+                <div style="font-size:12px; color:var(--text-2);">💡 ${g.tip}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function copyText(txt, msg = '복사되었습니다!') {
+    navigator.clipboard?.writeText(txt);
+    toast(msg);
+  }
 
   /* ========================================================================
      3. SUPABASE REST API CLIENT
      ======================================================================== */
-  function isCloudConfigured() {
-    return Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
-  }
+  function isCloudConfigured() { return Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY); }
 
   function sbHeaders(extra = {}) {
-    const h = {
-      apikey: CONFIG.SUPABASE_KEY,
-      'Content-Type': 'application/json',
-      ...extra
-    };
-    if (CONFIG.SUPABASE_KEY && CONFIG.SUPABASE_KEY.startsWith('eyJ')) {
-      h.Authorization = `Bearer ${CONFIG.SUPABASE_KEY}`;
-    }
+    const h = { apikey: CONFIG.SUPABASE_KEY, 'Content-Type': 'application/json', ...extra };
+    if (CONFIG.SUPABASE_KEY && CONFIG.SUPABASE_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${CONFIG.SUPABASE_KEY}`;
     return h;
   }
 
   async function sbRequest(method, path, body = null, extraHeaders = {}) {
-    if (!isCloudConfigured()) {
-      cloudState.status = 'offline';
-      throw new Error('Supabase 미설정');
-    }
+    if (!isCloudConfigured()) { cloudState.status = 'offline'; throw new Error('Supabase 미설정'); }
     const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`;
     const opts = { method, headers: sbHeaders(extraHeaders) };
     if (body !== null) opts.body = JSON.stringify(body);
@@ -351,27 +458,18 @@ window.NANGMAN = (() => {
   }
 
   const sb = {
-    select(table, query = '') {
-      const q = query ? `?${query}` : '?select=*';
-      return sbRequest('GET', `${table}${q}`);
-    },
-    insert(table, rows) {
-      return sbRequest('POST', table, rows, { Prefer: 'return=representation' });
-    },
+    select(table, query = '') { return sbRequest('GET', `${table}${query ? '?' + query : '?select=*'}`); },
+    insert(table, rows) { return sbRequest('POST', table, rows, { Prefer: 'return=representation' }); },
     upsert(table, rows, onConflict = '') {
       const q = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : '';
       return sbRequest('POST', `${table}${q}`, rows, { Prefer: 'resolution=merge-duplicates,return=representation' });
     },
-    update(table, matchQuery, patch) {
-      return sbRequest('PATCH', `${table}?${matchQuery}`, patch, { Prefer: 'return=representation' });
-    },
-    remove(table, matchQuery) {
-      return sbRequest('DELETE', `${table}?${matchQuery}`, null, { Prefer: 'return=representation' });
-    }
+    update(table, matchQuery, patch) { return sbRequest('PATCH', `${table}?${matchQuery}`, patch, { Prefer: 'return=representation' }); },
+    remove(table, matchQuery) { return sbRequest('DELETE', `${table}?${matchQuery}`, null, { Prefer: 'return=representation' }); }
   };
 
   /* ========================================================================
-     4. RICH NATIONWIDE SEED DATA (v3.0: NEW-OPEN + MOVE + GLOBAL + REQUESTS + AGENTS)
+     4. RICH NATIONWIDE SEED DATA (v3.1: BIZ + TOWN + KIDS)
      ======================================================================== */
   function createDefaultPortalDB() {
     return {
@@ -379,7 +477,7 @@ window.NANGMAN = (() => {
         { id: 'admin01', pw: '1234', name: '정기선', role: 'ADMIN', title: '전국 총괄 CM · 도매채널혁신팀', channel: '전국 도매 전체', storeName: '전국 도매 관제센터' },
         { id: 'mk01', pw: '1234', name: '김도현', role: 'MARKETER', title: '수도권 일반판매점 마케터', channel: '수도권 판매점', storeName: '파주·일산 권역 거점' },
         { id: 'mk02', pw: '1234', name: '박서연', role: 'MARKETER', title: '대형유통 채널 마케터', channel: '대형유통(이마트·삼성)', storeName: '수도권 대형유통 거점' },
-        { id: 'mk03', pw: '1234', name: '이준호', role: 'MARKETER', title: '영남·충청권 마케터', channel: '영남권 판매점', storeName: '부산·경남 권역 거점' }
+        { id: 'mk03', pw: '1234', name: '이준호', role: 'MARKETER', title: '영남·호남권 마케터', channel: '영남권 판매점', storeName: '부산·경남 권역 거점' }
       ],
       stores: [
         { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '파주시', dong: '와동동', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: true, ucrm: true, field: false } },
@@ -388,8 +486,8 @@ window.NANGMAN = (() => {
         { code: 'DM-30219', name: '서면 모바일프라자', channel: '영남권 판매점', team: '부산경남도매', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, ucrmUrl: '', kidsActs: { place: true, karrot: true, ucrm: false, field: true } }
       ],
       owners: [
-        { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', address: '경기도 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appKids: true, active: true, lastLogin: '2026-12-26 09:40', visits7d: 5, bizHits: 12, kidsHits: 8 },
-        { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'LR-20105', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', address: '경기도 고양시 일산서구 대화동 2703', marketerId: 'mk02', marketerName: '박서연', appBiz: true, appKids: true, active: true, lastLogin: '2026-12-25 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 }
+        { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', address: '경기도 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-26 09:40', visits7d: 5, bizHits: 12, kidsHits: 8 },
+        { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'LR-20105', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', address: '경기도 고양시 일산서구 대화동 2703', marketerId: 'mk02', marketerName: '박서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-25 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 }
       ],
       ownerRequests: [
         { id: 'req_seed1', name: '강현우', dob: '870418', phone: '01087654321', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', status: '대기', createdAt: '2026-12-26 11:20' }
@@ -399,7 +497,7 @@ window.NANGMAN = (() => {
         { id: 'tk_seed2', ownerId: 'ow02', ownerName: '윤성호', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', marketerId: 'mk02', marketerName: '박서연', bizName: '오브제 브런치카페 (신규개업)', type: '우리가게패키지', note: '인테리어 공사중 신규 카페. 결제안심인터넷+CCTV 4대+포스 결합 견적 요청', status: '진행중', createdAt: '2026-12-26 10:15' }
       ],
       news: [
-        { id: 'nw_v3_1', appScope: 'ALL', category: 'v3.0 업그레이드', title: '신규개업(NEW-OPEN) · 신축입주(MOVE) · 외국인(GLOBAL) 3대 무기 탑재!', body: '이제 BIZ·KIDS와 함께 ① 어제 영업신고 뜬 신규 개업 상가(우리가게패키지 선점) ② 2027 신축 입주 아파트 레이더 ③ 6개 국어 외국인 다국어 상담 카드를 전국 판매점에서 바로 활용할 수 있습니다.', readBy: [], createdAt: '2026-12-26 21:00' },
+        { id: 'nw_v31_1', appScope: 'ALL', category: 'v3.1 트리플 허브', title: '낭만도매 3대 핵심 축 개편: BIZ(법인) · TOWN(소호·입주) · KIDS(학사)', body: '소규모법인(BIZ)과 소호·신축입주 아파트(TOWN), 학사·제휴(KIDS)를 3개 독립 서비스로 분리하고, 3곳 모두에 맞춤 6개 국어 외국인 다국어 상담 카드를 탑재했습니다.', readBy: [], createdAt: '2026-12-26 21:30' },
         { id: 'nw_v3_2', appScope: 'ALL', category: '관리자 기능', title: '총괄 CM 전용 [⚙️ 관리자 센터] 및 마케터 초대링크 1클릭 승인 오픈', body: '전국 POS 엑셀 업로드(시·도/시·군·구 자동 분리), 팀별 마케터 계정 관리, Supabase·GitHub·카카오 바로가기가 우측 상단 관리자 센터로 통합되었습니다.', readBy: [], createdAt: '2026-12-26 20:30' }
       ],
       newOpenings: [
@@ -410,6 +508,14 @@ window.NANGMAN = (() => {
         { id: 'no5', name: '킨텍스 고기연구소 1호점', category: '음식점·카페', permitDate: '2026-12-24', sido: '경기도', sigungu: '고양시 일산서구', addr: '경기도 고양시 일산서구 대화동 2690', lat: 37.6672, lng: 126.7488, packageRec: '결제안심인터넷 + 테이블오더 18대 + CCTV', status: '미방문', memo: '대형 고기집 · 테이블오더 결합 수요 높음' },
         { id: 'no6', name: '센텀 블루베이커리 카페', category: '음식점·카페', permitDate: '2026-12-25', sido: '부산광역시', sigungu: '해운대구', addr: '부산광역시 해운대구 센텀남대로 41', lat: 35.1695, lng: 129.1310, packageRec: '우리가게패키지 + AI 전화 + IPTV', status: '미방문', memo: '센텀 상가 1층 신규 영업신고' },
         { id: 'no7', name: '서면 튼튼정형외과', category: '병의원·약국', permitDate: '2026-12-21', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 512', lat: 35.1588, lng: 129.0615, packageRec: '기업전용회선 + 기업전화 10대 + CCTV', status: '견적협의', memo: '담당 마케터 동행 견적 준비중' }
+      ],
+      sohoSpots: [
+        { id: 'sh1', name: '카페 로스터리 블루', category: '음식점·카페', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1428', lat: 37.7121, lng: 126.7538, rec: '우리가게패키지 + 테이블오더', fav: false, note: '약정 만료 3개월 전 재방문 타깃' },
+        { id: 'sh2', name: '모던스페이스 인테리어', category: '생활·서비스', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 동패동 1759', lat: 37.7112, lng: 126.7495, rec: '소호인터넷 + AI 전화 + 포스결합', fav: true, note: '신축 입주 인테리어 연계 협업 가능' },
+        { id: 'sh3', name: '해솔키즈치과의원', category: '병의원·약국', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 945', lat: 37.7082, lng: 126.7485, rec: '소호인터넷 + AI 예약전화 + CCTV', fav: false, note: '키즈폰 제휴 영업 동시 제안 가능' },
+        { id: 'sh4', name: '운정 프라임어학원', category: '체육·학원', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 931', lat: 37.7118, lng: 126.7568, rec: '기가와이파이 + 학부모 안심번호', fav: false, note: '수강생 학부모 대상 키즈폰 공동 홍보' },
+        { id: 'sh5', name: '대화동 황금손헤어', category: '미용·뷰티', sido: '경기도', sigungu: '고양시 일산서구', addr: '경기도 고양시 일산서구 대화동 2698', lat: 37.6698, lng: 126.7445, rec: '결제안심인터넷 + IPTV + CCTV', fav: false, note: '이마트 킨텍스점 인근 상권' },
+        { id: 'sh6', name: '부전동 마린커피 본점', category: '음식점·카페', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 508', lat: 35.1569, lng: 129.0592, rec: '우리가게패키지 + 테이블오더', fav: false, note: '서면 메인 상권 유동인구 밀집' }
       ],
       moveInApts: [
         { id: 'mv1', name: '운정신도시 디에트르 센트럴', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 동패동 1820 일원', moveMonth: '2027-02', moveDate: '2027-02-20', households: 1248, preCheck: '2027-01-16 ~ 01-18', nearSchool: '해솔초·한빛초 도보 6분', lat: 37.7118, lng: 126.7445, checks: { cafe: true, precheck: false, commercial: false }, memo: '사전점검 D-21! 젊은 3040 입주 비중 높아 인터넷+IPTV+키즈폰 동시 공략' },
@@ -427,10 +533,10 @@ window.NANGMAN = (() => {
         { id: 'gh5', name: '전남 영암 대불국가산업단지', type: '산업단지', sido: '전라남도', sigungu: '영암군', addr: '전라남도 영암군 삼호읍 대불산단 일원', estPop: '약 9,400명', topLangs: ['vi', 'th', 'uz', 'en'], lat: 34.7640, lng: 126.4410, tip: '조선업 협력사 외국인 근로자 집중 — 주말 목포·삼호 판매점 다국어 카드 활용' }
       ],
       agentRuns: [
-        { id: 'ag_localdata', name: '신규 개업 상가 수집 에이전트 (LOCALDATA)', schedule: '매일 06:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 7, desc: '행정안전부 지방행정인허가 데이터에서 전일 신규 영업신고 상가를 자동 수집하고 카카오 좌표 변환 후 DB에 저장합니다.' },
+        { id: 'ag_localdata', name: '신규 개업 상가 수집 에이전트 (LOCALDATA)', schedule: '매일 06:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 7, desc: '행정안전부 지방행정인허가 데이터에서 전일 신규 영업신고 상가를 자동 수집해 TOWN에 저장합니다.' },
         { id: 'ag_naver', name: '네이버 블로그 TOP 10 & 지역경쟁력 에이전트', schedule: '매주 월요일 05:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 10, desc: '네이버 검색 Open API로 활동필수 매장 주변 키워드 노출 순위와 블로그 TOP 10을 자동 갱신합니다.' },
-        { id: 'ag_public', name: '법인 · 신축 입주 · 학사일정 현행화 에이전트', schedule: '매월 25일 04:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 18, desc: '국민연금 법인, 청약홈 신축 입주예정월, 나이스(NEIS) 초등 예비소집일·입학식을 자동 동기화합니다.' },
-        { id: 'ag_briefing', name: 'AI 매장별 3줄 아침 브리핑 & 서버 유지 에이전트', schedule: '매일 07:30', status: '실시간 규칙 엔진 가동중', lastRun: nowStr(), records: 4, desc: 'Supabase 7일 휴면을 방지하고, 매장 반경별 신규개업·입주·예비소집일 핵심 기회를 요약해 사장님 첫 화면에 띄웁니다.' }
+        { id: 'ag_public', name: '법인 · 신축 입주 · 학사일정 현행화 에이전트', schedule: '매월 25일 04:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 18, desc: '국민연금 법인(BIZ), 청약홈 신축 입주(TOWN), 나이스(NEIS) 초등 예비소집일(KIDS)을 자동 동기화합니다.' },
+        { id: 'ag_briefing', name: 'AI 매장별 3줄 아침 브리핑 & 서버 유지 에이전트', schedule: '매일 07:30', status: '실시간 규칙 엔진 가동중', lastRun: nowStr(), records: 4, desc: 'Supabase 7일 휴면을 방지하고, 매장 반경별 BIZ·TOWN·KIDS 핵심 기회를 요약합니다.' }
       ]
     };
   }
@@ -447,11 +553,12 @@ window.NANGMAN = (() => {
       return {
         staff: parsed.staff || def.staff,
         stores: (parsed.stores || def.stores).map(normalizeStore),
-        owners: parsed.owners || def.owners,
+        owners: (parsed.owners || def.owners).map(o => ({ ...o, appTown: o.appTown !== false })),
         ownerRequests: parsed.ownerRequests || def.ownerRequests,
         tickets: parsed.tickets || def.tickets,
         news: parsed.news || def.news,
         newOpenings: parsed.newOpenings || def.newOpenings,
+        sohoSpots: parsed.sohoSpots || def.sohoSpots,
         moveInApts: parsed.moveInApts || def.moveInApts,
         globalHubs: parsed.globalHubs || def.globalHubs,
         agentRuns: parsed.agentRuns || def.agentRuns
@@ -461,15 +568,12 @@ window.NANGMAN = (() => {
     }
   }
 
-  function saveDB(db) {
-    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(db));
-  }
+  function saveDB(db) { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(db)); }
 
   function normalizeStore(s) {
     const reg = parseRegionFromAddress(s.addr || s.address || '', s.channel || '');
     return {
-      code: s.code,
-      name: s.name,
+      code: s.code, name: s.name,
       channel: s.channel || '수도권 판매점',
       team: s.team || '전국도매',
       marketer: s.marketer || '김도현',
@@ -510,26 +614,26 @@ window.NANGMAN = (() => {
     if (openings.length > 0) {
       const top = openings[0];
       const distTxt = top.dist < 1000 ? `${top.dist}m` : `${(top.dist / 1000).toFixed(1)}km`;
-      lines.push(`🔥 [신규개업 선점] ${store.name} 인근 ${distTxt} 거리에 '${top.name}'(${top.category}) 포함 신규 인허가 ${openings.length}곳이 포착되었습니다. 우리가게패키지 선점 방문을 추천합니다.`);
+      lines.push(`🔥 [TOWN · 신규개업] ${store.name} 인근 ${distTxt}에 '${top.name}'(${top.category}) 등 신규 인허가 ${openings.length}곳 포착! 우리가게패키지 선점을 추천합니다.`);
     } else {
-      lines.push(`🔥 [신규개업] 현재 반경 5km 내 신규 인허가를 모니터링 중입니다. BIZ 지도에서 기존 법인·소호 업체를 탐색해 보세요.`);
+      lines.push(`🎯 [BIZ · 소규모법인] ${store.name} 반경 법인·지식산업센터 약정만료 타깃을 BIZ 지도에서 바로 확인해 보세요.`);
     }
 
     if (apts.length > 0) {
       const a = apts[0];
       const dd = a.dday !== null ? `D-${Math.max(0, a.dday)}` : a.moveMonth;
-      lines.push(`🏘️ [신축입주 레이더] '${a.name}'(${a.households.toLocaleString()}세대, 입주 ${dd}) 등 ${apts.length}개 단지가 입주 임박 구간입니다. 인터넷·IPTV·키즈폰 동시 결합을 제안하세요.`);
+      lines.push(`🏘️ [TOWN · 신축입주] '${a.name}'(${a.households.toLocaleString()}세대, ${dd}) 등 ${apts.length}개 단지 입주 임박! 인터넷·IPTV·키즈폰 동시 결합 기회입니다.`);
     }
 
     if (globals.length > 0) {
       const g = globals[0];
-      lines.push(`🌏 [외국인 블루오션] 인근 '${g.name}'(${g.estPop}) 고객 방문 시 6개 국어 다국어 상담 카드로 U+ 외국인 후불 요금제를 10초 만에 안내해 보세요.`);
+      lines.push(`🌏 [3대 앱 공통 · 외국인] 인근 '${g.name}'(${g.estPop}) 고객 방문 시 BIZ·TOWN·KIDS 어디서나 6개 국어 상담 카드를 바로 띄워보세요.`);
     }
     return lines;
   }
 
   /* ========================================================================
-     6. SUPABASE ROW MAPPERS & RESILIENT CLOUD SYNC
+     6. SUPABASE ROW MAPPERS & CLOUD SYNC
      ======================================================================== */
   function mapStoreFromSB(r) {
     return normalizeStore({
@@ -543,25 +647,12 @@ window.NANGMAN = (() => {
   function mapStoreToSB(s, includeV3Cols = true) {
     const n = normalizeStore(s);
     const base = {
-      code: String(n.code).trim(),
-      name: String(n.name).trim(),
-      channel: n.channel,
-      team: n.team,
-      marketer: n.marketer,
-      dong: n.dong,
-      address: n.addr,
-      lat: n.lat,
-      lng: n.lng,
-      status: n.status,
-      is_must: n.must,
-      kids_acts: n.kidsActs,
-      updated_at: new Date().toISOString()
+      code: String(n.code).trim(), name: String(n.name).trim(),
+      channel: n.channel, team: n.team, marketer: n.marketer, dong: n.dong,
+      address: n.addr, lat: n.lat, lng: n.lng, status: n.status,
+      is_must: n.must, kids_acts: n.kidsActs, updated_at: new Date().toISOString()
     };
-    if (includeV3Cols) {
-      base.sido = n.sido;
-      base.sigungu = n.sigungu;
-      base.ucrm_url = n.ucrmUrl || '';
-    }
+    if (includeV3Cols) { base.sido = n.sido; base.sigungu = n.sigungu; base.ucrm_url = n.ucrmUrl || ''; }
     return base;
   }
 
@@ -571,14 +662,17 @@ window.NANGMAN = (() => {
       storeCode: r.store_code || '', storeName: r.store_name,
       channel: r.channel || '수도권 판매점', address: r.address || '',
       marketerId: r.marketer_id || 'mk01', marketerName: r.marketer_name || '김도현',
-      appBiz: r.app_biz !== false, appKids: r.app_kids !== false, active: r.active !== false,
+      appBiz: r.app_biz !== false,
+      appTown: r.app_town !== false,
+      appKids: r.app_kids !== false,
+      active: r.active !== false,
       lastLogin: r.last_login ? String(r.last_login).replace('T', ' ').slice(0, 16) : '-',
       visits7d: Number(r.visits_7d) || 0, bizHits: Number(r.biz_hits) || 0, kidsHits: Number(r.kids_hits) || 0
     };
   }
 
-  function mapOwnerToSB(o) {
-    return {
+  function mapOwnerToSB(o, includeTownCol = true) {
+    const row = {
       id: o.id, name: o.name, dob: String(o.dob || '').replace(/[^0-9]/g, ''),
       phone: cleanPhone(o.phone), store_code: o.storeCode || '', store_name: o.storeName,
       channel: o.channel || '수도권 판매점', address: o.address || '',
@@ -586,6 +680,8 @@ window.NANGMAN = (() => {
       app_biz: o.appBiz !== false, app_kids: o.appKids !== false, active: o.active !== false,
       visits_7d: Number(o.visits7d) || 0, biz_hits: Number(o.bizHits) || 0, kids_hits: Number(o.kidsHits) || 0
     };
+    if (includeTownCol) row.app_town = o.appTown !== false;
+    return row;
   }
 
   function mapTicketFromSB(r) {
@@ -606,12 +702,8 @@ window.NANGMAN = (() => {
   }
 
   async function safeSelectOptional(table, query) {
-    try {
-      const rows = await sb.select(table, query);
-      return { exists: true, rows };
-    } catch {
-      return { exists: false, rows: [] };
-    }
+    try { return { exists: true, rows: await sb.select(table, query) }; }
+    catch { return { exists: false, rows: [] }; }
   }
 
   async function syncPortalFromCloud() {
@@ -636,7 +728,6 @@ window.NANGMAN = (() => {
       if (ticketRows.length > 0) db.tickets = ticketRows.map(mapTicketFromSB);
       if (newsRows.length > 0) db.news = newsRows.map(mapNewsFromSB);
 
-      // Optional v3.0 tables (gracefully skips if user hasn't run v3.0 SQL yet)
       const [noRes, mvRes, ghRes, reqRes, agRes] = await Promise.all([
         safeSelectOptional('new_openings', 'select=*&order=permit_date.desc'),
         safeSelectOptional('move_in_apts', 'select=*&order=move_date.asc'),
@@ -686,8 +777,7 @@ window.NANGMAN = (() => {
         db.ownerRequests = reqRes.rows.map(r => ({
           id: r.id, name: r.name, dob: r.dob, phone: r.phone,
           storeCode: r.store_code, storeName: r.store_name, channel: r.channel,
-          marketerId: r.marketer_id, marketerName: r.marketer_name,
-          status: r.status || '대기',
+          marketerId: r.marketer_id, marketerName: r.marketer_name, status: r.status || '대기',
           createdAt: r.created_at ? String(r.created_at).replace('T', ' ').slice(0, 16) : nowStr()
         }));
       }
@@ -736,21 +826,23 @@ window.NANGMAN = (() => {
           });
         });
 
-        localExt.leads = leadRows.map(r => ({
-          id: r.id, bizNo: r.biz_no || '', name: r.name, type: r.biz_type || '법인',
-          indCode: r.ind_code || 'retail', industry: r.industry || '도소매·유통',
-          size: r.emp_size || '미확인', addr: r.address || '',
-          lat: Number(r.lat) || 37.7135, lng: Number(r.lng) || 126.7520,
-          storeCode: r.store_code || (localExt.stores[0] ? localExt.stores[0].code : 'DM-10421'),
-          channel: r.channel || '수도권 판매점', marketer: r.marketer || '김도현',
-          tags: Array.isArray(r.tags) ? r.tags : [], fav: Boolean(r.is_fav),
-          custom: Boolean(r.is_custom), keyman: r.keyman || null,
-          nextDate: r.next_date || '', logs: logsByLead.get(r.id) || []
-        }));
+        // Keep only corporate/enterprise leads in BIZ (exclude pure 소상공인 if desired, or keep all corporate & small business)
+        localExt.leads = leadRows
+          .filter(r => r.biz_type !== '소상공인')
+          .map(r => ({
+            id: r.id, bizNo: r.biz_no || '', name: r.name, type: r.biz_type || '법인',
+            indCode: r.ind_code || 'retail', industry: r.industry || '도소매·유통',
+            size: r.emp_size || '10~49인', addr: r.address || '',
+            lat: Number(r.lat) || 37.7135, lng: Number(r.lng) || 126.7520,
+            storeCode: r.store_code || (localExt.stores[0] ? localExt.stores[0].code : 'DM-10421'),
+            channel: r.channel || '수도권 판매점', marketer: r.marketer || '김도현',
+            tags: Array.isArray(r.tags) ? r.tags : [], fav: Boolean(r.is_fav),
+            custom: Boolean(r.is_custom), keyman: r.keyman || null,
+            nextDate: r.next_date || '', logs: logsByLead.get(r.id) || []
+          }));
       } else if (localExt.leads && localExt.leads.length > 0) {
         await Promise.all(localExt.leads.map(l => cloudUpsertBizLead(l))).catch(() => {});
       }
-
       return { ok: true, ext: localExt };
     } catch (err) {
       cloudState.status = 'error';
@@ -814,7 +906,6 @@ window.NANGMAN = (() => {
           }
         });
       }
-
       return { ok: true, db: localKids };
     } catch (err) {
       cloudState.status = 'error';
@@ -832,66 +923,51 @@ window.NANGMAN = (() => {
     for (let i = 0; i < stores.length; i += 80) {
       const chunk = stores.slice(i, i + 80);
       try {
-        const res = await sb.upsert('stores', chunk.map(s => mapStoreToSB(s, true)), 'code');
-        out.push(...res);
+        out.push(...await sb.upsert('stores', chunk.map(s => mapStoreToSB(s, true)), 'code'));
       } catch (err) {
-        // Fallback if v3 columns (sido/sigungu/ucrm_url) not yet added to Supabase
         if (String(err.message).includes('column') || String(err.message).includes('schema cache')) {
-          const res = await sb.upsert('stores', chunk.map(s => mapStoreToSB(s, false)), 'code');
-          out.push(...res);
-        } else {
-          throw err;
-        }
+          out.push(...await sb.upsert('stores', chunk.map(s => mapStoreToSB(s, false)), 'code'));
+        } else throw err;
       }
     }
     return out;
   }
 
-  async function cloudDeleteStore(code) {
-    return sb.remove('stores', `code=eq.${encodeURIComponent(code)}`);
-  }
+  async function cloudDeleteStore(code) { return sb.remove('stores', `code=eq.${encodeURIComponent(code)}`); }
 
   async function cloudUpsertStaff(staffList) {
     if (!staffList || staffList.length === 0) return [];
     const payload = staffList.map(s => ({
-      id: String(s.id).trim(),
-      pw: String(s.pw || '1234').trim(),
-      name: String(s.name).trim(),
-      role: s.role || 'MARKETER',
-      title: s.title || '채널 마케터',
-      channel: s.channel || '수도권 판매점',
-      store_name: s.storeName || s.store_name || '담당 거점'
+      id: String(s.id).trim(), pw: String(s.pw || '1234').trim(), name: String(s.name).trim(),
+      role: s.role || 'MARKETER', title: s.title || '채널 마케터',
+      channel: s.channel || '수도권 판매점', store_name: s.storeName || s.store_name || '담당 거점'
     }));
     return sb.upsert('staff', payload, 'id');
   }
 
-  async function cloudDeleteStaff(id) {
-    return sb.remove('staff', `id=eq.${encodeURIComponent(id)}`);
-  }
+  async function cloudDeleteStaff(id) { return sb.remove('staff', `id=eq.${encodeURIComponent(id)}`); }
 
   async function cloudUpsertOwners(owners) {
     if (!owners || owners.length === 0) return [];
-    const payload = owners.map(mapOwnerToSB);
     const out = [];
-    for (let i = 0; i < payload.length; i += 80) {
-      const res = await sb.upsert('owners', payload.slice(i, i + 80), 'id');
-      out.push(...res);
+    for (let i = 0; i < owners.length; i += 80) {
+      const chunk = owners.slice(i, i + 80);
+      try {
+        out.push(...await sb.upsert('owners', chunk.map(o => mapOwnerToSB(o, true)), 'id'));
+      } catch (err) {
+        if (String(err.message).includes('column') || String(err.message).includes('schema cache')) {
+          out.push(...await sb.upsert('owners', chunk.map(o => mapOwnerToSB(o, false)), 'id'));
+        } else throw err;
+      }
     }
     return out;
   }
 
-  async function cloudUpsertOwner(owner) {
-    return sb.upsert('owners', [mapOwnerToSB(owner)], 'id');
-  }
-
-  async function cloudDeleteOwner(id) {
-    return sb.remove('owners', `id=eq.${encodeURIComponent(id)}`);
-  }
+  async function cloudUpsertOwner(owner) { return cloudUpsertOwners([owner]); }
+  async function cloudDeleteOwner(id) { return sb.remove('owners', `id=eq.${encodeURIComponent(id)}`); }
 
   async function cloudAddOwnerRequest(req) {
-    const db = getDB();
-    db.ownerRequests.unshift(req);
-    saveDB(db);
+    const db = getDB(); db.ownerRequests.unshift(req); saveDB(db);
     return sb.upsert('owner_requests', [{
       id: req.id, name: req.name, dob: req.dob, phone: req.phone,
       store_code: req.storeCode, store_name: req.storeName, channel: req.channel,
@@ -900,10 +976,8 @@ window.NANGMAN = (() => {
   }
 
   async function cloudResolveOwnerRequest(id, status) {
-    const db = getDB();
-    const target = db.ownerRequests.find(x => x.id === id);
-    if (target) target.status = status;
-    saveDB(db);
+    const db = getDB(); const t = db.ownerRequests.find(x => x.id === id);
+    if (t) t.status = status; saveDB(db);
     return sb.update('owner_requests', `id=eq.${encodeURIComponent(id)}`, { status }).catch(() => {});
   }
 
@@ -921,13 +995,8 @@ window.NANGMAN = (() => {
   }
 
   async function cloudUpdateNewOpeningStatus(id, status, memo = '') {
-    const db = getDB();
-    const item = db.newOpenings.find(x => x.id === id);
-    if (item) {
-      item.status = status;
-      if (memo !== undefined) item.memo = memo;
-      saveDB(db);
-    }
+    const db = getDB(); const item = db.newOpenings.find(x => x.id === id);
+    if (item) { item.status = status; if (memo !== undefined) item.memo = memo; saveDB(db); }
     return sb.update('new_openings', `id=eq.${encodeURIComponent(id)}`, { status, memo }).catch(() => {});
   }
 
@@ -947,20 +1016,16 @@ window.NANGMAN = (() => {
   }
 
   async function cloudUpdateMoveInChecks(id, checks) {
-    const db = getDB();
-    const item = db.moveInApts.find(x => x.id === id);
-    if (item) {
-      item.checks = checks;
-      saveDB(db);
-    }
+    const db = getDB(); const item = db.moveInApts.find(x => x.id === id);
+    if (item) { item.checks = checks; saveDB(db); }
     return sb.update('move_in_apts', `id=eq.${encodeURIComponent(id)}`, { checks }).catch(() => {});
   }
 
   async function cloudUpsertBizLead(lead) {
     return sb.upsert('biz_leads', [{
       id: lead.id, biz_no: lead.bizNo || '', name: lead.name, biz_type: lead.type || '법인',
-      ind_code: lead.indCode || 'retail', industry: lead.industry || '도소매·유통',
-      emp_size: lead.size || '미확인', address: lead.addr || '',
+      ind_code: lead.indCode || 'manufacturing', industry: lead.industry || '제조·공장',
+      emp_size: lead.size || '10~49인', address: lead.addr || '',
       lat: Number(lead.lat) || 37.7135, lng: Number(lead.lng) || 126.7520,
       store_code: lead.storeCode || '', channel: lead.channel || '', marketer: lead.marketer || '',
       tags: Array.isArray(lead.tags) ? lead.tags : [], is_fav: Boolean(lead.fav),
@@ -969,9 +1034,7 @@ window.NANGMAN = (() => {
   }
 
   async function cloudAddBizLog(leadId, log) {
-    return sb.insert('biz_logs', [{
-      lead_id: leadId, method: log.method, writer: log.writer, note: log.note
-    }]);
+    return sb.insert('biz_logs', [{ lead_id: leadId, method: log.method, writer: log.writer, note: log.note }]);
   }
 
   async function cloudAddTicket(t) {
@@ -994,24 +1057,17 @@ window.NANGMAN = (() => {
   }
 
   async function cloudUpdateStoreKidsActs(code, acts) {
-    const db = getDB();
-    const s = db.stores.find(x => x.code === code);
+    const db = getDB(); const s = db.stores.find(x => x.code === code);
     if (s) { s.kidsActs = acts; saveDB(db); }
-    return sb.update('stores', `code=eq.${encodeURIComponent(code)}`, {
-      kids_acts: acts, updated_at: new Date().toISOString()
-    });
+    return sb.update('stores', `code=eq.${encodeURIComponent(code)}`, { kids_acts: acts, updated_at: new Date().toISOString() });
   }
 
   /* ========================================================================
-     8. AUTHENTICATION & SESSION
+     8. AUTHENTICATION & SESSION (BIZ · TOWN · KIDS PERMISSIONS)
      ======================================================================== */
   function getSession() {
-    try {
-      const raw = localStorage.getItem(CONFIG.SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
+    try { const raw = localStorage.getItem(CONFIG.SESSION_KEY); return raw ? JSON.parse(raw) : null; }
+    catch { return null; }
   }
 
   function setSession(userObj) {
@@ -1027,18 +1083,16 @@ window.NANGMAN = (() => {
       if (rows && rows.length > 0) {
         const r = rows[0];
         if (String(r.pw) === cleanPw) {
-          const user = { id: r.id, name: r.name, role: r.role, title: r.title, channel: r.channel, storeName: r.store_name, appBiz: true, appKids: true };
-          setSession(user);
-          return { ok: true, user };
+          const user = { id: r.id, name: r.name, role: r.role, title: r.title, channel: r.channel, storeName: r.store_name, appBiz: true, appTown: true, appKids: true };
+          setSession(user); return { ok: true, user };
         }
         return { ok: false, message: '비밀번호가 일치하지 않습니다.' };
       }
     } catch {}
     const found = getDB().staff.find(s => s.id === cleanId && s.pw === cleanPw);
     if (!found) return { ok: false, message: '사번(ID) 또는 비밀번호를 확인해 주세요.' };
-    const user = { id: found.id, name: found.name, role: found.role, title: found.title, channel: found.channel, storeName: found.storeName, appBiz: true, appKids: true };
-    setSession(user);
-    return { ok: true, user };
+    const user = { id: found.id, name: found.name, role: found.role, title: found.title, channel: found.channel, storeName: found.storeName, appBiz: true, appTown: true, appKids: true };
+    setSession(user); return { ok: true, user };
   }
 
   async function loginOwner(name, dob, phone) {
@@ -1056,16 +1110,14 @@ window.NANGMAN = (() => {
     if (!owner) {
       owner = getDB().owners.find(o => o.name === cName && String(o.dob) === cDob && cleanPhone(o.phone) === cPhone);
     }
-
-    if (!owner) return { ok: false, message: '등록된 사장님 정보와 일치하지 않습니다. 담당 마케터의 초대 링크로 가입 신청하거나 등록 여부를 확인해 주세요.' };
+    if (!owner) return { ok: false, message: '등록된 사장님 정보와 일치하지 않습니다. 담당 마케터의 초대 링크로 가입 신청해 주세요.' };
     if (!owner.active) return { ok: false, message: '현재 접속이 중지된 계정입니다. 담당 마케터에게 문의해 주세요.' };
 
     owner.visits7d = (Number(owner.visits7d) || 0) + 1;
     owner.lastLogin = nowStr();
     const db = getDB();
     const idx = db.owners.findIndex(o => o.id === owner.id);
-    if (idx >= 0) db.owners[idx] = owner;
-    else db.owners.unshift(owner);
+    if (idx >= 0) db.owners[idx] = owner; else db.owners.unshift(owner);
     saveDB(db);
 
     sb.update('owners', `id=eq.${encodeURIComponent(owner.id)}`, {
@@ -1076,7 +1128,7 @@ window.NANGMAN = (() => {
       id: owner.id, name: owner.name, role: 'OWNER',
       storeCode: owner.storeCode, storeName: owner.storeName,
       channel: owner.channel, marketerId: owner.marketerId, marketerName: owner.marketerName,
-      appBiz: owner.appBiz, appKids: owner.appKids
+      appBiz: owner.appBiz !== false, appTown: owner.appTown !== false, appKids: owner.appKids !== false
     };
     setSession(user);
     return { ok: true, user };
@@ -1087,13 +1139,13 @@ window.NANGMAN = (() => {
     let user = null;
     if (role === 'ADMIN') {
       const a = db.staff.find(s => s.role === 'ADMIN') || db.staff[0];
-      user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appKids: true };
+      user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appTown: true, appKids: true };
     } else if (role === 'MARKETER') {
       const m = db.staff.find(s => s.role === 'MARKETER') || db.staff[1] || db.staff[0];
-      user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appKids: true };
+      user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appTown: true, appKids: true };
     } else {
-      const o = db.owners[0] || { id: 'ow_demo', name: '최민수', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appKids: true };
-      user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz, appKids: o.appKids };
+      const o = db.owners[0] || { id: 'ow_demo', name: '최민수', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true };
+      user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz !== false, appTown: o.appTown !== false, appKids: o.appKids !== false };
     }
     setSession(user);
     return user;
@@ -1101,39 +1153,26 @@ window.NANGMAN = (() => {
 
   function requireAuth(appKey = '') {
     const user = getSession();
-    if (!user) {
-      window.location.href = './index.html';
-      return null;
-    }
+    if (!user) { window.location.href = './index.html'; return null; }
     if (user.role === 'OWNER') {
-      if (appKey === 'biz' && user.appBiz === false) {
-        alert('현재 계정은 낭만도매 BIZ 접근 권한이 비활성화되어 있습니다.');
-        window.location.href = './index.html';
-        return null;
-      }
-      if (appKey === 'kids' && user.appKids === false) {
-        alert('현재 계정은 낭만도매 KIDS 접근 권한이 비활성화되어 있습니다.');
-        window.location.href = './index.html';
-        return null;
-      }
-      if (appKey === 'biz' || appKey === 'kids') {
+      if (appKey === 'biz' && user.appBiz === false) { alert('낭만도매 BIZ 접근 권한이 비활성화되어 있습니다.'); window.location.href = './index.html'; return null; }
+      if (appKey === 'town' && user.appTown === false) { alert('낭만도매 TOWN 접근 권한이 비활성화되어 있습니다.'); window.location.href = './index.html'; return null; }
+      if (appKey === 'kids' && user.appKids === false) { alert('낭만도매 KIDS 접근 권한이 비활성화되어 있습니다.'); window.location.href = './index.html'; return null; }
+      if (appKey === 'biz' || appKey === 'town' || appKey === 'kids') {
         const db = getDB();
         const o = db.owners.find(x => x.id === user.id);
         if (o) {
-          if (appKey === 'biz') o.bizHits = (o.bizHits || 0) + 1;
+          if (appKey === 'biz' || appKey === 'town') o.bizHits = (o.bizHits || 0) + 1;
           if (appKey === 'kids') o.kidsHits = (o.kidsHits || 0) + 1;
           saveDB(db);
-          sb.update('owners', `id=eq.${encodeURIComponent(o.id)}`, appKey === 'biz' ? { biz_hits: o.bizHits } : { kids_hits: o.kidsHits }).catch(() => {});
+          sb.update('owners', `id=eq.${encodeURIComponent(o.id)}`, appKey === 'kids' ? { kids_hits: o.kidsHits } : { biz_hits: o.bizHits }).catch(() => {});
         }
       }
     }
     return user;
   }
 
-  function logout() {
-    setSession(null);
-    window.location.href = './index.html';
-  }
+  function logout() { setSession(null); window.location.href = './index.html'; }
 
   /* ========================================================================
      9. KAKAO MAPS SDK LOADER & PROMISE GEOCODER
@@ -1141,14 +1180,8 @@ window.NANGMAN = (() => {
   let kakaoPromise = null;
 
   function loadKakaoMap(onReady, onError) {
-    if (!CONFIG.KAKAO_JS_KEY) {
-      if (onError) onError(new Error('KAKAO_JS_KEY 없음'));
-      return Promise.reject(new Error('KAKAO_JS_KEY 없음'));
-    }
-    if (window.kakao && window.kakao.maps && window.kakao.maps.LatLng) {
-      if (onReady) onReady(window.kakao.maps);
-      return Promise.resolve(window.kakao.maps);
-    }
+    if (!CONFIG.KAKAO_JS_KEY) { if (onError) onError(new Error('KAKAO_JS_KEY 없음')); return Promise.reject(new Error('KAKAO_JS_KEY 없음')); }
+    if (window.kakao && window.kakao.maps && window.kakao.maps.LatLng) { if (onReady) onReady(window.kakao.maps); return Promise.resolve(window.kakao.maps); }
     if (!kakaoPromise) {
       kakaoPromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
@@ -1162,87 +1195,50 @@ window.NANGMAN = (() => {
         document.head.appendChild(s);
       });
     }
-    return kakaoPromise
-      .then(maps => { if (onReady) onReady(maps); return maps; })
-      .catch(err => { if (onError) onError(err); throw err; });
+    return kakaoPromise.then(maps => { if (onReady) onReady(maps); return maps; }).catch(err => { if (onError) onError(err); throw err; });
   }
 
   function geocodeAddress(address, fallbackName = '') {
     return new Promise((resolve) => {
       const addr = String(address || '').trim();
       if (!addr && !fallbackName) return resolve(null);
-      loadKakaoMap()
-        .then(maps => {
-          if (!maps.services) return resolve(null);
-          const geocoder = new maps.services.Geocoder();
-          geocoder.addressSearch(addr, (res, status) => {
-            if (status === maps.services.Status.OK && res[0]) {
-              const dong = res[0].address?.region_3depth_name || res[0].road_address?.region_3depth_name || '';
-              return resolve({ lat: parseFloat(res[0].y), lng: parseFloat(res[0].x), dong });
-            }
-            const ps = new maps.services.Places();
-            ps.keywordSearch(addr || fallbackName, (kres, kstatus) => {
-              if (kstatus === maps.services.Status.OK && kres[0]) {
-                return resolve({ lat: parseFloat(kres[0].y), lng: parseFloat(kres[0].x), dong: '' });
-              }
-              resolve(null);
-            });
+      loadKakaoMap().then(maps => {
+        if (!maps.services) return resolve(null);
+        const geocoder = new maps.services.Geocoder();
+        geocoder.addressSearch(addr, (res, status) => {
+          if (status === maps.services.Status.OK && res[0]) {
+            const dong = res[0].address?.region_3depth_name || res[0].road_address?.region_3depth_name || '';
+            return resolve({ lat: parseFloat(res[0].y), lng: parseFloat(res[0].x), dong });
+          }
+          const ps = new maps.services.Places();
+          ps.keywordSearch(addr || fallbackName, (kres, kstatus) => {
+            if (kstatus === maps.services.Status.OK && kres[0]) return resolve({ lat: parseFloat(kres[0].y), lng: parseFloat(kres[0].x), dong: '' });
+            resolve(null);
           });
-        })
-        .catch(() => resolve(null));
+        });
+      }).catch(() => resolve(null));
     });
   }
 
   return {
-    CONFIG,
-    OPS_LINKS,
-    GLOBAL_PACK,
-    sb,
+    CONFIG, OPS_LINKS, GLOBAL_PACK, sb,
     getCloudState: () => ({ ...cloudState }),
-    getSettings,
-    saveSettings,
-    parseRegionFromAddress,
-    normalizeStore,
-    calcDist,
-    daysUntil,
-    buildStoreBriefing,
-    syncPortalFromCloud,
-    syncBizFromCloud,
-    syncKidsFromCloud,
-    cloudUpsertStores,
-    cloudDeleteStore,
-    cloudUpsertStaff,
-    cloudDeleteStaff,
-    cloudUpsertOwners,
-    cloudUpsertOwner,
-    cloudDeleteOwner,
-    cloudAddOwnerRequest,
-    cloudResolveOwnerRequest,
-    cloudUpsertNewOpenings,
-    cloudUpdateNewOpeningStatus,
-    cloudUpsertMoveInApts,
-    cloudUpdateMoveInChecks,
-    cloudUpsertBizLead,
-    cloudAddBizLog,
-    cloudAddTicket,
-    cloudUpdateTicketStatus,
-    cloudAddNews,
-    cloudUpdateStoreKidsActs,
-    getDB,
-    saveDB,
-    getSession,
-    setSession,
-    loginStaff,
-    loginOwner,
-    quickDemoLogin,
-    requireAuth,
-    logout,
-    loadKakaoMap,
-    geocodeAddress,
-    roleLabel,
-    nowStr,
-    cleanPhone,
-    toast,
-    exportCSV
+    getSettings, saveSettings,
+    parseRegionFromAddress, normalizeStore, calcDist, daysUntil,
+    buildStoreBriefing, buildGlobalSectionHTML, copyText,
+    syncPortalFromCloud, syncBizFromCloud, syncKidsFromCloud,
+    cloudUpsertStores, cloudDeleteStore,
+    cloudUpsertStaff, cloudDeleteStaff,
+    cloudUpsertOwners, cloudUpsertOwner, cloudDeleteOwner,
+    cloudAddOwnerRequest, cloudResolveOwnerRequest,
+    cloudUpsertNewOpenings, cloudUpdateNewOpeningStatus,
+    cloudUpsertMoveInApts, cloudUpdateMoveInChecks,
+    cloudUpsertBizLead, cloudAddBizLog,
+    cloudAddTicket, cloudUpdateTicketStatus,
+    cloudAddNews, cloudUpdateStoreKidsActs,
+    getDB, saveDB, getSession, setSession,
+    loginStaff, loginOwner, quickDemoLogin, requireAuth, logout,
+    loadKakaoMap, geocodeAddress,
+    roleLabel, nowStr, cleanPhone, toast, exportCSV
   };
 })();
