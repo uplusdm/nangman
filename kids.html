@@ -504,9 +504,9 @@
       accSearch: ''
     };
 
-    function initKids() {
+    async function initKids() {
       if (!user) return;
-      const db = getKidsDB();
+      let db = getKidsDB();
       if (user.role === 'OWNER') {
         const matched = db.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
         if (matched) {
@@ -520,6 +520,24 @@
       document.getElementById('pcUserRole').textContent = `${NANGMAN.roleLabel(user.role)} · ${user.channel || '전국도매'}`;
       document.getElementById('topbarBadge').textContent = `${NANGMAN.roleLabel(user.role)} · ${user.channel || '전국도매'}`;
       renderAll();
+
+      // Real-time Supabase Cloud Sync
+      if (NANGMAN.syncKidsFromCloud) {
+        const res = await NANGMAN.syncKidsFromCloud(db);
+        if (res.ok) {
+          saveKidsDB(res.db);
+          if (user.role === 'OWNER') {
+            const matched = res.db.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
+            if (matched) {
+              KD.storeCode = matched.code;
+              KD.regionId = matched.regionId;
+            }
+          } else if (!res.db.stores.some(s => s.code === KD.storeCode) && res.db.stores[0]) {
+            KD.storeCode = res.db.stores[0].code;
+          }
+          renderAll();
+        }
+      }
     }
 
     function setMenu(m) {
@@ -710,15 +728,17 @@
     function publishKidsNews(e) {
       e.preventDefault();
       const db = getKidsDB();
-      db.news.unshift({
+      const newItem = {
         id: 'kn_' + Date.now(),
         cat: document.getElementById('knCat').value,
         date: NANGMAN.nowStr().slice(0, 10),
         title: document.getElementById('knTitle').value.trim(),
         body: document.getElementById('knBody').value.trim(),
         readBy: [user.id]
-      });
+      };
+      db.news.unshift(newItem);
       saveKidsDB(db);
+      if (NANGMAN.cloudAddNews) NANGMAN.cloudAddNews({ id: newItem.id, appScope: 'KIDS', category: newItem.cat, title: newItem.title, body: newItem.body, readBy: newItem.readBy }).catch(() => {});
       closeModal();
       renderAll();
       NANGMAN.toast('키즈레이더 새 소식이 발행되었습니다.');
@@ -1484,6 +1504,7 @@
       if (!s) return;
       s.acts[key] = !s.acts[key];
       saveKidsDB(db);
+      if (NANGMAN.cloudUpdateStoreKidsActs) NANGMAN.cloudUpdateStoreKidsActs(s.code, s.acts).catch(() => {});
       renderAll();
       openStoreInspectModal(code);
       NANGMAN.toast(`${s.name} 활동 상태가 실시간 대시보드에 반영되었습니다.`);
@@ -1501,6 +1522,7 @@
       });
       s.acts.field = true;
       saveKidsDB(db);
+      if (NANGMAN.cloudUpdateStoreKidsActs) NANGMAN.cloudUpdateStoreKidsActs(s.code, s.acts).catch(() => {});
       renderAll();
       openStoreInspectModal(code);
       NANGMAN.toast('현장 공략 활동이 등록되어 도넛 게이지에 즉시 반영되었습니다!');

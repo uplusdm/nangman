@@ -3,536 +3,645 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX 포털 — 2027 전국도매영업담당</title>
-  <meta name="theme-color" content="#1D4ED8" />
+  <title>낭만도매 — 전국 도매영업 AX 통합 포털 (BIZ · KIDS)</title>
+  <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
+  <style>
+    body { background: #EEF4FC; overflow-x: hidden; }
+
+    /* ================= LOGIN SCREEN ================= */
+    .nm-login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 12% 10%, #1D4ED8 0%, #0B1736 48%, #050B1D 100%);
+    }
+    .nm-login-card {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: #fff;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(4, 10, 28, 0.55);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .nm-login-brand {
+      padding: 40px 36px;
+      background: linear-gradient(155deg, #0B1736 0%, #163072 58%, #1D4ED8 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .nm-login-logo {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+      box-shadow: 0 10px 26px rgba(56,189,248,0.4);
+    }
+    .nm-login-feature {
+      padding: 13px 15px; border-radius: 14px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 12.5px; line-height: 1.6; color: #DBEAFE;
+    }
+    .nm-login-form-pane {
+      padding: 36px 34px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .nm-login-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 5px; border-radius: 14px; background: #F1F5F9; margin-bottom: 18px;
+    }
+    .nm-login-tab {
+      padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--muted);
+      transition: all .15s;
+    }
+    .nm-login-tab.is-active {
+      background: #fff; color: var(--blue-600); box-shadow: 0 3px 10px rgba(15,23,42,0.08);
+    }
+    .nm-demo-box {
+      margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line);
+    }
+    .nm-demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+
+    /* ================= DUAL HUB SHELL ================= */
+    .hub-app { display: flex; min-height: 100vh; width: 100%; }
+    .hub-sidebar {
+      width: 248px; flex-shrink: 0;
+      background: linear-gradient(180deg, #091533 0%, #050C20 100%);
+      color: #E2E8F0; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+    .hub-side-head { padding: 20px 16px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .hub-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .hub-nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #CBD5E1;
+      transition: all .15s; text-align: left;
+    }
+    .hub-nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .hub-nav-btn.is-active {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #fff; font-weight: 800; box-shadow: 0 6px 18px rgba(29,78,216,0.42);
+    }
+    .hub-nav-badge {
+      margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+      background: #0EA5E9; color: #fff;
+    }
+
+    .hub-main { margin-left: 248px; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    .hub-topbar {
+      height: 60px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 25;
+    }
+    .hub-content { padding: 20px 24px 48px; max-width: 1460px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Dual Service Launch Cards */
+    .launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .launch-card {
+      border-radius: 22px; padding: 24px 26px; color: #fff; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 14px 36px rgba(11,23,54,0.18); transition: transform .18s, box-shadow .18s;
+    }
+    .launch-card:hover { transform: translateY(-3px); box-shadow: 0 18px 42px rgba(11,23,54,0.26); }
+    .launch-card.biz { background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); }
+    .launch-card.kids { background: linear-gradient(135deg, #07203F 0%, #0369A1 55%, #06B6D4 100%); }
+    .launch-card.is-locked { opacity: 0.52; filter: grayscale(0.45); pointer-events: none; }
+
+    /* Cloud Status Pill */
+    .cloud-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid var(--line); background: #fff;
+    }
+    .cloud-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .cloud-dot.online { background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
+    .cloud-dot.checking { background: #F59E0B; }
+    .cloud-dot.error { background: #EF4444; }
+
+    /* Excel Upload Dropzone */
+    .xl-dropzone {
+      border: 2px dashed #60A5FA; border-radius: 18px;
+      background: linear-gradient(180deg, #F8FBFF 0%, #EFF6FF 100%);
+      padding: 32px 20px; text-align: center; cursor: pointer; transition: all .15s;
+    }
+    .xl-dropzone:hover, .xl-dropzone.is-drag {
+      border-color: #1D4ED8; background: #DBEAFE;
+    }
+    .xl-progress-track {
+      width: 100%; height: 12px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin: 10px 0;
+    }
+    .xl-progress-fill {
+      height: 100%; background: linear-gradient(90deg, #1D4ED8, #06B6D4); border-radius: 99px; transition: width .2s;
+    }
+
+    /* Mobile Preview Mode Switch (Desktop <-> Mobile Native App) */
+    body.force-mobile .hub-sidebar, body.force-mobile .hub-topbar-desktop { display: none !important; }
+    body.force-mobile .hub-main {
+      margin-left: auto !important; margin-right: auto !important;
+      max-width: 430px; min-height: 100vh; background: #EEF4FC;
+      box-shadow: 0 0 60px rgba(11,23,54,0.22); padding-bottom: 86px;
+    }
+    body.force-mobile .launch-grid, body.force-mobile .grid-2 { grid-template-columns: 1fr !important; }
+    body.force-mobile .kpi-4 { grid-template-columns: repeat(2, 1fr) !important; }
+    body.force-mobile .hub-m-header { display: flex !important; }
+    body.force-mobile .hub-m-bottom {
+      display: grid !important; left: 50% !important; right: auto !important;
+      transform: translateX(-50%); width: 406px;
+    }
+
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .hub-m-header { display: none; }
+    .hub-m-bottom { display: none; }
+
+    @media (max-width: 960px) {
+      .nm-login-card { grid-template-columns: 1fr; }
+      .nm-login-brand { padding: 26px 24px; }
+      .nm-login-form-pane { padding: 24px 20px; }
+      .hub-sidebar, .hub-topbar { display: none; }
+      .hub-main { margin-left: 0; padding-bottom: 84px; }
+      .hub-content { padding: 12px 12px 24px; }
+      .launch-grid, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-4 { grid-template-columns: repeat(2, 1fr); }
+      .hub-m-header {
+        display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 45;
+        background: rgba(11,23,54,0.96); backdrop-filter: blur(12px);
+        color: #fff; padding: 11px 14px;
+      }
+      .hub-m-bottom {
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        z-index: 48; background: rgba(11,23,54,0.95); backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 6px 5px;
+        box-shadow: 0 12px 32px rgba(7,17,39,0.35);
+      }
+    }
+  </style>
 </head>
 <body>
+  <!-- ================= 1. LOGIN VIEW ================= -->
+  <section id="loginView" class="nm-login-wrap hidden">
+    <div class="nm-login-card">
+      <div class="nm-login-brand">
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;">
+            <div style="display:flex; align-items:center; gap:11px;">
+              <div class="nm-login-logo">NM</div>
+              <div>
+                <strong style="display:block; font-size:20px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX 포털</strong>
+                <span style="font-size:11.5px; color:#93C5FD; font-weight:700;">2027 전국 도매영업 통합 플랫폼</span>
+              </div>
+            </div>
+            <span id="loginCloudBadge" class="cloud-pill" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); color:#fff;">
+              <span class="cloud-dot checking"></span> 서버 확인중
+            </span>
+          </div>
 
-  <!-- Mobile Preview Frame Banner (Only visible when forcing Mobile mode on PC) -->
-  <div class="mobile-preview-bar">
-    <span>📱 모바일 앱 전용 버전 미리보기 (412px)</span>
-    <button type="button" onclick="switchViewMode('desktop')">💻 데스크탑 버전으로 전환</button>
-  </div>
-
-  <!-- =====================================================================
-       PAGE 1: INTEGRATED LOGIN SCREEN
-       ===================================================================== -->
-  <section id="loginView" class="login-page hidden">
-    <div class="login-visual">
-      <div class="login-grid-bg"></div>
-      <div class="brand-mark">
-        <div class="brand-logo-box">NM</div>
-        <div class="brand-text">
-          <strong>낭만도매 AX</strong>
-          <span>2027 전국도매영업담당</span>
+          <h2 style="font-size:26px; font-weight:900; line-height:1.3; letter-spacing:-0.03em; margin-bottom:12px;">
+            하나의 포털에서<br/>BIZ 기업영업과 KIDS 상권까지
+          </h2>
+          <p style="font-size:13.5px; color:#BFDBFE; line-height:1.65;">
+            전국 판매점 사장님과 채널 마케터, 총괄 관리자가 Supabase 서울 클라우드 DB로 실시간 연결됩니다.
+          </p>
         </div>
-      </div>
 
-      <div class="login-hero-copy">
-        <div class="login-eyebrow"><span class="pulse-dot"></span>2027 새로운 출발 · 전국 도매 통합 플랫폼</div>
-        <h1>현장을 움직이는<br /><span class="gradient-text">전국 도매 AX 허브</span></h1>
-        <p>한 번의 로그인으로 소규모 법인 영업(BIZ)부터 학사·제휴·매장 경쟁력 분석(KIDS)까지. 전국 판매점 사장님과 채널 마케터를 하나로 연결합니다.</p>
-        <div class="slogan-pillars">
-          <div class="pillar-card">
-            <small>01 TARGET</small>
-            <strong>성과는 치열하게</strong>
-            <span>목표 초과달성</span>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="nm-login-feature">
+            <strong style="color:#fff;">🎯 낭만도매 BIZ</strong><br/>
+            매장 반경 법인·소상공인 카카오맵 탐색, 키맨·상담 기록, 소규모법인 영업관리 대시보드
           </div>
-          <div class="pillar-card">
-            <small>02 SMART AX</small>
-            <strong>활동은 똘똘하게</strong>
-            <span>데이터·AX 내재화</span>
+          <div class="nm-login-feature">
+            <strong style="color:#fff;">🎓 낭만도매 KIDS</strong><br/>
+            전국 게이지 지도, S·A급 핵심상권, 2027 예비소집일 D-Day, 4대 활동 점검, 네이버 블로그 TOP 10
           </div>
-          <div class="pillar-card">
-            <small>03 ONE TEAM</small>
-            <strong>조직은 사랑으로</strong>
-            <span>칭찬·인정·원팀</span>
+          <div class="nm-login-feature">
+            <strong style="color:#fff;">📊 실시간 클라우드 & 엑셀 일괄 업로드</strong><br/>
+            전국 거래선 엑셀 업로드 시 카카오맵 자동 좌표 변환 및 전 지점 즉시 반영
           </div>
         </div>
       </div>
 
-      <div class="login-footer-meta">
-        <span>LG U+ 전국도매영업담당 · 도매채널혁신팀</span>
-        <span>https://uplusdm.github.io/nangman/</span>
-      </div>
-    </div>
-
-    <div class="login-form-area">
-      <div class="login-card">
-        <div class="login-card-head">
-          <h2>낭만도매 로그인</h2>
-          <p>계정 유형을 선택해 통합 포털에 접속하세요.</p>
+      <div class="nm-login-form-pane">
+        <div class="nm-login-tabs">
+          <button type="button" id="tabOwnerBtn" class="nm-login-tab is-active" onclick="switchLoginTab('owner')">판매점 사장님 로그인</button>
+          <button type="button" id="tabStaffBtn" class="nm-login-tab" onclick="switchLoginTab('staff')">임직원 · 마케터 로그인</button>
         </div>
 
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab is-active" id="tabOwner" onclick="switchAuthTab('owner')">판매점 사장님</button>
-          <button type="button" class="auth-tab" id="tabStaff" onclick="switchAuthTab('staff')">임직원 · 마케터</button>
-        </div>
-
-        <!-- Owner Login Form (이름 + 생년월일 + 전화번호) -->
+        <!-- Owner Login Form -->
         <form id="ownerLoginForm" onsubmit="handleOwnerLogin(event)">
           <div class="field">
             <label>사장님 성함</label>
             <input class="input" id="owName" placeholder="예: 최민수" required />
           </div>
           <div class="field">
-            <label>생년월일 (6자리)</label>
-            <input class="input" id="owDob" placeholder="예: 840512" maxlength="6" inputmode="numeric" required />
+            <label>생년월일 6자리</label>
+            <input class="input" id="owDob" placeholder="예: 850315" maxlength="6" inputmode="numeric" required />
           </div>
           <div class="field">
-            <label>휴대폰 번호</label>
-            <input class="input" id="owPhone" placeholder="예: 010-2345-6789" inputmode="tel" required />
+            <label>휴대전화번호</label>
+            <input class="input" id="owPhone" placeholder="예: 010-1234-5678" inputmode="tel" required />
           </div>
-          <button type="submit" class="btn btn-primary btn-full" style="margin-top:6px;">사장님 통합 로그인</button>
+          <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:14.5px;">낭만도매 포털 입장하기</button>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5;">
+            * 담당 마케터(CM)가 등록한 사장님 정보로 별도 비밀번호 없이 안전하게 로그인됩니다.
+          </p>
         </form>
 
-        <!-- Staff/Marketer Login Form -->
+        <!-- Staff Login Form -->
         <form id="staffLoginForm" class="hidden" onsubmit="handleStaffLogin(event)">
           <div class="field">
-            <label>사번 / 관리자 ID</label>
+            <label>임직원 사번 / 아이디</label>
             <input class="input" id="stId" placeholder="예: admin01 또는 mk01" required />
           </div>
           <div class="field">
             <label>비밀번호</label>
-            <input class="input" id="stPw" type="password" placeholder="초기 비밀번호 입력" required />
+            <input class="input" type="password" id="stPw" placeholder="비밀번호 입력" required />
           </div>
-          <button type="submit" class="btn btn-primary btn-full" style="margin-top:6px;">임직원 · 마케터 로그인</button>
+          <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:14.5px;">관리자 · 마케터 로그인</button>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">
+            * 초기 테스트 계정: 총괄(<code>admin01</code>) / 마케터(<code>mk01</code>, <code>mk02</code>) / 비밀번호 <code>1234</code>
+          </p>
         </form>
 
-        <div id="loginError" style="margin-top:12px; font-size:12.5px; font-weight:700; color:var(--red-600); text-align:center;"></div>
-
-        <div class="quick-demo-box">
-          <div class="demo-label">빠른 권한별 체험 (1클릭 자동 로그인)</div>
-          <div class="quick-demo-grid">
-            <button type="button" class="demo-pill" onclick="doQuickLogin('ADMIN')">
-              <strong>총괄 관리자</strong>
-              <span>정기선 CM</span>
-            </button>
-            <button type="button" class="demo-pill" onclick="doQuickLogin('MARKETER')">
-              <strong>채널 마케터</strong>
-              <span>김도현 마케터</span>
-            </button>
-            <button type="button" class="demo-pill" onclick="doQuickLogin('OWNER')">
-              <strong>판매점 사장님</strong>
-              <span>최민수 대표</span>
-            </button>
+        <div class="nm-demo-box">
+          <div style="font-size:11.5px; font-weight:800; color:var(--muted); text-align:center;">⚡ 빠른 권한별 체험 (오픈 전 검수용)</div>
+          <div class="nm-demo-grid">
+            <button type="button" class="btn btn-soft btn-xs" onclick="demoEnter('ADMIN')">👑 총괄 관리자</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="demoEnter('MARKETER')">🧭 채널 마케터</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="demoEnter('OWNER')">🏬 판매점 사장님</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- =====================================================================
-       PAGE 2-A: DESKTOP EXECUTIVE PORTAL
-       ===================================================================== -->
-  <div id="desktopShell" class="desktop-shell hidden">
-    <aside class="d-sidebar">
-      <div class="d-sidebar-top">
-        <div class="brand-mark">
-          <div class="brand-logo-box">NM</div>
-          <div class="brand-text">
-            <strong>낭만도매 AX</strong>
-            <span>2027 전국도매영업담당</span>
-          </div>
-        </div>
+  <!-- ================= 2. HUB WORKSPACE ================= -->
+  <section id="hubView" class="hidden">
+    <!-- Mobile Header -->
+    <header class="hub-m-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <strong style="font-size:15px; font-weight:900;">낭만도매 포털</strong>
+        <span id="mCloudDot" class="cloud-dot online" title="Supabase 연결됨"></span>
       </div>
-
-      <nav class="d-nav-section" id="dSidebarNav"></nav>
-
-      <div class="d-sidebar-footer">
-        <div class="d-user-box">
-          <div class="avatar-circle" id="dUserAvatar">정</div>
-          <div class="d-user-meta">
-            <strong id="dUserName">-</strong>
-            <span id="dUserRole">-</span>
-          </div>
-          <button type="button" onclick="NANGMAN.logout()" title="로그아웃" style="color:#94A3B8; padding:6px;">
-            <span id="dLogoutIcon"></span>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <div class="d-main-wrap">
-      <header class="d-topbar">
-        <div class="d-topbar-left">
-          <h1 id="dPageTitle">서비스 허브</h1>
-          <span class="badge badge-blue" id="dRoleBadge">-</span>
-        </div>
-        <div class="d-topbar-right">
-          <div class="view-toggle-group" aria-label="버전 전환">
-            <button type="button" class="view-toggle-btn is-active" id="btnViewPC" onclick="switchViewMode('desktop')">
-              <span id="iconPC"></span> 데스크탑
-            </button>
-            <button type="button" class="view-toggle-btn" id="btnViewMobile" onclick="switchViewMode('mobile')">
-              <span id="iconMob"></span> 모바일 앱
-            </button>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="openRoleSwitcherModal()">권한 전환</button>
-        </div>
-      </header>
-
-      <main class="d-content" id="dMainContent"></main>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       PAGE 2-B: DEDICATED MOBILE NATIVE APP PORTAL
-       ===================================================================== -->
-  <div id="mobileShell" class="mobile-shell hidden">
-    <header class="m-header">
-      <div class="m-header-brand">
-        <div class="logo-mini">NM</div>
-        <div>
-          <strong>낭만도매 AX</strong>
-          <span id="mHeaderSub">2027 전국도매</span>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="btn btn-soft btn-xs" onclick="openRoleSwitcherModal()">권한전환</button>
-        <button type="button" class="btn btn-outline btn-xs" onclick="NANGMAN.logout()">로그아웃</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" onclick="toggleMobilePreview(false)" style="padding:4px 8px; border-radius:7px; background:rgba(255,255,255,0.14); color:#fff; font-size:11px; font-weight:700;">PC보기</button>
+        <button type="button" onclick="NANGMAN.logout()" style="padding:4px 8px; border-radius:7px; background:rgba(239,68,68,0.28); color:#FECACA; font-size:11px; font-weight:700;">로그아웃</button>
       </div>
     </header>
 
-    <div class="m-scroll-body mobile-scroll-body" id="mMainContent"></div>
+    <div class="hub-app">
+      <!-- PC Sidebar -->
+      <aside class="hub-sidebar">
+        <div class="hub-side-head">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div style="width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg,#2563EB,#0EA5E9); display:grid; place-items:center; font-weight:900; color:#fff;">NM</div>
+            <div>
+              <strong style="display:block; font-size:16px; font-weight:900; color:#fff;">낭만도매</strong>
+              <span style="font-size:10.5px; color:#93C5FD;">전국 도매 AX 듀얼 허브</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <a href="./biz.html" style="flex:1; padding:6px; border-radius:8px; background:rgba(37,99,235,0.28); border:1px solid rgba(96,165,250,0.4); color:#fff; text-align:center; font-size:11.5px; font-weight:800;">🎯 BIZ</a>
+            <a href="./kids.html" style="flex:1; padding:6px; border-radius:8px; background:rgba(6,182,212,0.24); border:1px solid rgba(56,189,248,0.4); color:#fff; text-align:center; font-size:11.5px; font-weight:800;">🎓 KIDS</a>
+          </div>
+        </div>
 
-    <nav class="m-bottom-nav" id="mBottomNav"></nav>
-  </div>
+        <nav class="hub-nav" id="hubSidebarNav"></nav>
 
-  <!-- Shared Modal Host -->
+        <div style="padding:12px 14px; border-top:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.2); display:flex; align-items:center; gap:10px;">
+          <div class="avatar-circle" id="hubUserAvatar" style="width:34px; height:34px; font-size:13px;">정</div>
+          <div style="flex:1; min-width:0;">
+            <strong id="hubUserName" style="display:block; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</strong>
+            <span id="hubUserRole" style="display:block; font-size:10.5px; color:#93C5FD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</span>
+          </div>
+          <button type="button" onclick="NANGMAN.logout()" title="로그아웃" style="color:#94A3B8; font-size:13px;">⎋</button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="hub-main">
+        <header class="hub-topbar hub-topbar-desktop">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h1 id="hubPageTitle" style="font-size:17px; font-weight:900;">낭만도매 듀얼 허브</h1>
+            <button type="button" id="hubCloudPill" class="cloud-pill" onclick="manualCloudSync()" title="클릭하여 클라우드 DB 즉시 새로고침">
+              <span class="cloud-dot checking"></span> 동기화 중...
+            </button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="view-toggle-group">
+              <button type="button" id="btnDeskMode" class="view-toggle-btn is-active" onclick="toggleMobilePreview(false)">데스크탑</button>
+              <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="toggleMobilePreview(true)">모바일 앱</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" onclick="openRoleSwitchModal()">권한 전환</button>
+          </div>
+        </header>
+
+        <main class="hub-content" id="hubContent"></main>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom 5-Tab Bar -->
+    <nav class="hub-m-bottom" id="hubMobileBottom"></nav>
+  </section>
+
+  <!-- Modal Host -->
   <div id="modalHost" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
-    <div class="modal-box" id="modalBox"></div>
+    <div class="modal-box" id="modalBox" style="max-width:600px;"></div>
   </div>
 
   <script src="./js/common.js"></script>
   <script>
-    const STATE = {
+    const HUB = {
       user: null,
-      tab: 'hub', // hub | news | owners | stats | tickets | profile
-      newsCat: '전체',
-      statsPeriod: '최근 7일',
-      statsApp: '전체',
+      tab: 'home', // home | excel | owners | tickets | stats | news
       ownerSearch: '',
-      ownerChannel: '전체'
+      ownerChannel: '전체',
+      storeSearch: '',
+      storeChannel: '전체',
+      ticketFilter: '전체',
+      // Excel Staging State
+      parsedRows: [],
+      fileName: '',
+      autoCreateOwners: true,
+      autoGeocode: true,
+      uploading: false,
+      uploadProgress: 0,
+      uploadStatusText: ''
     };
 
-    function init() {
-      NANGMAN.applyViewMode();
-      document.getElementById('dLogoutIcon').innerHTML = NANGMAN.icons.logout;
-      document.getElementById('iconPC').innerHTML = NANGMAN.icons.desktop;
-      document.getElementById('iconMob').innerHTML = NANGMAN.icons.mobile;
+    /* ================= BOOTSTRAP ================= */
+    async function boot() {
+      const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
+      if (savedView === 'mobile') toggleMobilePreview(true, false);
 
-      STATE.user = NANGMAN.getSession();
-      if (!STATE.user) {
-        showLoginView();
+      // Check Supabase Cloud immediately
+      updateCloudBadges('checking', 'Supabase 서울 서버 연결 중...');
+      const syncRes = await NANGMAN.syncPortalFromCloud();
+      if (syncRes.ok) {
+        updateCloudBadges('online', `☁️ 실시간 DB 연결됨 (${NANGMAN.getCloudState().lastSync.slice(11)})`);
       } else {
-        showPortalView();
+        updateCloudBadges('error', `⚠️ 오프라인 캐시 모드 (${syncRes.error || '권한 확인'})`);
+      }
+
+      HUB.user = NANGMAN.getSession();
+      if (HUB.user) {
+        showHub();
+      } else {
+        showLogin();
       }
     }
 
-    function showLoginView() {
-      document.body.classList.remove('force-mobile', 'force-desktop');
+    function updateCloudBadges(status, text) {
+      const html = `<span class="cloud-dot ${status}"></span> <span>${text}</span>`;
+      const b1 = document.getElementById('loginCloudBadge');
+      const b2 = document.getElementById('hubCloudPill');
+      const md = document.getElementById('mCloudDot');
+      if (b1) b1.innerHTML = html;
+      if (b2) b2.innerHTML = html;
+      if (md) md.className = `cloud-dot ${status}`;
+    }
+
+    async function manualCloudSync() {
+      updateCloudBadges('checking', '클라우드 동기화 중...');
+      const res = await NANGMAN.syncPortalFromCloud();
+      if (res.ok) {
+        updateCloudBadges('online', `☁️ 실시간 DB 연결됨 (${NANGMAN.getCloudState().lastSync.slice(11)})`);
+        NANGMAN.toast('Supabase 서울 서버와 최신 데이터를 동기화했습니다!');
+        renderHub();
+      } else {
+        updateCloudBadges('error', `⚠️ 연결 오류: ${res.error}`);
+        NANGMAN.toast(`동기화 오류: ${res.error}`);
+      }
+    }
+
+    function showLogin() {
       document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('desktopShell').classList.add('hidden');
-      document.getElementById('mobileShell').classList.add('hidden');
+      document.getElementById('hubView').classList.add('hidden');
     }
 
-    function showPortalView() {
-      NANGMAN.applyViewMode();
+    function showHub() {
       document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('desktopShell').classList.remove('hidden');
-      document.getElementById('mobileShell').classList.remove('hidden');
-      renderAll();
+      document.getElementById('hubView').classList.remove('hidden');
+      document.getElementById('hubUserAvatar').textContent = HUB.user.name.slice(0, 1);
+      document.getElementById('hubUserName').textContent = `${HUB.user.name} ${HUB.user.role === 'OWNER' ? '사장님' : '님'}`;
+      document.getElementById('hubUserRole').textContent = `${NANGMAN.roleLabel(HUB.user.role)} · ${HUB.user.channel || '전국도매'}`;
+      renderHub();
     }
 
-    function switchAuthTab(type) {
-      document.getElementById('tabOwner').classList.toggle('is-active', type === 'owner');
-      document.getElementById('tabStaff').classList.toggle('is-active', type === 'staff');
-      document.getElementById('ownerLoginForm').classList.toggle('hidden', type !== 'owner');
-      document.getElementById('staffLoginForm').classList.toggle('hidden', type !== 'staff');
-      document.getElementById('loginError').textContent = '';
+    function switchLoginTab(mode) {
+      document.getElementById('tabOwnerBtn').classList.toggle('is-active', mode === 'owner');
+      document.getElementById('tabStaffBtn').classList.toggle('is-active', mode === 'staff');
+      document.getElementById('ownerLoginForm').classList.toggle('hidden', mode !== 'owner');
+      document.getElementById('staffLoginForm').classList.toggle('hidden', mode !== 'staff');
     }
 
-    function handleOwnerLogin(e) {
+    async function handleOwnerLogin(e) {
       e.preventDefault();
-      const res = NANGMAN.loginOwner(
+      const res = await NANGMAN.loginOwner(
         document.getElementById('owName').value,
         document.getElementById('owDob').value,
         document.getElementById('owPhone').value
       );
-      if (!res.ok) {
-        document.getElementById('loginError').textContent = res.msg;
-        return;
-      }
-      STATE.user = NANGMAN.getSession();
-      STATE.tab = 'hub';
-      NANGMAN.toast(`${STATE.user.name} 사장님, 환영합니다!`);
-      showPortalView();
+      if (!res.ok) return NANGMAN.toast(res.message);
+      HUB.user = res.user;
+      HUB.tab = 'home';
+      showHub();
+      NANGMAN.toast(`${HUB.user.name} 사장님, 환영합니다!`);
     }
 
-    function handleStaffLogin(e) {
+    async function handleStaffLogin(e) {
       e.preventDefault();
-      const res = NANGMAN.loginStaff(
+      const res = await NANGMAN.loginStaff(
         document.getElementById('stId').value,
         document.getElementById('stPw').value
       );
-      if (!res.ok) {
-        document.getElementById('loginError').textContent = res.msg;
-        return;
-      }
-      STATE.user = NANGMAN.getSession();
-      STATE.tab = 'hub';
-      NANGMAN.toast(`${STATE.user.name}님 로그인 완료`);
-      showPortalView();
+      if (!res.ok) return NANGMAN.toast(res.message);
+      HUB.user = res.user;
+      HUB.tab = 'home';
+      showHub();
+      NANGMAN.toast(`${HUB.user.name}님(${NANGMAN.roleLabel(HUB.user.role)}) 로그인되었습니다.`);
     }
 
-    function doQuickLogin(role) {
-      NANGMAN.quickLogin(role);
-      STATE.user = NANGMAN.getSession();
-      STATE.tab = 'hub';
-      NANGMAN.toast(`[${NANGMAN.roleLabel(STATE.user.role)}] ${STATE.user.name} 계정으로 접속했습니다.`);
-      showPortalView();
+    function demoEnter(role) {
+      HUB.user = NANGMAN.quickDemoLogin(role);
+      HUB.tab = 'home';
+      showHub();
+      NANGMAN.toast(`${NANGMAN.roleLabel(role)} 화면으로 입장했습니다.`);
     }
 
-    function switchViewMode(mode) {
-      NANGMAN.setViewMode(mode);
-      updateViewToggleUI();
-      NANGMAN.toast(mode === 'mobile' ? '모바일 앱 전용 버전으로 전환했습니다.' : '데스크탑 관제 버전으로 전환했습니다.');
+    function toggleMobilePreview(isMob, save = true) {
+      document.body.classList.toggle('force-mobile', isMob);
+      document.getElementById('btnDeskMode')?.classList.toggle('is-active', !isMob);
+      document.getElementById('btnMobMode')?.classList.toggle('is-active', isMob);
+      if (save) localStorage.setItem(NANGMAN.CONFIG.VIEW_KEY, isMob ? 'mobile' : 'desktop');
     }
 
-    function updateViewToggleUI() {
-      const mode = NANGMAN.getViewMode();
-      const btnPC = document.getElementById('btnViewPC');
-      const btnMob = document.getElementById('btnViewMobile');
-      if (btnPC && btnMob) {
-        btnPC.classList.toggle('is-active', mode !== 'mobile');
-        btnMob.classList.toggle('is-active', mode === 'mobile');
-      }
-    }
-
-    function setTab(tab) {
-      STATE.tab = tab;
-      renderAll();
+    function setHubTab(t) {
+      HUB.tab = t;
+      renderHub();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      const mBody = document.getElementById('mMainContent');
-      if (mBody) mBody.scrollTop = 0;
     }
 
-    function getVisibleOwners(db) {
-      if (STATE.user.role === 'ADMIN') return db.owners;
-      if (STATE.user.role === 'MARKETER') return db.owners.filter(o => o.marketerId === STATE.user.id);
-      return db.owners.filter(o => o.id === STATE.user.id);
-    }
-
-    function getVisibleTickets(db) {
-      if (STATE.user.role === 'ADMIN') return db.tickets;
-      if (STATE.user.role === 'MARKETER') return db.tickets.filter(t => t.marketerId === STATE.user.id);
-      return db.tickets.filter(t => t.ownerId === STATE.user.id);
-    }
-
-    function getUnreadNewsCount(db) {
-      return db.news.filter(n => !n.readBy.includes(STATE.user.id)).length;
-    }
-
-    function openApp(appKey) {
-      const u = STATE.user;
-      if (u.role === 'OWNER' && (!u.apps || !u.apps[appKey])) {
-        NANGMAN.toast(`${appKey.toUpperCase()} 권한이 비활성화되어 있습니다. 담당 마케터에게 요청해 주세요.`);
-        return;
-      }
-      window.location.href = appKey === 'biz' ? './biz.html' : './kids.html';
-    }
-
-    /* =====================================================================
-       RENDER BOTH DESKTOP & MOBILE PORTALS
-       ===================================================================== */
-    function renderAll() {
+    /* ================= RENDER HUB ================= */
+    function renderHub() {
       const db = NANGMAN.getDB();
-      // Refresh owner perms if owner
-      if (STATE.user.role === 'OWNER') {
-        const latest = db.owners.find(o => o.id === STATE.user.id);
-        if (latest) STATE.user = { ...STATE.user, ...latest };
-      }
-      updateViewToggleUI();
-      renderDesktopChrome(db);
-      renderDesktopMain(db);
-      renderMobileChrome(db);
-      renderMobileMain(db);
-    }
+      const isMgr = HUB.user.role !== 'OWNER';
+      const pendingTickets = db.tickets.filter(t => t.status === '접수' && (HUB.user.role === 'ADMIN' || t.marketerName === HUB.user.name || t.ownerId === HUB.user.id)).length;
 
-    function renderDesktopChrome(db) {
-      const u = STATE.user;
-      const isMgr = u.role !== 'OWNER';
-      const unread = getUnreadNewsCount(db);
-      const openTickets = getVisibleTickets(db).filter(t => t.status !== '개통완료').length;
-
-      document.getElementById('dUserAvatar').textContent = u.name.slice(0, 1);
-      document.getElementById('dUserName').textContent = `${u.name} ${u.role === 'OWNER' ? '사장님' : '님'}`;
-      document.getElementById('dUserRole').textContent = u.title || NANGMAN.roleLabel(u.role);
-      document.getElementById('dRoleBadge').textContent = `${NANGMAN.roleLabel(u.role)} · ${u.channel}`;
-
-      const titles = {
-        hub: '서비스 허브',
-        news: '낭만도매 소식',
-        owners: '판매점 · 사장님 계정 관리',
-        stats: '전국 도매 통합 접속현황',
-        tickets: '마케터 1클릭 지원 요청함'
-      };
-      document.getElementById('dPageTitle').textContent = titles[STATE.tab] || '서비스 허브';
-
-      const navItems = [
-        { key: 'hub', label: '서비스 허브', icon: NANGMAN.icons.hub },
-        { key: 'news', label: '낭만도매 소식', icon: NANGMAN.icons.news, badge: unread },
+      const items = [
+        { key: 'home', icon: '🏠', label: '듀얼 허브 홈' },
         ...(isMgr ? [
-          { key: 'owners', label: '판매점·계정 관리', icon: NANGMAN.icons.users },
-          { key: 'stats', label: '통합 접속현황', icon: NANGMAN.icons.chart }
+          { key: 'excel', icon: '📥', label: '거래선 엑셀 업로드', tag: db.stores.length },
+          { key: 'owners', icon: '👤', label: '사장님 계정 관리', tag: db.owners.length }
         ] : []),
-        { key: 'tickets', label: isMgr ? '사장님 지원 요청함' : '내 지원 요청 이력', icon: NANGMAN.icons.headset, badge: openTickets }
+        { key: 'tickets', icon: '🎧', label: '지원 요청함', tag: pendingTickets || '' },
+        ...(isMgr ? [{ key: 'stats', icon: '📊', label: '통합 접속현황' }] : []),
+        { key: 'news', icon: '📢', label: '공지 · 소식' }
       ];
 
-      document.getElementById('dSidebarNav').innerHTML = `
-        <div class="d-nav-label">PORTAL MENU</div>
-        ${navItems.map(item => `
-          <button type="button" class="d-nav-btn ${STATE.tab === item.key ? 'is-active' : ''}" onclick="setTab('${item.key}')">
-            ${item.icon}<span>${item.label}</span>
-            ${item.badge ? `<span class="badge-count">${item.badge}</span>` : ''}
-          </button>
-        `).join('')}
+      document.getElementById('hubSidebarNav').innerHTML = items.map(it => `
+        <button type="button" class="hub-nav-btn ${HUB.tab===it.key?'is-active':''}" onclick="setHubTab('${it.key}')">
+          <span style="width:20px; text-align:center;">${it.icon}</span>
+          <span>${it.label}</span>
+          ${it.tag ? `<span class="hub-nav-badge">${it.tag}</span>` : ''}
+        </button>
+      `).join('');
 
-        <div class="d-nav-label" style="margin-top:16px;">QUICK LAUNCH APPS</div>
-        <button type="button" class="d-nav-btn" onclick="openApp('biz')">
-          ${NANGMAN.icons.biz}<span>낭만도매 BIZ</span>
-          <span class="badge-count" style="background:rgba(59,130,246,0.28);">LIVE</span>
+      const mTabs = items.slice(0, 5);
+      document.getElementById('hubMobileBottom').innerHTML = mTabs.map(t => `
+        <button type="button" class="m-tab-btn ${HUB.tab===t.key?'is-active':''}" onclick="setHubTab('${t.key}')">
+          <span style="font-size:15px;">${t.icon}</span>
+          <span>${t.label.slice(0,4)}</span>
         </button>
-        <button type="button" class="d-nav-btn" onclick="openApp('kids')">
-          ${NANGMAN.icons.kids}<span>낭만도매 KIDS</span>
-          <span class="badge-count" style="background:rgba(14,165,233,0.28);">LIVE</span>
-        </button>
-      `;
+      `).join('');
+
+      const titles = {
+        home: '낭만도매 듀얼 허브',
+        excel: '전국 도매 거래선 엑셀 일괄 업로드 (Supabase + 카카오맵 자동 좌표)',
+        owners: '판매점 사장님 계정 · 앱 권한 관리',
+        tickets: '1클릭 견적 · 개통 지원 요청함',
+        stats: '전국 도매 통합 접속현황',
+        news: '낭만도매 통합 공지 · 소식'
+      };
+      document.getElementById('hubPageTitle').textContent = titles[HUB.tab] || '낭만도매 포털';
+
+      const el = document.getElementById('hubContent');
+      if (HUB.tab === 'home') renderHomeTab(db, el);
+      else if (HUB.tab === 'excel') renderExcelTab(db, el);
+      else if (HUB.tab === 'owners') renderOwnersTab(db, el);
+      else if (HUB.tab === 'tickets') renderTicketsTab(db, el);
+      else if (HUB.tab === 'stats') renderStatsTab(db, el);
+      else if (HUB.tab === 'news') renderNewsTab(db, el);
     }
 
-    function renderDesktopMain(db) {
-      const el = document.getElementById('dMainContent');
-      if (STATE.tab === 'hub') el.innerHTML = buildDesktopHub(db);
-      else if (STATE.tab === 'news') el.innerHTML = buildNewsSection(db, false);
-      else if (STATE.tab === 'owners') el.innerHTML = buildOwnersDesktop(db);
-      else if (STATE.tab === 'stats') el.innerHTML = buildStatsDesktop(db);
-      else if (STATE.tab === 'tickets') el.innerHTML = buildTicketsSection(db, false);
-    }
+    /* ================= TAB 1: HOME (DUAL HUB) ================= */
+    function renderHomeTab(db, el) {
+      const isMgr = HUB.user.role !== 'OWNER';
+      const bizAllowed = isMgr || HUB.user.appBiz !== false;
+      const kidsAllowed = isMgr || HUB.user.appKids !== false;
+      const activeOwners = db.owners.filter(o => o.active).length;
+      const visitedOwners = db.owners.filter(o => (o.visits7d || 0) > 0).length;
+      const openTickets = db.tickets.filter(t => t.status !== '완료').length;
 
-    function buildDesktopHub(db) {
-      const u = STATE.user;
-      const owners = getVisibleOwners(db);
-      const tickets = getVisibleTickets(db);
-      const canBiz = u.role !== 'OWNER' || u.apps?.biz;
-      const canKids = u.role !== 'OWNER' || u.apps?.kids;
-
-      return `
-        <div class="hero-banner">
-          <div>
-            <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#93C5FD; margin-bottom:8px;">
-              <span class="pulse-dot"></span> 2027 전국도매영업담당 · ${u.channel}
+      el.innerHTML = `
+        <div class="launch-grid">
+          <div class="launch-card biz ${!bizAllowed?'is-locked':''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span class="badge" style="background:rgba(56,189,248,0.25); color:#BAE6FD;">B2B · 소규모법인 영업</span>
+                <span style="font-size:12px; font-weight:800; color:#93C5FD;">${bizAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
+              </div>
+              <h2 style="font-size:23px; font-weight:900; letter-spacing:-0.03em; margin-bottom:6px;">낭만도매 BIZ</h2>
+              <p style="font-size:13px; color:#DBEAFE; line-height:1.6;">
+                실제 카카오맵 반경 탐색, 8개 사이드바 메뉴, 의사결정자(키맨) 및 상담 기록, 소규모법인 영업관리 대시보드
+              </p>
             </div>
-            <h2>안녕하세요, ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'}!</h2>
-            <p>${u.role === 'OWNER'
-              ? `${u.storeName} 주변 법인·상권 데이터와 매장 경쟁력 분석이 준비되어 있습니다.`
-              : '성과는 치열하게, 활동은 똘똘하게(AX 내재화). 아래 서비스에서 바로 현장 업무를 시작하세요.'}</p>
-          </div>
-          <div class="hero-kpis">
-            <div class="hero-kpi-chip">
-              <small>${u.role === 'OWNER' ? '주변 BIZ 리드' : '등록 판매점'}</small>
-              <strong>${u.role === 'OWNER' ? db.bizLeads.length + '개사' : owners.length + '개점'}</strong>
-            </div>
-            <div class="hero-kpi-chip">
-              <small>진행중 지원요청</small>
-              <strong>${tickets.filter(t => t.status !== '개통완료').length}건</strong>
-            </div>
-            <div class="hero-kpi-chip">
-              <small>미열람 소식</small>
-              <strong>${getUnreadNewsCount(db)}건</strong>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-          <h3 style="font-size:16px; font-weight:900; letter-spacing:-0.02em;">낭만도매 통합 서비스 런처 (4개 모듈 로드맵)</h3>
-          <span style="font-size:12.5px; color:var(--muted); font-weight:600;">SSO 자동 로그인 유지 · 독립 페이지 연동</span>
-        </div>
-
-        <div class="launcher-grid">
-          <div class="app-card ${canBiz ? 'is-live' : 'is-locked'}" onclick="openApp('biz')" style="cursor:pointer;">
-            <div class="app-card-top">
-              <div class="app-icon-lg app-icon-biz">${NANGMAN.icons.biz}</div>
-              ${canBiz ? '<span class="badge badge-blue">LIVE · 이용가능</span>' : '<span class="badge badge-slate">권한 필요</span>'}
-            </div>
-            <h3>낭만도매 BIZ</h3>
-            <p>내 매장 반경 500m~3km 소규모 법인·소기업·소상공인 상권 탐색, 상담 메모 및 담당 마케터 1클릭 견적 요청</p>
-            <div class="app-card-meta" style="color:var(--blue-600);">
-              <span>biz.html 독립 실행</span>
-              <span>${canBiz ? '바로 열기 →' : '잠금됨'}</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <a href="./biz.html" class="btn" style="background:#fff; color:#1E3A8A; font-weight:900; padding:10px 18px;">🎯 BIZ 바로 입장 →</a>
+              <span style="font-size:12px; color:#BFDBFE;">등록 거래선 ${db.stores.length}개점 연동</span>
             </div>
           </div>
 
-          <div class="app-card ${canKids ? 'is-live' : 'is-locked'}" onclick="openApp('kids')" style="cursor:pointer;">
-            <div class="app-card-top">
-              <div class="app-icon-lg app-icon-kids">${NANGMAN.icons.kids}</div>
-              ${canKids ? '<span class="badge badge-cyan">LIVE · 이용가능</span>' : '<span class="badge badge-slate">권한 필요</span>'}
+          <div class="launch-card kids ${!kidsAllowed?'is-locked':''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">2027 학사 · 제휴 · 경쟁력</span>
+                <span style="font-size:12px; font-weight:800; color:#CFFAFE;">${kidsAllowed ? '이용 가능 ✓' : '권한 잠김'}</span>
+              </div>
+              <h2 style="font-size:23px; font-weight:900; letter-spacing:-0.03em; margin-bottom:6px;">낭만도매 KIDS</h2>
+              <p style="font-size:13px; color:#E0F2FE; line-height:1.6;">
+                전국 게이지 지도, S·A급 상권 폴리곤, 예비소집일 D-Day, 4대 활동 점검 팝업, 네이버 블로그 TOP 10
+              </p>
             </div>
-            <h3>낭만도매 KIDS</h3>
-            <p>2027 초등학교 예비소집일 D-Day, 주변 소아과·학원 제휴영업 맵, 네이버 검색순위 진단 및 AI 소식 생성</p>
-            <div class="app-card-meta" style="color:var(--cyan-600);">
-              <span>kids.html 독립 실행</span>
-              <span>${canKids ? '바로 열기 →' : '잠금됨'}</span>
-            </div>
-          </div>
-
-          <div class="app-card is-locked" onclick="NANGMAN.toast('3호 서비스 [AI 마케팅 스튜디오] 2027년 2분기 오픈 예정입니다.')" style="cursor:pointer;">
-            <div class="app-card-top">
-              <div class="app-icon-lg app-icon-ai">${NANGMAN.icons.spark}</div>
-              <span class="badge badge-slate">3호 · 준비중</span>
-            </div>
-            <h3>AI 마케팅 스튜디오</h3>
-            <p>판매점별 네이버 플레이스·당근 비즈프로필·블로그 홍보 콘텐츠 AI 자동 생성 및 노출 순위 주간 리포트</p>
-            <div class="app-card-meta" style="color:var(--muted);">
-              <span>marketing.html 예정</span>
-              <span>로드맵 대기</span>
-            </div>
-          </div>
-
-          <div class="app-card is-locked" onclick="NANGMAN.toast('4호 서비스 [홈·입주 결합 레이더] 2027년 하반기 오픈 예정입니다.')" style="cursor:pointer;">
-            <div class="app-card-top">
-              <div class="app-icon-lg app-icon-home">${NANGMAN.icons.home}</div>
-              <span class="badge badge-slate">4호 · 준비중</span>
-            </div>
-            <h3>홈 · 입주 결합 레이더</h3>
-            <p>전국 신규 아파트 입주 D-Day 캘린더, 입주박람회 공동구매 일정 및 도매 인터넷·TV 결합 특화 정책</p>
-            <div class="app-card-meta" style="color:var(--muted);">
-              <span>home.html 예정</span>
-              <span>로드맵 대기</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <a href="./kids.html" class="btn" style="background:#fff; color:#0369A1; font-weight:900; padding:10px 18px;">🎓 KIDS 바로 입장 →</a>
+              <span style="font-size:12px; color:#CFFAFE;">실시간 활동 관리 연동</span>
             </div>
           </div>
         </div>
+
+        <div class="kpi-4">
+          <div class="kpi-card" style="cursor:pointer;" onclick="${isMgr?"setHubTab('excel')":''}">
+            <small>클라우드 등록 거래선</small>
+            <strong style="color:var(--blue-600);">${db.stores.length}개점</strong>
+            <div class="kpi-sub">BIZ · KIDS 지도 실시간 반영</div>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="${isMgr?"setHubTab('owners')":''}">
+            <small>등록 판매점 사장님</small>
+            <strong>${activeOwners}명</strong>
+            <div class="kpi-sub">전체 ${db.owners.length}명 중 활성 계정</div>
+          </div>
+          <div class="kpi-card">
+            <small>최근 7일 접속률</small>
+            <strong style="color:var(--cyan-600);">${Math.round((visitedOwners / Math.max(1, db.owners.length)) * 100)}%</strong>
+            <div class="kpi-sub">${visitedOwners}/${db.owners.length}명 접속</div>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="setHubTab('tickets')">
+            <small>진행 중 지원 요청</small>
+            <strong style="color:${openTickets>0?'var(--amber-600)':'var(--emerald-600)'};">${openTickets}건</strong>
+            <div class="kpi-sub">BIZ 1클릭 견적·동행 요청</div>
+          </div>
+        </div>
+
+        ${isMgr ? `
+          <div class="panel" style="background:linear-gradient(135deg,#EFF6FF 0%,#F0F9FF 100%); border-color:#93C5FD;">
+            <div class="panel-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <span class="badge badge-blue" style="margin-bottom:5px;">NEW · 실시간 클라우드</span>
+                <strong style="display:block; font-size:16px; color:var(--navy-900);">전국 도매 거래선 엑셀(.xlsx / .csv) 일괄 업로드</strong>
+                <span style="font-size:12.5px; color:var(--muted);">보유하신 거래선 엑셀 파일을 올리면 카카오맵 주소 좌표 변환까지 자동으로 완료되어 Supabase DB에 저장됩니다.</span>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="setHubTab('excel')">📥 거래선 엑셀 업로드 열기 →</button>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head">
-              <div>
-                <h3>최근 낭만도매 소식</h3>
-                <p>신규 기능, 데이터 업데이트, 도매 정책 공지</p>
-              </div>
-              <button type="button" class="btn btn-soft btn-sm" onclick="setTab('news')">전체 보기</button>
+              <h3>📢 최근 공지 · 소식</h3>
+              <button type="button" class="btn btn-outline btn-xs" onclick="setHubTab('news')">전체보기</button>
             </div>
             <div class="panel-body">
               ${db.news.slice(0, 3).map(n => `
-                <div class="news-item ${!n.readBy.includes(u.id) ? 'is-unread' : ''}" onclick="openNewsModal('${n.id}')">
-                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                    <span class="badge ${n.cat === '중요 공지' ? 'badge-blue' : 'badge-cyan'}">${n.cat}</span>
-                    <span style="font-size:11.5px; color:var(--muted-2);">${n.date}</span>
+                <div class="m-card-item">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span class="badge badge-blue">${n.category}</span>
+                    <span style="font-size:11px; color:var(--muted-2);">${n.createdAt}</span>
                   </div>
-                  <strong style="display:block; font-size:14px; margin-bottom:4px;">${n.title}</strong>
-                  <p style="font-size:12.5px; color:var(--muted);">${n.body.slice(0, 74)}...</p>
+                  <strong style="display:block; font-size:14px; margin-bottom:3px;">${n.title}</strong>
+                  <p style="font-size:12px; color:var(--muted);">${n.body}</p>
                 </div>
               `).join('')}
             </div>
@@ -540,146 +649,379 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div>
-                <h3>${u.role === 'OWNER' ? '내 지원 요청 현황' : '최근 사장님 1클릭 지원 요청'}</h3>
-                <p>BIZ에서 접수된 견적·개통 지원 파이프라인</p>
-              </div>
-              <button type="button" class="btn btn-soft btn-sm" onclick="setTab('tickets')">전체 보기</button>
+              <h3>🎧 최근 1클릭 지원 요청</h3>
+              <button type="button" class="btn btn-outline btn-xs" onclick="setHubTab('tickets')">요청함 이동</button>
             </div>
             <div class="panel-body">
-              ${tickets.length === 0
-                ? '<div style="text-align:center; padding:36px 12px; color:var(--muted); font-size:13px;">접수된 지원 요청이 없습니다.</div>'
-                : tickets.slice(0, 3).map(t => `
-                  <div class="m-card-item" style="margin-bottom:10px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                      <strong style="font-size:13.5px;">${t.bizName} <span style="color:var(--muted); font-weight:600;">· ${t.storeName}</span></strong>
-                      <span class="badge ${statusBadgeClass(t.status)}">${t.status}</span>
-                    </div>
-                    <p style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">${t.note}</p>
-                    <div style="font-size:11.5px; color:var(--muted-2); display:flex; justify-content:space-between;">
-                      <span>유형: ${t.type} · 담당: ${t.marketerName}</span>
-                      <span>${t.createdAt}</span>
-                    </div>
+              ${db.tickets.slice(0, 3).map(t => `
+                <div class="m-card-item">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <strong>${t.bizName} <span style="font-weight:600; color:var(--muted); font-size:12px;">(${t.storeName})</span></strong>
+                    <span class="badge ${t.status==='완료'?'badge-emerald':t.status==='진행중'?'badge-blue':'badge-amber'}">${t.status}</span>
                   </div>
-                `).join('')}
+                  <div style="font-size:12px; color:var(--text-2); margin-bottom:3px;">${t.note}</div>
+                  <div style="font-size:11px; color:var(--muted-2);">담당 ${t.marketerName} · ${t.createdAt}</div>
+                </div>
+              `).join('')}
             </div>
           </div>
         </div>
       `;
     }
 
-    function buildOwnersDesktop(db) {
-      const u = STATE.user;
-      const list = getVisibleOwners(db).filter(o => {
-        const q = STATE.ownerSearch.trim().toLowerCase();
-        const matchQ = !q || o.name.toLowerCase().includes(q) || o.storeName.toLowerCase().includes(q) || o.storeCode.toLowerCase().includes(q);
-        const matchCh = STATE.ownerChannel === '전체' || o.channel === STATE.ownerChannel;
-        return matchQ && matchCh;
-      });
+    /* ================= TAB 2: EXCEL BULK UPLOAD CENTER ================= */
+    function renderExcelTab(db, el) {
+      const q = HUB.storeSearch.trim().toLowerCase();
+      const filteredStores = db.stores.filter(s =>
+        (HUB.storeChannel === '전체' || s.channel === HUB.storeChannel) &&
+        (!q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || (s.addr || '').toLowerCase().includes(q) || (s.marketer || '').toLowerCase().includes(q))
+      );
 
-      return `
-        <div class="grid-2" style="grid-template-columns: 360px 1fr; align-items:start;">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3>신규 판매점 사장님 등록</h3>
-                <p>이름 · 생년월일 · 전화번호로 즉시 로그인 권한 부여</p>
-              </div>
+      el.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>📥 전국 도매 거래선 엑셀(.xlsx / .csv) 일괄 업로드</h3>
+              <p>엑셀 파일을 올리면 <strong>카카오맵 자동 좌표 변환(Geocoding)</strong> 후 <strong>Supabase 서울 DB</strong>에 일괄 반영되어 BIZ·KIDS 지도에 바로 뜹니다.</p>
             </div>
-            <div class="panel-body">
-              <form onsubmit="handleAddOwner(event, 'd')">
-                <div class="field">
-                  <label>사장님 성함 *</label>
-                  <input class="input input-sm" id="d_addName" placeholder="예: 김철수" required />
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                  <div class="field">
-                    <label>생년월일 (6자리) *</label>
-                    <input class="input input-sm" id="d_addDob" placeholder="850315" maxlength="6" required />
-                  </div>
-                  <div class="field">
-                    <label>전화번호 *</label>
-                    <input class="input input-sm" id="d_addPhone" placeholder="010-1234-5678" required />
-                  </div>
-                </div>
-                <div class="field">
-                  <label>판매점 / 지점명 *</label>
-                  <input class="input input-sm" id="d_addStore" placeholder="예: 운정 로열모바일" required />
-                </div>
-                <div class="field">
-                  <label>소속 도매 채널</label>
-                  <select class="input input-sm" id="d_addChannel">
-                    <option value="수도권 판매점">수도권 판매점</option>
-                    <option value="영남권 판매점">영남권 판매점</option>
-                    <option value="대형유통(이마트·삼성)">대형유통(이마트·삼성)</option>
-                    <option value="집단상가">집단상가</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>매장 주소 (향후 카카오맵 기준 좌표)</label>
-                  <input class="input input-sm" id="d_addAddr" placeholder="예: 경기 파주시 운정로 123" />
-                </div>
-                <div class="field">
-                  <label>허용할 서비스 권한</label>
-                  <div style="display:flex; gap:14px; padding:6px 0;">
-                    <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
-                      <input type="checkbox" id="d_permBiz" checked /> <strong>낭만도매 BIZ</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="downloadSampleExcel()">📄 표준 엑셀 양식(.xlsx) 다운로드</button>
+          </div>
+          <div class="panel-body">
+            <div class="xl-dropzone" id="xlDropzone"
+              onclick="document.getElementById('xlFileInput').click()"
+              ondragover="event.preventDefault(); this.classList.add('is-drag');"
+              ondragleave="this.classList.remove('is-drag');"
+              ondrop="handleExcelDrop(event)">
+              <input type="file" id="xlFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFile(this.files[0])" />
+              <div style="font-size:32px; margin-bottom:8px;">📊</div>
+              <strong style="display:block; font-size:16px; color:var(--navy-900); margin-bottom:4px;">
+                ${HUB.fileName ? `선택된 파일: ${HUB.fileName} (${HUB.parsedRows.length}개 거래선 인식됨)` : '여기에 전국 거래선 엑셀(.xlsx / .csv) 파일을 끌어다 놓거나 클릭하세요'}
+              </strong>
+              <p style="font-size:12.5px; color:var(--muted);">
+                필수 컬럼: <strong>판매점명 · 도로명주소</strong> (거래선코드 · 채널 · 권역팀 · 담당마케터 · 사장님성함 · 생년월일 · 연락처 자동 인식)
+              </p>
+            </div>
+
+            ${HUB.parsedRows.length > 0 ? `
+              <div style="margin-top:16px; padding:16px; border-radius:16px; background:#F8FAFC; border:1px solid var(--line);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                  <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; font-weight:700;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                      <input type="checkbox" ${HUB.autoGeocode?'checked':''} onchange="HUB.autoGeocode=this.checked" /> 📍 카카오맵 주소 → 위도·경도 자동 변환
                     </label>
-                    <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
-                      <input type="checkbox" id="d_permKids" checked /> <strong>낭만도매 KIDS</strong>
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                      <input type="checkbox" ${HUB.autoCreateOwners?'checked':''} onchange="HUB.autoCreateOwners=this.checked" /> 👤 사장님 정보(성함·생년월일·연락처) 포함 시 로그인 계정 자동 생성
                     </label>
                   </div>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="HUB.parsedRows=[]; HUB.fileName=''; renderHub();" ${HUB.uploading?'disabled':''}>취소</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="commitExcelToSupabase()" ${HUB.uploading?'disabled':''}>
+                      ${HUB.uploading ? '클라우드 업로드 중...' : `☁️ ${HUB.parsedRows.length}개 거래선 Supabase 즉시 반영`}
+                    </button>
+                  </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">+ 사장님 계정 등록하기</button>
-              </form>
+
+                ${HUB.uploading || HUB.uploadStatusText ? `
+                  <div style="margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--blue-700);">
+                      <span>${HUB.uploadStatusText}</span>
+                      <span>${HUB.uploadProgress}%</span>
+                    </div>
+                    <div class="xl-progress-track"><div class="xl-progress-fill" style="width:${HUB.uploadProgress}%"></div></div>
+                  </div>
+                ` : ''}
+
+                <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>코드</th><th>판매점명</th><th>채널 · 권역</th><th>마케터</th><th>도로명 주소</th><th>사장님 계정</th></tr>
+                    </thead>
+                    <tbody>
+                      ${HUB.parsedRows.slice(0, 30).map(r => `
+                        <tr>
+                          <td><code>${r.code}</code></td>
+                          <td><strong>${r.name}</strong></td>
+                          <td>${r.channel} · ${r.team}</td>
+                          <td>${r.marketer}</td>
+                          <td style="font-size:12px;">${r.addr}</td>
+                          <td>${r.ownerName && r.ownerDob && r.ownerPhone ? `<span class="badge badge-emerald">${r.ownerName} (자동생성)</span>` : '<span style="color:var(--muted-2); font-size:11.5px;">미포함</span>'}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                ${HUB.parsedRows.length > 30 ? `<div style="font-size:11.5px; color:var(--muted); margin-top:6px;">* 미리보기는 상위 30건만 표시되며, 업로드 시 전체 ${HUB.parsedRows.length}건이 모두 저장됩니다.</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Master Stores Table -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>🏬 Supabase 등록 전국 거래선 마스터 (${filteredStores.length} / ${db.stores.length}개점)</h3>
+              <p>여기에 등록된 거래선이 BIZ와 KIDS 지도의 기준 매장 및 핀으로 실시간 반영됩니다.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select class="input input-sm" style="width:auto;" onchange="HUB.storeChannel=this.value; renderHub();">
+                <option value="전체">전체 채널</option>
+                ${[...new Set(db.stores.map(s => s.channel))].map(c => `<option value="${c}" ${HUB.storeChannel===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <input class="input input-sm" style="width:190px;" placeholder="코드 · 매장명 · 주소 검색" value="${HUB.storeSearch}" oninput="HUB.storeSearch=this.value; renderHub();" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportStoresCSV()">CSV 다운로드</button>
             </div>
           </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>거래선 코드</th><th>판매점명</th><th>채널 · 권역팀</th><th>마케터</th><th>주소</th><th>좌표(위도/경도)</th><th>관리</th></tr></thead>
+              <tbody>
+                ${filteredStores.map(s => `
+                  <tr>
+                    <td><code>${s.code}</code></td>
+                    <td><strong>${s.name}</strong></td>
+                    <td><span class="badge badge-blue">${s.channel}</span> <span style="font-size:11.5px; color:var(--muted);">${s.team}</span></td>
+                    <td>${s.marketer}</td>
+                    <td style="font-size:12px;">${s.addr}</td>
+                    <td style="font-size:11.5px; color:var(--muted);">${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)}</td>
+                    <td>
+                      <button type="button" class="btn btn-outline btn-xs" style="color:var(--red-600);" onclick="deleteMasterStore('${s.code}')">삭제</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
 
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3>등록된 판매점 사장님 (${list.length}명)</h3>
-                <p>BIZ·KIDS 뱃지를 클릭해 앱 접근 권한을 실시간으로 켜고 끌 수 있습니다.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <input class="input input-sm" style="width:190px;" placeholder="이름 · 매장명 검색" value="${STATE.ownerSearch}" oninput="STATE.ownerSearch=this.value; renderDesktopMain(NANGMAN.getDB());" />
-                <button type="button" class="btn btn-outline btn-sm" onclick="exportOwnersCSV()">${NANGMAN.icons.download} CSV</button>
-              </div>
+    function downloadSampleExcel() {
+      if (typeof XLSX === 'undefined') {
+        return NANGMAN.exportCSV('낭만도매_거래선_업로드양식.csv',
+          ['거래선코드','판매점명','채널','권역팀','담당마케터','행정동','도로명주소','사장님성함','생년월일6자리','연락처'],
+          [
+            ['DM-10501','운정 스타모바일','수도권 판매점','경기북부도매','김도현','와동동','경기도 파주시 가람로 116','박지훈','840512','010-5555-1111'],
+            ['LR-20210','이마트 파주운정점 통신관','대형유통(이마트·삼성)','대형유통1팀','박서연','목동동','경기도 파주시 청석로 272','김수진','861022','010-5555-2222'],
+            ['DM-30315','해운대 블루통신','영남권 판매점','부산경남도매','이준호','우동','부산광역시 해운대구 센텀남대로 35','정우성','810203','010-5555-3333']
+          ]
+        );
+      }
+      const rows = [
+        { 거래선코드: 'DM-10501', 판매점명: '운정 스타모바일', 채널: '수도권 판매점', 권역팀: '경기북부도매', 담당마케터: '김도현', 행정동: '와동동', 도로명주소: '경기도 파주시 가람로 116', 사장님성함: '박지훈', 생년월일6자리: '840512', 연락처: '010-5555-1111' },
+        { 거래선코드: 'LR-20210', 판매점명: '이마트 파주운정점 통신관', 채널: '대형유통(이마트·삼성)', 권역팀: '대형유통1팀', 담당마케터: '박서연', 행정동: '목동동', 도로명주소: '경기도 파주시 청석로 272', 사장님성함: '김수진', 생년월일6자리: '861022', 연락처: '010-5555-2222' },
+        { 거래선코드: 'DM-30315', 판매점명: '해운대 블루통신', 채널: '영남권 판매점', 권역팀: '부산경남도매', 담당마케터: '이준호', 행정동: '우동', 도로명주소: '부산광역시 해운대구 센텀남대로 35', 사장님성함: '정우성', 생년월일6자리: '810203', 연락처: '010-5555-3333' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '전국도매거래선');
+      XLSX.writeFile(wb, '낭만도매_전국거래선_업로드양식.xlsx');
+      NANGMAN.toast('표준 엑셀 양식(.xlsx)을 다운로드했습니다!');
+    }
+
+    function handleExcelDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('is-drag');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleExcelFile(file);
+    }
+
+    function pickCol(obj, candidates) {
+      const keys = Object.keys(obj);
+      for (const cand of candidates) {
+        const hit = keys.find(k => k.replace(/\s+/g, '').toLowerCase() === cand.toLowerCase());
+        if (hit && obj[hit] !== undefined && String(obj[hit]).trim() !== '') return String(obj[hit]).trim();
+      }
+      for (const cand of candidates) {
+        const hit = keys.find(k => k.replace(/\s+/g, '').toLowerCase().includes(cand.toLowerCase()));
+        if (hit && obj[hit] !== undefined && String(obj[hit]).trim() !== '') return String(obj[hit]).trim();
+      }
+      return '';
+    }
+
+    function handleExcelFile(file) {
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        return NANGMAN.toast('엑셀 파서 로딩 중입니다. 잠시 후 다시 시도해 주세요.');
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          const parsed = json.map((row, idx) => {
+            const name = pickCol(row, ['판매점명', '매장명', '거래선명', '상호명', '점포명', '코드명', 'name']);
+            const addr = pickCol(row, ['도로명주소', '주소', '소재지', '매장주소', 'address']);
+            if (!name) return null;
+            const code = pickCol(row, ['거래선코드', '매장코드', '코드', '점포코드', 'code']) || `NM-${Date.now().toString().slice(-4)}-${idx + 1}`;
+            const channel = pickCol(row, ['채널', '도매채널', '유통채널', '권역', 'channel']) || '수도권 판매점';
+            const team = pickCol(row, ['권역팀', '담당팀', '팀', '소속팀', 'team']) || '전국도매';
+            const marketer = pickCol(row, ['담당마케터', '마케터', '담당CM', 'CM', '담당자', 'marketer']) || HUB.user.name;
+            const dong = pickCol(row, ['행정동', '법정동', '동', 'dong']);
+            const lat = parseFloat(pickCol(row, ['위도', 'lat', 'latitude'])) || 0;
+            const lng = parseFloat(pickCol(row, ['경도', 'lng', 'lon', 'longitude'])) || 0;
+            const ownerName = pickCol(row, ['사장님성함', '사장님', '대표자명', '대표자', '점주명']);
+            const ownerDob = pickCol(row, ['생년월일6자리', '생년월일', 'dob']).replace(/[^0-9]/g, '').slice(0, 6);
+            const ownerPhone = NANGMAN.cleanPhone(pickCol(row, ['연락처', '휴대폰', '전화번호', '핸드폰', 'phone']));
+            return { code, name, channel, team, marketer, dong, addr, lat, lng, ownerName, ownerDob, ownerPhone };
+          }).filter(Boolean);
+
+          if (parsed.length === 0) {
+            return NANGMAN.toast('엑셀에서 "판매점명(또는 매장명)" 컬럼을 찾지 못했습니다. 표준 양식을 확인해 주세요.');
+          }
+          HUB.fileName = file.name;
+          HUB.parsedRows = parsed;
+          HUB.uploadProgress = 0;
+          HUB.uploadStatusText = '';
+          renderHub();
+          NANGMAN.toast(`${parsed.length}개 거래선이 정상 인식되었습니다! 미리보기 확인 후 클라우드 반영을 눌러주세요.`);
+        } catch (err) {
+          NANGMAN.toast('엑셀 파일 분석 실패: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function commitExcelToSupabase() {
+      if (HUB.uploading || HUB.parsedRows.length === 0) return;
+      HUB.uploading = true;
+      HUB.uploadProgress = 5;
+      HUB.uploadStatusText = '카카오맵 주소 → 좌표 변환 준비 중...';
+      renderHub();
+
+      const finalStores = [];
+      const newOwners = [];
+      let geoSuccess = 0;
+
+      for (let i = 0; i < HUB.parsedRows.length; i++) {
+        const r = HUB.parsedRows[i];
+        let lat = r.lat, lng = r.lng, dong = r.dong;
+
+        if ((!lat || !lng) && HUB.autoGeocode && r.addr) {
+          HUB.uploadStatusText = `📍 카카오맵 좌표 변환 중 (${i + 1} / ${HUB.parsedRows.length}) — ${r.name}`;
+          HUB.uploadProgress = Math.round(((i + 1) / HUB.parsedRows.length) * 75);
+          renderHub();
+          const geo = await NANGMAN.geocodeAddress(r.addr, r.name);
+          if (geo) {
+            lat = geo.lat;
+            lng = geo.lng;
+            if (!dong && geo.dong) dong = geo.dong;
+            geoSuccess++;
+          }
+          await new Promise(res => setTimeout(res, 90)); // polite Kakao API rate pacing
+        }
+
+        if (!lat || !lng) {
+          lat = 37.5665 + (Math.random() - 0.5) * 0.04;
+          lng = 126.9780 + (Math.random() - 0.5) * 0.04;
+        }
+
+        finalStores.push({
+          code: r.code, name: r.name, channel: r.channel, team: r.team,
+          marketer: r.marketer, dong: dong || '인근동', addr: r.addr,
+          lat, lng, status: '활성', must: true,
+          kidsActs: { place: false, karrot: false, ucrm: false, field: false }
+        });
+
+        if (HUB.autoCreateOwners && r.ownerName && r.ownerDob && r.ownerPhone) {
+          newOwners.push({
+            id: `ow_${r.code.replace(/[^a-zA-Z0-9]/g, '')}`,
+            name: r.ownerName, dob: r.ownerDob, phone: r.ownerPhone,
+            storeCode: r.code, storeName: r.name, channel: r.channel, address: r.addr,
+            marketerId: HUB.user.id, marketerName: r.marketer,
+            appBiz: true, appKids: true, active: true,
+            lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
+          });
+        }
+      }
+
+      HUB.uploadStatusText = '☁️ Supabase 서울 서버에 거래선 일괄 저장 중...';
+      HUB.uploadProgress = 88;
+      renderHub();
+
+      try {
+        await NANGMAN.cloudUpsertStores(finalStores);
+        if (newOwners.length > 0) {
+          await NANGMAN.cloudUpsertOwners(newOwners);
+        }
+        await NANGMAN.syncPortalFromCloud();
+        HUB.uploadProgress = 100;
+        HUB.uploadStatusText = `✅ 완료! 거래선 ${finalStores.length}곳 (좌표변환 ${geoSuccess}건)${newOwners.length ? ` + 사장님 계정 ${newOwners.length}명` : ''} 클라우드 저장 완료`;
+        HUB.uploading = false;
+        HUB.parsedRows = [];
+        HUB.fileName = '';
+        renderHub();
+        NANGMAN.toast(`전국 거래선 ${finalStores.length}곳이 Supabase에 실시간 저장되었습니다!`);
+      } catch (err) {
+        HUB.uploading = false;
+        HUB.uploadStatusText = `❌ 저장 오류: ${err.message}`;
+        renderHub();
+        NANGMAN.toast(`클라우드 저장 실패: ${err.message}`);
+      }
+    }
+
+    async function deleteMasterStore(code) {
+      if (!confirm(`거래선(${code})을 Supabase 클라우드에서 삭제하시겠습니까?`)) return;
+      try {
+        await NANGMAN.cloudDeleteStore(code);
+        await NANGMAN.syncPortalFromCloud();
+        renderHub();
+        NANGMAN.toast(`거래선(${code})이 삭제되었습니다.`);
+      } catch (err) {
+        NANGMAN.toast(`삭제 오류: ${err.message}`);
+      }
+    }
+
+    function exportStoresCSV() {
+      const db = NANGMAN.getDB();
+      const rows = db.stores.map(s => [s.code, s.name, s.channel, s.team, s.marketer, s.dong, s.addr, s.lat, s.lng]);
+      NANGMAN.exportCSV('낭만도매_전국거래선_마스터.csv', ['거래선코드','판매점명','채널','권역팀','담당마케터','행정동','도로명주소','위도','경도'], rows);
+    }
+
+    /* ================= TAB 3: OWNERS ACCOUNT MANAGEMENT ================= */
+    function renderOwnersTab(db, el) {
+      const q = HUB.ownerSearch.trim().toLowerCase();
+      const list = db.owners.filter(o =>
+        (HUB.user.role === 'ADMIN' || o.marketerName === HUB.user.name || o.channel === HUB.user.channel) &&
+        (HUB.ownerChannel === '전체' || o.channel === HUB.ownerChannel) &&
+        (!q || o.name.toLowerCase().includes(q) || o.storeName.toLowerCase().includes(q) || o.phone.includes(q))
+      );
+
+      el.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>👤 판매점 사장님 계정 & 앱 권한 관리 (${list.length}명)</h3>
+              <p>사장님을 등록하거나 BIZ/KIDS 권한을 바꾸면 Supabase DB에 즉시 반영되어 사장님 스마트폰에서 바로 로그인됩니다.</p>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openAddOwnerModal()">+ 사장님 신규 등록</button>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+              <select class="input input-sm" style="width:auto;" onchange="HUB.ownerChannel=this.value; renderHub();">
+                <option value="전체">전체 도매 채널</option>
+                ${[...new Set(db.owners.map(o => o.channel))].map(c => `<option value="${c}" ${HUB.ownerChannel===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <input class="input input-sm" style="flex:1; min-width:180px;" placeholder="사장님 성함 · 매장명 · 전화번호 검색" value="${HUB.ownerSearch}" oninput="HUB.ownerSearch=this.value; renderHub();" />
+            </div>
+
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>매장 / 채널</th>
-                    <th>사장님 정보</th>
-                    <th>담당 마케터</th>
-                    <th>앱 권한 (클릭 전환)</th>
-                    <th>최근 접속</th>
-                    <th>테스트</th>
-                  </tr>
+                  <tr><th>사장님 (생년월일·연락처)</th><th>판매점 · 채널</th><th>BIZ 권한</th><th>KIDS 권한</th><th>계정 상태</th><th>최근 접속</th><th>관리</th></tr>
                 </thead>
                 <tbody>
                   ${list.map(o => `
                     <tr>
-                      <td>
-                        <strong style="display:block; color:var(--text);">${o.storeName}</strong>
-                        <span style="font-size:11.5px; color:var(--muted);">${o.channel} · ${o.storeCode}</span>
-                      </td>
-                      <td>
-                        <strong style="display:block;">${o.name}</strong>
-                        <span style="font-size:11.5px; color:var(--muted);">${NANGMAN.maskDob(o.dob)} · ${NANGMAN.maskPhone(o.phone)}</span>
-                      </td>
-                      <td><span class="badge badge-slate">${o.marketerName}</span></td>
-                      <td>
-                        <div style="display:flex; gap:6px;">
-                          <button type="button" class="perm-pill ${o.apps.biz ? 'is-on-biz' : ''}" onclick="toggleOwnerApp('${o.id}','biz')">BIZ ${o.apps.biz ? 'ON' : 'OFF'}</button>
-                          <button type="button" class="perm-pill ${o.apps.kids ? 'is-on-kids' : ''}" onclick="toggleOwnerApp('${o.id}','kids')">KIDS ${o.apps.kids ? 'ON' : 'OFF'}</button>
-                        </div>
-                      </td>
-                      <td style="font-size:12px; color:var(--muted);">${o.lastLogin || '미접속'}</td>
-                      <td>
-                        <button type="button" class="btn btn-soft btn-xs" onclick="impersonateOwner('${o.id}')">사장님 로그인</button>
-                      </td>
+                      <td><strong>${o.name}</strong><div style="font-size:11px; color:var(--muted);">${o.dob} · ${o.phone}</div></td>
+                      <td><strong>${o.storeName}</strong><div style="font-size:11px; color:var(--muted);">${o.channel} · 담당 ${o.marketerName}</div></td>
+                      <td><button type="button" class="btn btn-xs ${o.appBiz?'btn-primary':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','appBiz')">${o.appBiz?'ON':'OFF'}</button></td>
+                      <td><button type="button" class="btn btn-xs ${o.appKids?'btn-primary':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','appKids')">${o.appKids?'ON':'OFF'}</button></td>
+                      <td><button type="button" class="btn btn-xs ${o.active?'btn-soft':'btn-outline'}" onclick="toggleOwnerFlag('${o.id}','active')">${o.active?'활성':'중지'}</button></td>
+                      <td style="font-size:11.5px; color:var(--muted);">${o.lastLogin || '-'}<br/>7일 ${o.visits7d || 0}회</td>
+                      <td><button type="button" class="btn btn-outline btn-xs" style="color:var(--red-600);" onclick="removeOwner('${o.id}')">삭제</button></td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -690,148 +1032,125 @@
       `;
     }
 
-    function buildStatsDesktop(db) {
-      const owners = getVisibleOwners(db);
-      const totalTarget = STATE.user.role === 'ADMIN' ? 1480 : 185;
-      const activeOwners = owners.filter(o => o.visits7d > 0).length;
-      const totalVisits = owners.reduce((s, o) => s + (o.visits7d || 0), 0);
-      const bizSum = owners.reduce((s, o) => s + (o.bizHits || 0), 0);
-      const kidsSum = owners.reduce((s, o) => s + (o.kidsHits || 0), 0);
-
-      return `
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-          <div class="pill-row">
-            ${['오늘', '최근 7일', '이번 달', '누적'].map(p => `
-              <button type="button" class="filter-pill ${STATE.statsPeriod === p ? 'is-active' : ''}" onclick="STATE.statsPeriod='${p}'; renderAll();">${p}</button>
-            `).join('')}
-            <span style="width:1px; height:20px; background:var(--line); margin:0 4px;"></span>
-            ${['전체', 'BIZ', 'KIDS'].map(a => `
-              <button type="button" class="filter-pill ${STATE.statsApp === a ? 'is-active-blue' : ''}" onclick="STATE.statsApp='${a}'; renderAll();">${a}</button>
-            `).join('')}
+    function openAddOwnerModal() {
+      const db = NANGMAN.getDB();
+      openModal(`
+        <div class="modal-head"><h3>판매점 사장님 신규 등록 (실시간 클라우드)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <form onsubmit="createOwnerSubmit(event)">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>사장님 성함 *</label><input class="input input-sm" id="aoName" required placeholder="예: 홍길동" /></div>
+            <div class="field"><label>생년월일 6자리 *</label><input class="input input-sm" id="aoDob" maxlength="6" required placeholder="예: 850315" /></div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="exportStatsCSV()">${NANGMAN.icons.download} 접속현황 CSV 다운로드</button>
-        </div>
+          <div class="field"><label>휴대전화번호 *</label><input class="input input-sm" id="aoPhone" required placeholder="예: 010-1234-5678" /></div>
+          <div class="field">
+            <label>소속 도매 거래선 선택 *</label>
+            <select class="input input-sm" id="aoStore">
+              ${db.stores.map(s => `<option value="${s.code}">${s.name} (${s.channel})</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; gap:16px; margin-bottom:16px; font-size:13px; font-weight:700;">
+            <label><input type="checkbox" id="aoBiz" checked /> 🎯 BIZ 사용 허용</label>
+            <label><input type="checkbox" id="aoKids" checked /> 🎓 KIDS 사용 허용</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 사장님 즉시 등록</button>
+        </form>
+      `);
+    }
 
-        <div class="grid-kpi-5">
-          <div class="kpi-card"><small>전체 대상 판매점</small><strong>${totalTarget.toLocaleString()}</strong><div class="kpi-sub">전국 도매 마스터</div></div>
-          <div class="kpi-card"><small>등록 사장님</small><strong>${owners.length}명</strong><div class="kpi-sub">마케터 승인 완료</div></div>
-          <div class="kpi-card"><small>기간 내 접속 판매점</small><strong style="color:var(--blue-600);">${activeOwners}개점</strong><div class="kpi-sub">${STATE.statsPeriod} 기준</div></div>
-          <div class="kpi-card"><small>BIZ 탐색 조회</small><strong>${bizSum}건</strong><div class="kpi-sub">법인·소상공인 리드</div></div>
-          <div class="kpi-card"><small>KIDS 상권 조회</small><strong style="color:var(--cyan-600);">${kidsSum}건</strong><div class="kpi-sub">학교·제휴·경쟁력</div></div>
-        </div>
+    async function createOwnerSubmit(e) {
+      e.preventDefault();
+      const db = NANGMAN.getDB();
+      const stCode = document.getElementById('aoStore').value;
+      const st = db.stores.find(s => s.code === stCode) || db.stores[0];
+      const owner = {
+        id: 'ow_' + Date.now(),
+        name: document.getElementById('aoName').value.trim(),
+        dob: document.getElementById('aoDob').value.replace(/[^0-9]/g, ''),
+        phone: NANGMAN.cleanPhone(document.getElementById('aoPhone').value),
+        storeCode: st.code, storeName: st.name, channel: st.channel, address: st.addr,
+        marketerId: HUB.user.id, marketerName: st.marketer || HUB.user.name,
+        appBiz: document.getElementById('aoBiz').checked,
+        appKids: document.getElementById('aoKids').checked,
+        active: true, lastLogin: '-', visits7d: 0, bizHits: 0, kidsHits: 0
+      };
+      try {
+        await NANGMAN.cloudUpsertOwner(owner);
+        await NANGMAN.syncPortalFromCloud();
+        closeModal();
+        renderHub();
+        NANGMAN.toast(`${owner.name} 사장님이 등록되었습니다! 지금 바로 스마트폰으로 로그인할 수 있습니다.`);
+      } catch (err) {
+        NANGMAN.toast(`등록 실패: ${err.message}`);
+      }
+    }
 
+    async function toggleOwnerFlag(id, key) {
+      const db = NANGMAN.getDB();
+      const o = db.owners.find(x => x.id === id);
+      if (!o) return;
+      o[key] = !o[key];
+      NANGMAN.saveDB(db);
+      renderHub();
+      try {
+        await NANGMAN.cloudUpsertOwner(o);
+        NANGMAN.toast(`${o.name} 사장님 권한이 실시간 반영되었습니다.`);
+      } catch (err) {
+        NANGMAN.toast(`클라우드 저장 오류: ${err.message}`);
+      }
+    }
+
+    async function removeOwner(id) {
+      if (!confirm('이 사장님 계정을 삭제하시겠습니까?')) return;
+      try {
+        await NANGMAN.cloudDeleteOwner(id);
+        await NANGMAN.syncPortalFromCloud();
+        renderHub();
+        NANGMAN.toast('사장님 계정이 삭제되었습니다.');
+      } catch (err) {
+        NANGMAN.toast(`삭제 오류: ${err.message}`);
+      }
+    }
+
+    /* ================= TAB 4: SUPPORT TICKETS ================= */
+    function renderTicketsTab(db, el) {
+      const list = db.tickets.filter(t => {
+        if (HUB.user.role === 'OWNER' && t.ownerId !== HUB.user.id && t.storeName !== HUB.user.storeName) return false;
+        if (HUB.ticketFilter !== '전체' && t.status !== HUB.ticketFilter) return false;
+        return true;
+      });
+
+      el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h3>거래선별 가입 · 접속 현황 (${STATE.statsPeriod} · ${STATE.statsApp})</h3>
-              <p>행을 클릭하면 매장별 상세 접속 요약과 권한별 보안 안내를 확인할 수 있습니다.</p>
+              <h3>🎧 1클릭 견적 · 개통 지원 요청함 (${list.length}건)</h3>
+              <p>판매점 사장님이 BIZ에서 보낸 법인폰·소호·현장 동행 요청이 실시간으로 접수됩니다.</p>
             </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>매장코드</th>
-                  <th>판매점 / 지점명</th>
-                  <th>도매 채널</th>
-                  <th>담당 마케터</th>
-                  <th>BIZ 활용</th>
-                  <th>KIDS 활용</th>
-                  <th>접속 활성도</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${owners.map(o => {
-                  const pct = Math.min(100, Math.round(((o.visits7d || 0) / 12) * 100));
-                  return `
-                    <tr style="cursor:pointer;" onclick="openStoreStatModal('${o.id}')">
-                      <td><code style="font-size:12px; color:var(--muted);">${o.storeCode}</code></td>
-                      <td><strong>${o.storeName}</strong></td>
-                      <td><span class="badge badge-blue">${o.channel}</span></td>
-                      <td>${o.marketerName}</td>
-                      <td>${o.apps.biz ? o.bizHits + '회' : '<span style="color:var(--muted-2);">미부여</span>'}</td>
-                      <td>${o.apps.kids ? o.kidsHits + '회' : '<span style="color:var(--muted-2);">미부여</span>'}</td>
-                      <td>
-                        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-                        <strong style="font-size:12px; color:var(--blue-600);">${pct}%</strong>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function buildNewsSection(db, isMobile) {
-      const u = STATE.user;
-      const list = db.news.filter(n => STATE.newsCat === '전체' || n.cat === STATE.newsCat);
-      return `
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div class="pill-row">
-            ${['전체', '중요 공지', '신규 기능', '데이터 업데이트'].map(c => `
-              <button type="button" class="filter-pill ${STATE.newsCat === c ? 'is-active' : ''}" onclick="STATE.newsCat='${c}'; renderAll();">${c}</button>
-            `).join('')}
-          </div>
-          ${u.role === 'ADMIN' ? `<button type="button" class="btn btn-primary btn-sm" onclick="openPublishNewsModal()">+ 새 소식 발행</button>` : ''}
-        </div>
-        ${list.map(n => {
-          const unread = !n.readBy.includes(u.id);
-          return `
-            <div class="news-item ${unread ? 'is-unread' : ''}" onclick="openNewsModal('${n.id}')">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="badge ${n.cat === '중요 공지' ? 'badge-blue' : 'badge-cyan'}">${n.cat}</span>
-                  ${unread ? '<span class="badge badge-amber">NEW · 미열람</span>' : '<span class="badge badge-slate">읽음</span>'}
-                </div>
-                <span style="font-size:11.5px; color:var(--muted-2);">${n.date}</span>
-              </div>
-              <strong style="display:block; font-size:${isMobile ? '14px' : '15px'}; margin-bottom:5px;">${n.title}</strong>
-              <p style="font-size:12.5px; color:var(--muted); line-height:1.55;">${n.body}</p>
+            <div class="pill-row">
+              ${['전체','접수','진행중','완료'].map(s => `
+                <button type="button" class="filter-pill ${HUB.ticketFilter===s?'is-active-blue':''}" onclick="HUB.ticketFilter='${s}'; renderHub();">${s}</button>
+              `).join('')}
             </div>
-          `;
-        }).join('')}
-      `;
-    }
-
-    function buildTicketsSection(db, isMobile) {
-      const u = STATE.user;
-      const list = getVisibleTickets(db);
-      const isMgr = u.role !== 'OWNER';
-      const stages = ['접수', '검토중', '견적제안', '개통완료'];
-
-      return `
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3>${isMgr ? '사장님 1클릭 견적·개통 지원 요청함' : '내가 보낸 마케터 지원 요청'} (${list.length}건)</h3>
-              <p>BIZ에서 사장님이 요청한 법인·소호 영업 지원 건을 실시간으로 처리합니다.</p>
-            </div>
-            ${!isMgr ? `<button type="button" class="btn btn-primary btn-sm" onclick="openApp('biz')">BIZ에서 새 요청</button>` : ''}
           </div>
           <div class="panel-body">
             ${list.length === 0
-              ? '<div style="text-align:center; padding:36px; color:var(--muted); font-size:13px;">등록된 지원 요청이 없습니다.</div>'
+              ? '<div style="text-align:center; padding:42px; color:var(--muted);">접수된 지원 요청이 없습니다.</div>'
               : list.map(t => `
                 <div class="m-card-item">
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
                     <div>
-                      <strong style="font-size:14.5px;">${t.bizName}</strong>
-                      <span class="badge badge-blue" style="margin-left:6px;">${t.type}</span>
+                      <span class="badge ${t.status==='완료'?'badge-emerald':t.status==='진행중'?'badge-blue':'badge-amber'}">${t.status}</span>
+                      <span class="badge badge-slate" style="margin-left:4px;">${t.type}</span>
+                      <strong style="margin-left:6px; font-size:15px;">${t.bizName}</strong>
                     </div>
-                    <span class="badge ${statusBadgeClass(t.status)}">${t.status}</span>
+                    <span style="font-size:11.5px; color:var(--muted);">${t.createdAt} · ${t.storeName} (${t.ownerName})</span>
                   </div>
-                  <p style="font-size:13px; color:var(--text-2); margin-bottom:8px;">${t.note}</p>
-                  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted);">
-                    <span>판매점: <strong>${t.storeName}</strong> (${t.ownerName}) · 담당: ${t.marketerName}</span>
-                    <span>${t.createdAt}</span>
-                  </div>
-                  ${isMgr ? `
-                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);">
-                      ${stages.map(st => `
-                        <button type="button" class="btn btn-xs ${t.status === st ? 'btn-primary' : 'btn-outline'}" onclick="updateTicketStatus('${t.id}','${st}')">${st}</button>
+                  <p style="font-size:13px; color:var(--text-2); margin-bottom:10px;">${t.note}</p>
+                  ${HUB.user.role !== 'OWNER' ? `
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      <span style="font-size:11.5px; color:var(--muted); margin-right:6px;">담당: ${t.marketerName}</span>
+                      ${['접수','진행중','완료'].map(st => `
+                        <button type="button" class="btn btn-xs ${t.status===st?'btn-primary':'btn-outline'}" onclick="changeTicketStatus('${t.id}','${st}')">${st}</button>
                       `).join('')}
                     </div>
                   ` : ''}
@@ -842,288 +1161,129 @@
       `;
     }
 
-    /* =====================================================================
-       MOBILE NATIVE APP RENDERER (Completely Dedicated Mobile UX)
-       ===================================================================== */
-    function renderMobileChrome(db) {
-      const u = STATE.user;
-      const isMgr = u.role !== 'OWNER';
-      const unread = getUnreadNewsCount(db);
-      document.getElementById('mHeaderSub').textContent = `${NANGMAN.roleLabel(u.role)} · ${u.name}`;
-
-      const tabs = [
-        { key: 'hub', label: '허브', icon: NANGMAN.icons.hub },
-        { key: 'news', label: '소식', icon: NANGMAN.icons.news, dot: unread > 0 },
-        { key: isMgr ? 'owners' : 'tickets', label: isMgr ? '사장님' : '지원요청', icon: isMgr ? NANGMAN.icons.users : NANGMAN.icons.headset },
-        { key: isMgr ? 'stats' : 'hub_biz', label: isMgr ? '접속현황' : 'BIZ', icon: isMgr ? NANGMAN.icons.chart : NANGMAN.icons.biz },
-        { key: 'profile', label: '내정보', icon: NANGMAN.icons.user }
-      ];
-
-      document.getElementById('mBottomNav').innerHTML = tabs.map(t => `
-        <button type="button" class="m-tab-btn ${STATE.tab === t.key ? 'is-active' : ''}"
-          onclick="${t.key === 'hub_biz' ? `openApp('biz')` : `setTab('${t.key}')`}">
-          ${t.dot ? '<span class="m-tab-dot"></span>' : ''}
-          ${t.icon}
-          <span>${t.label}</span>
-        </button>
-      `).join('');
-    }
-
-    function renderMobileMain(db) {
-      const el = document.getElementById('mMainContent');
-      const u = STATE.user;
-      const isMgr = u.role !== 'OWNER';
-      const canBiz = isMgr || u.apps?.biz;
-      const canKids = isMgr || u.apps?.kids;
-      const owners = getVisibleOwners(db);
-      const tickets = getVisibleTickets(db);
-
-      if (STATE.tab === 'hub') {
-        el.innerHTML = `
-          <div class="m-hero-card">
-            <div class="m-hero-top">
-              <span class="badge" style="background:rgba(56,189,248,0.22); color:#BAE6FD;">${u.channel}</span>
-              <span style="font-size:11px; color:#93C5FD; font-weight:700;">2027 낭만도매</span>
-            </div>
-            <h2>${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'}, 반갑습니다!</h2>
-            <p>${u.role === 'OWNER' ? u.storeName + ' 맞춤 상권 리드가 업데이트되었습니다.' : '성과는 치열하게 · 활동은 똘똘하게(AX 내재화)'}</p>
-            <div class="m-kpi-strip">
-              <div class="m-kpi-mini"><small>${isMgr ? '담당 판매점' : '주변 BIZ'}</small><strong>${isMgr ? owners.length : db.bizLeads.length}</strong></div>
-              <div class="m-kpi-mini"><small>지원 요청</small><strong>${tickets.filter(t => t.status !== '개통완료').length}건</strong></div>
-              <div class="m-kpi-mini"><small>새 소식</small><strong>${getUnreadNewsCount(db)}건</strong></div>
-            </div>
-          </div>
-
-          <div class="m-quick-scroll">
-            ${isMgr ? `<button type="button" class="m-quick-chip" onclick="openMobileAddOwnerModal()">+ 사장님 즉시 등록</button>` : ''}
-            <button type="button" class="m-quick-chip" onclick="setTab('tickets')">🎧 지원 요청함 (${tickets.length})</button>
-            <button type="button" class="m-quick-chip" onclick="setTab('news')">📢 최신 공지 (${getUnreadNewsCount(db)})</button>
-            <button type="button" class="m-quick-chip" onclick="switchViewMode('desktop')">💻 PC 버전 보기</button>
-          </div>
-
-          <div class="m-section-title">
-            <h3>서비스 바로가기</h3>
-            <span>터치 한 번으로 자동 접속</span>
-          </div>
-
-          <div class="m-app-grid">
-            <button type="button" class="m-app-tile ${canBiz ? 'is-live' : 'is-locked'}" onclick="openApp('biz')">
-              <div class="tile-head">
-                <div class="tile-icon app-icon-biz">${NANGMAN.icons.biz}</div>
-                <span class="badge ${canBiz ? 'badge-blue' : 'badge-slate'}">${canBiz ? 'LIVE' : '잠금'}</span>
-              </div>
-              <div>
-                <strong>낭만도매 BIZ</strong>
-                <p>주변 법인·소상공인 레이더 & 견적 요청</p>
-              </div>
-            </button>
-
-            <button type="button" class="m-app-tile ${canKids ? 'is-live' : 'is-locked'}" onclick="openApp('kids')">
-              <div class="tile-head">
-                <div class="tile-icon app-icon-kids">${NANGMAN.icons.kids}</div>
-                <span class="badge ${canKids ? 'badge-cyan' : 'badge-slate'}">${canKids ? 'LIVE' : '잠금'}</span>
-              </div>
-              <div>
-                <strong>낭만도매 KIDS</strong>
-                <p>예비소집일·제휴맵·네이버 경쟁력</p>
-              </div>
-            </button>
-
-            <button type="button" class="m-app-tile is-locked" onclick="NANGMAN.toast('3호 서비스 [AI 마케팅] 준비중입니다.')">
-              <div class="tile-head">
-                <div class="tile-icon app-icon-ai">${NANGMAN.icons.spark}</div>
-                <span class="badge badge-slate">3호 예정</span>
-              </div>
-              <div>
-                <strong>AI 마케팅</strong>
-                <p>플레이스·당근 홍보글 자동 생성</p>
-              </div>
-            </button>
-
-            <button type="button" class="m-app-tile is-locked" onclick="NANGMAN.toast('4호 서비스 [홈·입주 결합] 준비중입니다.')">
-              <div class="tile-head">
-                <div class="tile-icon app-icon-home">${NANGMAN.icons.home}</div>
-                <span class="badge badge-slate">4호 예정</span>
-              </div>
-              <div>
-                <strong>홈·입주 결합</strong>
-                <p>신규 입주 단지 D-Day & 결합</p>
-              </div>
-            </button>
-          </div>
-
-          <div class="m-section-title">
-            <h3>최신 낭만도매 소식</h3>
-            <span onclick="setTab('news')" style="cursor:pointer;">더보기 →</span>
-          </div>
-          ${db.news.slice(0, 2).map(n => `
-            <div class="news-item ${!n.readBy.includes(u.id) ? 'is-unread' : ''}" onclick="openNewsModal('${n.id}')">
-              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                <span class="badge badge-blue">${n.cat}</span>
-                <span style="font-size:11px; color:var(--muted-2);">${n.date}</span>
-              </div>
-              <strong style="font-size:13.5px; display:block;">${n.title}</strong>
-            </div>
-          `).join('')}
-        `;
-      } else if (STATE.tab === 'news') {
-        el.innerHTML = `<h3 style="font-size:16px; font-weight:900; margin-bottom:12px;">낭만도매 소식</h3>` + buildNewsSection(db, true);
-      } else if (STATE.tab === 'owners') {
-        el.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-            <h3 style="font-size:16px; font-weight:900;">담당 판매점 사장님 (${owners.length})</h3>
-            <button type="button" class="btn btn-primary btn-xs" onclick="openMobileAddOwnerModal()">+ 신규 등록</button>
-          </div>
-          ${owners.map(o => `
-            <div class="m-card-item">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                <div>
-                  <strong style="font-size:14.5px; display:block;">${o.storeName}</strong>
-                  <span style="font-size:12px; color:var(--muted);">${o.name} 사장님 · ${NANGMAN.maskPhone(o.phone)}</span>
-                </div>
-                <span class="badge badge-blue">${o.channel}</span>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);">
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="perm-pill ${o.apps.biz ? 'is-on-biz' : ''}" onclick="toggleOwnerApp('${o.id}','biz')">BIZ ${o.apps.biz ? 'ON' : 'OFF'}</button>
-                  <button type="button" class="perm-pill ${o.apps.kids ? 'is-on-kids' : ''}" onclick="toggleOwnerApp('${o.id}','kids')">KIDS ${o.apps.kids ? 'ON' : 'OFF'}</button>
-                </div>
-                <button type="button" class="btn btn-soft btn-xs" onclick="impersonateOwner('${o.id}')">로그인 테스트</button>
-              </div>
-            </div>
-          `).join('')}
-        `;
-      } else if (STATE.tab === 'stats') {
-        el.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="font-size:16px; font-weight:900;">통합 접속현황</h3>
-            <button type="button" class="btn btn-outline btn-xs" onclick="exportStatsCSV()">CSV 저장</button>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
-            <div class="kpi-card" style="padding:14px;"><small>등록 판매점</small><strong style="font-size:20px;">${owners.length}개점</strong></div>
-            <div class="kpi-card" style="padding:14px;"><small>최근 7일 접속</small><strong style="font-size:20px; color:var(--blue-600);">${owners.filter(o=>o.visits7d>0).length}개점</strong></div>
-          </div>
-          ${owners.map(o => {
-            const pct = Math.min(100, Math.round(((o.visits7d || 0) / 12) * 100));
-            return `
-              <div class="m-card-item" onclick="openStoreStatModal('${o.id}')" style="cursor:pointer;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                  <strong style="font-size:14px;">${o.storeName}</strong>
-                  <strong style="font-size:13px; color:var(--blue-600);">${pct}%</strong>
-                </div>
-                <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${o.channel} · BIZ ${o.bizHits}회 / KIDS ${o.kidsHits}회</div>
-                <div class="progress-bar" style="width:100%;"><div class="progress-fill" style="width:${pct}%"></div></div>
-              </div>
-            `;
-          }).join('')}
-        `;
-      } else if (STATE.tab === 'tickets') {
-        el.innerHTML = buildTicketsSection(db, true);
-      } else if (STATE.tab === 'profile') {
-        el.innerHTML = `
-          <div class="m-card-item" style="text-align:center; padding:24px 16px;">
-            <div class="avatar-circle" style="width:56px; height:56px; font-size:22px; margin:0 auto 10px;">${u.name.slice(0,1)}</div>
-            <strong style="font-size:17px; display:block;">${u.name}</strong>
-            <span class="badge badge-blue" style="margin-top:6px;">${NANGMAN.roleLabel(u.role)}</span>
-            <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">${u.storeName || u.channel}</p>
-          </div>
-          <div class="m-card-item">
-            <strong style="font-size:13.5px; display:block; margin-bottom:10px;">화면 표시 모드</strong>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="switchViewMode('mobile')">📱 모바일 버전</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="switchViewMode('desktop')">💻 데스크탑 버전</button>
-            </div>
-          </div>
-          <div class="m-card-item">
-            <strong style="font-size:13.5px; display:block; margin-bottom:6px;">앱 정보</strong>
-            <div style="font-size:12px; color:var(--muted); line-height:1.8;">
-              • 포털: 낭만도매 AX (${NANGMAN.CONFIG.VERSION})<br/>
-              • 주소: ${NANGMAN.CONFIG.SITE_URL}<br/>
-              • 카카오맵 API: ${NANGMAN.CONFIG.KAKAO_JS_KEY ? '연결됨' : '내일 연결 예정 (레이더 모드)'}
-            </div>
-          </div>
-          <button type="button" class="btn btn-outline btn-full" style="color:var(--red-600); border-color:#FECACA;" onclick="NANGMAN.logout()">로그아웃</button>
-        `;
-      }
-    }
-
-    /* =====================================================================
-       ACTIONS & MODALS
-       ===================================================================== */
-    function statusBadgeClass(st) {
-      if (st === '개통완료') return 'badge-emerald';
-      if (st === '견적제안') return 'badge-cyan';
-      if (st === '검토중') return 'badge-blue';
-      return 'badge-amber';
-    }
-
-    function handleAddOwner(e, prefix) {
-      e.preventDefault();
+    async function changeTicketStatus(id, status) {
       const db = NANGMAN.getDB();
-      const name = document.getElementById(prefix + '_addName').value.trim();
-      const dob = document.getElementById(prefix + '_addDob').value.replace(/[^0-9]/g, '');
-      const phone = document.getElementById(prefix + '_addPhone').value.trim();
-      const storeName = document.getElementById(prefix + '_addStore').value.trim();
-      const channel = document.getElementById(prefix + '_addChannel').value;
-      const address = document.getElementById(prefix + '_addAddr').value.trim() || '경기 파주시 운정신도시';
-      const permBiz = document.getElementById(prefix + '_permBiz').checked;
-      const permKids = document.getElementById(prefix + '_permKids').checked;
-
-      if (dob.length !== 6) {
-        NANGMAN.toast('생년월일은 6자리 숫자(예: 850315)로 입력해 주세요.');
-        return;
-      }
-
-      const newOwner = {
-        id: 'ow_' + Date.now(),
-        name, dob, phone, role: 'OWNER',
-        storeName,
-        storeCode: 'DM-' + Math.floor(10000 + Math.random() * 90000),
-        channel, address,
-        marketerId: STATE.user.role === 'MARKETER' ? STATE.user.id : 'mk01',
-        marketerName: STATE.user.role === 'MARKETER' ? STATE.user.name : '김도현',
-        lat: 37.7135, lng: 126.7520,
-        apps: { biz: permBiz, kids: permKids },
-        active: true, lastLogin: '방금 등록됨', visits7d: 0, bizHits: 0, kidsHits: 0
-      };
-      db.owners.unshift(newOwner);
-      NANGMAN.saveDB(db);
-      closeModal();
-      renderAll();
-      NANGMAN.toast(`${name} 사장님(${storeName})이 등록되었습니다!`);
-    }
-
-    function toggleOwnerApp(ownerId, appKey) {
-      const db = NANGMAN.getDB();
-      const o = db.owners.find(x => x.id === ownerId);
-      if (!o) return;
-      o.apps[appKey] = !o.apps[appKey];
-      NANGMAN.saveDB(db);
-      renderAll();
-      NANGMAN.toast(`${o.storeName}의 ${appKey.toUpperCase()} 권한을 ${o.apps[appKey] ? 'ON' : 'OFF'}했습니다.`);
-    }
-
-    function impersonateOwner(ownerId) {
-      const db = NANGMAN.getDB();
-      const o = db.owners.find(x => x.id === ownerId);
-      if (!o) return;
-      NANGMAN.setSession({ ...o, title: `${o.storeName} 사장님`, loginAt: NANGMAN.nowStr() });
-      STATE.user = NANGMAN.getSession();
-      STATE.tab = 'hub';
-      renderAll();
-      NANGMAN.toast(`[사장님 시점 전환] ${o.name} 사장님(${o.storeName})으로 접속했습니다.`);
-    }
-
-    function updateTicketStatus(ticketId, status) {
-      const db = NANGMAN.getDB();
-      const t = db.tickets.find(x => x.id === ticketId);
+      const t = db.tickets.find(x => x.id === id);
       if (!t) return;
       t.status = status;
       NANGMAN.saveDB(db);
-      renderAll();
-      NANGMAN.toast(`[${t.bizName}] 지원 상태를 '${status}'(으)로 변경했습니다.`);
+      renderHub();
+      try {
+        await NANGMAN.cloudUpdateTicketStatus(id, status);
+        NANGMAN.toast(`요청 상태가 [${status}]로 클라우드 저장되었습니다.`);
+      } catch (err) {
+        NANGMAN.toast(`상태 업데이트 오류: ${err.message}`);
+      }
     }
 
+    /* ================= TAB 5: STATS ================= */
+    function renderStatsTab(db, el) {
+      const totalBizHits = db.owners.reduce((s, o) => s + (o.bizHits || 0), 0);
+      const totalKidsHits = db.owners.reduce((s, o) => s + (o.kidsHits || 0), 0);
+      const totalVisits = db.owners.reduce((s, o) => s + (o.visits7d || 0), 0);
+
+      el.innerHTML = `
+        <div class="kpi-4">
+          <div class="kpi-card"><small>전체 등록 사장님</small><strong>${db.owners.length}명</strong></div>
+          <div class="kpi-card"><small>최근 7일 누적 로그인</small><strong style="color:var(--blue-600);">${totalVisits}회</strong></div>
+          <div class="kpi-card"><small>BIZ 진입 횟수</small><strong style="color:var(--indigo-600);">${totalBizHits}회</strong></div>
+          <div class="kpi-card"><small>KIDS 진입 횟수</small><strong style="color:var(--cyan-600);">${totalKidsHits}회</strong></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>📊 판매점 사장님별 실시간 접속 · 활용 현황</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportOwnerStatsCSV()">CSV 다운로드</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>판매점</th><th>사장님</th><th>채널 · 마케터</th><th>7일 로그인</th><th>BIZ 활용</th><th>KIDS 활용</th><th>최근 접속일시</th></tr></thead>
+              <tbody>
+                ${db.owners.map(o => `
+                  <tr>
+                    <td><strong>${o.storeName}</strong></td>
+                    <td>${o.name}</td>
+                    <td>${o.channel} · ${o.marketerName}</td>
+                    <td><strong style="color:var(--blue-600);">${o.visits7d || 0}회</strong></td>
+                    <td>${o.bizHits || 0}회</td>
+                    <td>${o.kidsHits || 0}회</td>
+                    <td style="font-size:12px; color:var(--muted);">${o.lastLogin || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportOwnerStatsCSV() {
+      const db = NANGMAN.getDB();
+      const rows = db.owners.map(o => [o.storeCode, o.storeName, o.name, o.channel, o.marketerName, o.visits7d, o.bizHits, o.kidsHits, o.lastLogin]);
+      NANGMAN.exportCSV('낭만도매_통합접속현황.csv', ['코드','판매점','사장님','채널','마케터','7일접속','BIZ진입','KIDS진입','최근접속'], rows);
+    }
+
+    /* ================= TAB 6: NEWS ================= */
+    function renderNewsTab(db, el) {
+      el.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>📢 낭만도매 통합 공지 · 소식</h3><p>발행된 공지는 Supabase DB를 통해 전국 모든 사용자 화면에 즉시 표시됩니다.</p></div>
+            ${HUB.user.role === 'ADMIN' ? `<button type="button" class="btn btn-primary btn-sm" onclick="openHubNewsModal()">+ 공지 발행</button>` : ''}
+          </div>
+          <div class="panel-body">
+            ${db.news.map(n => `
+              <div class="m-card-item">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                  <div><span class="badge badge-blue">${n.category}</span> <span class="badge badge-slate">${n.appScope || 'ALL'}</span></div>
+                  <span style="font-size:11.5px; color:var(--muted-2);">${n.createdAt}</span>
+                </div>
+                <strong style="display:block; font-size:15px; margin-bottom:4px;">${n.title}</strong>
+                <p style="font-size:13px; color:var(--text-2); line-height:1.6;">${n.body}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openHubNewsModal() {
+      openModal(`
+        <div class="modal-head"><h3>전국 도매 공지 발행</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <form onsubmit="publishHubNews(event)">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>적용 대상</label><select class="input input-sm" id="hnScope"><option value="ALL">전체 (허브+BIZ+KIDS)</option><option value="BIZ">BIZ 전용</option><option value="KIDS">KIDS 전용</option></select></div>
+            <div class="field"><label>분류</label><select class="input input-sm" id="hnCat"><option>중요 공지</option><option>신규 기능</option><option>영업 안내</option><option>데이터 업데이트</option></select></div>
+          </div>
+          <div class="field"><label>제목 *</label><input class="input input-sm" id="hnTitle" required /></div>
+          <div class="field"><label>내용 *</label><textarea class="input" id="hnBody" rows="4" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-full">☁️ 즉시 발행</button>
+        </form>
+      `);
+    }
+
+    async function publishHubNews(e) {
+      e.preventDefault();
+      const item = {
+        id: 'nw_' + Date.now(),
+        appScope: document.getElementById('hnScope').value,
+        category: document.getElementById('hnCat').value,
+        title: document.getElementById('hnTitle').value.trim(),
+        body: document.getElementById('hnBody').value.trim(),
+        readBy: [HUB.user.id],
+        createdAt: NANGMAN.nowStr()
+      };
+      try {
+        await NANGMAN.cloudAddNews(item);
+        await NANGMAN.syncPortalFromCloud();
+        closeModal();
+        renderHub();
+        NANGMAN.toast('전국 공지가 Supabase에 발행되었습니다.');
+      } catch (err) {
+        NANGMAN.toast(`발행 오류: ${err.message}`);
+      }
+    }
+
+    /* ================= MODALS ================= */
     function openModal(html) {
       document.getElementById('modalBox').innerHTML = html;
       document.getElementById('modalHost').classList.remove('hidden');
@@ -1132,161 +1292,18 @@
       document.getElementById('modalHost').classList.add('hidden');
     }
 
-    function openNewsModal(newsId) {
-      const db = NANGMAN.getDB();
-      const n = db.news.find(x => x.id === newsId);
-      if (!n) return;
-      if (!n.readBy.includes(STATE.user.id)) {
-        n.readBy.push(STATE.user.id);
-        NANGMAN.saveDB(db);
-        renderAll();
-      }
+    function openRoleSwitchModal() {
       openModal(`
-        <div class="modal-head">
-          <span class="badge badge-blue">${n.cat} · ${n.date}</span>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <h3 style="font-size:18px; font-weight:900; margin-bottom:12px;">${n.title}</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.75; margin-bottom:20px;">${n.body}</p>
-        <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">확인했습니다</button>
-      `);
-    }
-
-    function openPublishNewsModal() {
-      openModal(`
-        <div class="modal-head">
-          <h3>새 낭만도매 소식 발행</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <form onsubmit="publishNews(event)">
-          <div class="field">
-            <label>카테고리</label>
-            <select class="input input-sm" id="pubCat">
-              <option value="중요 공지">중요 공지</option>
-              <option value="신규 기능">신규 기능</option>
-              <option value="데이터 업데이트">데이터 업데이트</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>제목</label>
-            <input class="input input-sm" id="pubTitle" placeholder="공지 제목 입력" required />
-          </div>
-          <div class="field">
-            <label>내용</label>
-            <textarea class="input" id="pubBody" rows="4" placeholder="전국 마케터·판매점 사장님께 전달할 내용" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary btn-full">전국 포털에 즉시 발행</button>
-        </form>
-      `);
-    }
-
-    function publishNews(e) {
-      e.preventDefault();
-      const db = NANGMAN.getDB();
-      db.news.unshift({
-        id: 'n_' + Date.now(),
-        cat: document.getElementById('pubCat').value,
-        title: document.getElementById('pubTitle').value.trim(),
-        body: document.getElementById('pubBody').value.trim(),
-        date: NANGMAN.nowStr().slice(0, 10),
-        readBy: [STATE.user.id]
-      });
-      NANGMAN.saveDB(db);
-      closeModal();
-      renderAll();
-      NANGMAN.toast('새 소식이 발행되었습니다!');
-    }
-
-    function openMobileAddOwnerModal() {
-      openModal(`
-        <div class="modal-head">
-          <h3>신규 판매점 사장님 등록</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <form onsubmit="handleAddOwner(event, 'm')">
-          <div class="field"><label>사장님 성함 *</label><input class="input input-sm" id="m_addName" placeholder="예: 김철수" required /></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="field"><label>생년월일 6자리 *</label><input class="input input-sm" id="m_addDob" maxlength="6" placeholder="850315" required /></div>
-            <div class="field"><label>전화번호 *</label><input class="input input-sm" id="m_addPhone" placeholder="010-1234-5678" required /></div>
-          </div>
-          <div class="field"><label>판매점명 *</label><input class="input input-sm" id="m_addStore" placeholder="예: 운정 로열모바일" required /></div>
-          <div class="field">
-            <label>소속 채널</label>
-            <select class="input input-sm" id="m_addChannel">
-              <option value="수도권 판매점">수도권 판매점</option>
-              <option value="영남권 판매점">영남권 판매점</option>
-              <option value="대형유통(이마트·삼성)">대형유통(이마트·삼성)</option>
-              <option value="집단상가">집단상가</option>
-            </select>
-          </div>
-          <div class="field"><label>매장 주소</label><input class="input input-sm" id="m_addAddr" placeholder="주소 입력" /></div>
-          <div style="display:flex; gap:14px; margin-bottom:14px;">
-            <label style="font-size:13px;"><input type="checkbox" id="m_permBiz" checked /> BIZ 허용</label>
-            <label style="font-size:13px;"><input type="checkbox" id="m_permKids" checked /> KIDS 허용</label>
-          </div>
-          <button type="submit" class="btn btn-primary btn-full">등록 완료</button>
-        </form>
-      `);
-    }
-
-    function openStoreStatModal(ownerId) {
-      const db = NANGMAN.getDB();
-      const o = db.owners.find(x => x.id === ownerId);
-      if (!o) return;
-      openModal(`
-        <div class="modal-head">
-          <h3>${o.storeName} (${o.storeCode})</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
-          <div class="kpi-card" style="padding:12px;"><small>최근 7일 접속</small><strong style="font-size:18px;">${o.visits7d}회</strong></div>
-          <div class="kpi-card" style="padding:12px;"><small>BIZ 조회</small><strong style="font-size:18px; color:var(--blue-600);">${o.bizHits}건</strong></div>
-          <div class="kpi-card" style="padding:12px;"><small>KIDS 조회</small><strong style="font-size:18px; color:var(--cyan-600);">${o.kidsHits}건</strong></div>
-        </div>
-        <div style="padding:12px 14px; border-radius:12px; background:#F8FAFC; border:1px solid var(--line); font-size:12.5px; color:var(--muted); margin-bottom:16px;">
-          <strong>권한별 개인정보 보호:</strong> 생년월일·연락처 원본은 총괄 관리자 및 담당 마케터(${o.marketerName})에게만 제한적으로 관리됩니다.
-        </div>
-        <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">닫기</button>
-      `);
-    }
-
-    function openRoleSwitcherModal() {
-      const db = NANGMAN.getDB();
-      openModal(`
-        <div class="modal-head">
-          <h3>테스트용 권한 빠른 전환</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
+        <div class="modal-head"><h3>빠른 권한 전환 (검수용)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;" onclick="doQuickLogin('ADMIN'); closeModal();">
-            <span><strong>총괄 관리자</strong> · 정기선 CM</span><span class="badge badge-navy">ADMIN</span>
-          </button>
-          <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;" onclick="doQuickLogin('MARKETER'); closeModal();">
-            <span><strong>채널 마케터</strong> · 김도현 (수도권 판매점)</span><span class="badge badge-blue">MARKETER</span>
-          </button>
-          ${db.owners.slice(0, 4).map(o => `
-            <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;" onclick="impersonateOwner('${o.id}'); closeModal();">
-              <span><strong>${o.name} 사장님</strong> · ${o.storeName}</span>
-              <span class="badge badge-cyan">${o.apps.biz ? 'BIZ' : ''}${o.apps.biz && o.apps.kids ? '+' : ''}${o.apps.kids ? 'KIDS' : ''}</span>
-            </button>
-          `).join('')}
+          <button type="button" class="btn btn-outline btn-full" onclick="closeModal(); demoEnter('ADMIN');">👑 총괄 관리자 (전국 관제 · 엑셀 업로드 · 전체 권한)</button>
+          <button type="button" class="btn btn-outline btn-full" onclick="closeModal(); demoEnter('MARKETER');">🧭 채널 마케터 (담당 거래선 · 사장님 등록 · 지원 처리)</button>
+          <button type="button" class="btn btn-outline btn-full" onclick="closeModal(); demoEnter('OWNER');">🏬 판매점 사장님 (본인 매장 전용 · 관리 메뉴 숨김)</button>
         </div>
       `);
     }
 
-    function exportOwnersCSV() {
-      const db = NANGMAN.getDB();
-      const rows = getVisibleOwners(db).map(o => [o.storeCode, o.storeName, o.channel, o.name, NANGMAN.maskDob(o.dob), NANGMAN.maskPhone(o.phone), o.marketerName, o.apps.biz?'ON':'OFF', o.apps.kids?'ON':'OFF', o.lastLogin]);
-      NANGMAN.exportCSV('낭만도매_판매점계정.csv', ['코드','매장명','채널','사장님','생년월일','연락처','담당마케터','BIZ권한','KIDS권한','최근접속'], rows);
-    }
-
-    function exportStatsCSV() {
-      const db = NANGMAN.getDB();
-      const rows = getVisibleOwners(db).map(o => [o.storeCode, o.storeName, o.channel, o.marketerName, o.visits7d, o.bizHits, o.kidsHits]);
-      NANGMAN.exportCSV('낭만도매_접속현황.csv', ['코드','매장명','채널','담당마케터','7일접속수','BIZ조회','KIDS조회'], rows);
-    }
-
-    init();
+    boot();
   </script>
 </body>
 </html>

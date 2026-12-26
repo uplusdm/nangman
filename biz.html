@@ -578,10 +578,9 @@
       return s;
     }
 
-    function initApp() {
+    async function initApp() {
       if (!user) return;
-      const ext = getExt();
-      // Sync base store for OWNER
+      let ext = getExt();
       if (user.role === 'OWNER' && user.storeCode) {
         const match = ext.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
         if (match) APP.baseStoreCode = match.code;
@@ -591,6 +590,21 @@
       document.getElementById('pcUserChannel').textContent = user.channel || NANGMAN.roleLabel(user.role);
 
       renderAll();
+
+      // Real-time Supabase Cloud Sync
+      if (NANGMAN.syncBizFromCloud) {
+        const res = await NANGMAN.syncBizFromCloud(ext);
+        if (res.ok) {
+          saveExt(res.ext);
+          if (user.role === 'OWNER' && user.storeCode) {
+            const match = res.ext.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
+            if (match) APP.baseStoreCode = match.code;
+          } else if (!res.ext.stores.some(s => s.code === APP.baseStoreCode) && res.ext.stores[0]) {
+            APP.baseStoreCode = res.ext.stores[0].code;
+          }
+          renderAll();
+        }
+      }
     }
 
     function setMenu(m) {
@@ -1085,6 +1099,7 @@
         };
         ext.leads.unshift(item);
         saveExt(ext);
+        if (NANGMAN.cloudUpsertBizLead) NANGMAN.cloudUpsertBizLead(item).catch(() => {});
         APP.regTab = 'list';
         APP.detail = { kind: 'lead', id: item.id };
         renderAll();
@@ -1697,6 +1712,7 @@
       if (!l) return;
       l.fav = !l.fav;
       saveExt(ext);
+      if (NANGMAN.cloudUpsertBizLead) NANGMAN.cloudUpsertBizLead(l).catch(() => {});
       renderAll();
       NANGMAN.toast(l.fav ? `${l.name}을(를) 관심 BIZ에 저장했습니다.` : '관심 BIZ에서 해제했습니다.');
     }
@@ -1709,9 +1725,12 @@
       const method = document.getElementById('actMethod').value;
       const nextDate = document.getElementById('actNextDate').value;
       const note = document.getElementById('actNote').value.trim();
-      l.logs.unshift({ id: 'lg_' + Date.now(), date: NANGMAN.nowStr(), method, writer: user.name, note });
+      const newLog = { id: 'lg_' + Date.now(), date: NANGMAN.nowStr(), method, writer: user.name, note };
+      l.logs.unshift(newLog);
       if (nextDate) l.nextDate = nextDate;
       saveExt(ext);
+      if (NANGMAN.cloudUpsertBizLead) NANGMAN.cloudUpsertBizLead(l).catch(() => {});
+      if (NANGMAN.cloudAddBizLog) NANGMAN.cloudAddBizLog(l.id, newLog).catch(() => {});
       renderAll();
       NANGMAN.toast('영업활동이 기록되어 소규모법인 영업관리에 즉시 반영되었습니다!');
     }
@@ -1781,9 +1800,10 @@
         phone: document.getElementById('kmPhone').value.trim()
       };
       saveExt(ext);
+      if (NANGMAN.cloudUpsertBizLead) NANGMAN.cloudUpsertBizLead(l).catch(() => {});
       closeModal();
       renderAll();
-      NANGMAN.toast('의사결정자(키맨) 정보가 저장되었습니다.');
+      NANGMAN.toast('의사결정자(키맨) 정보가 클라우드에 저장되었습니다.');
     }
 
     function openSupportModal(leadId) {
@@ -1816,7 +1836,7 @@
       e.preventDefault();
       const db = NANGMAN.getDB();
       const base = getBaseStore(getExt());
-      db.tickets.unshift({
+      const newTicket = {
         id: 'tk_' + Date.now(),
         ownerId: user.id,
         ownerName: user.name,
@@ -1829,8 +1849,10 @@
         note: document.getElementById('supNote').value.trim(),
         status: '접수',
         createdAt: NANGMAN.nowStr()
-      });
+      };
+      db.tickets.unshift(newTicket);
       NANGMAN.saveDB(db);
+      if (NANGMAN.cloudAddTicket) NANGMAN.cloudAddTicket(newTicket).catch(() => {});
       closeModal();
       NANGMAN.toast('지원 요청이 전송되었습니다! 포털 허브의 [지원 요청함]에서 바로 확인됩니다.');
     }
