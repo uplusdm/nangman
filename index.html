@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v5.2 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
+  <title>낭만도매 AX v5.3 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -11,7 +11,7 @@
   <style>
 
     /* ========================================================================
-       v5.2 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.3 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -284,7 +284,7 @@
 
 
 
-    /* ================= v5.2 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.3 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -491,6 +491,203 @@
       .launch-card { min-height: 144px; padding: 16px 18px; border-radius: 18px; }
       .kpi-4 { grid-template-columns: repeat(2, 1fr); }
     }
+  
+    /* ================= v5.3 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
+    .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
+    .m-tab-btn .nm-svg { width: 17px; height: 17px; margin-bottom: 1px; }
+
+    @keyframes nmLiquidFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes nmGlassShimmer {
+      0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      18%  { opacity: 0.85; }
+      42%  { transform: translateX(170%) skewX(-24deg); opacity: 0; }
+      100% { transform: translateX(170%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes nmRippleDrift {
+      0%, 100% { transform: translate(-18%, -14%) scale(1); }
+      50%      { transform: translate(16%, 12%) scale(1.16); }
+    }
+
+    /* Brand Logo — Compact Liquid Glass Squircle */
+    .nm-brand-logo {
+      position: relative; overflow: hidden;
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 12px; letter-spacing: -0.04em; color: #fff;
+      border: 1px solid rgba(255,255,255,0.34);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.32), inset 0 1px 1.5px rgba(255,255,255,0.55), inset 0 -2px 5px rgba(0,0,0,0.28);
+      background-size: 220% 220%;
+      animation: nmLiquidFlow 7s ease-in-out infinite;
+    }
+    .nm-brand-logo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.04) 48%, transparent 60%);
+      pointer-events: none;
+    }
+    .nm-brand-logo.logo-hub  { background-image: linear-gradient(135deg, #2563EB, #38BDF8, #4F46E5); }
+    .nm-brand-logo.logo-biz  { background-image: linear-gradient(135deg, #0D9488, #2563EB, #1E3A8A); }
+    .nm-brand-logo.logo-town { background-image: linear-gradient(135deg, #059669, #34D399, #0D9488); }
+    .nm-brand-logo.logo-kids { background-image: linear-gradient(135deg, #0284C7, #38BDF8, #6366F1); }
+
+    /* Compact 4-Column Liquid Glass App Switcher (EXACT 256px SIDEBAR FIT) */
+    .nm-app-switcher {
+      position: relative;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .nm-app-pill {
+      position: static;
+      height: 54px;
+      border-radius: 14px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-decoration: none;
+      display: block;
+      perspective: 400px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nm-glass-face {
+      position: relative;
+      overflow: hidden;
+      width: 100%; height: 100%;
+      border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      color: rgba(241, 245, 249, 0.9);
+      background: rgba(255, 255, 255, 0.075);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.34),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.34);
+      transition: transform .22s cubic-bezier(.22, 1.35, .36, 1), box-shadow .22s ease, border-color .22s ease, background .25s ease;
+    }
+    /* Liquid Water/Aurora Layer inside Glass Block */
+    .nm-glass-face::before {
+      content: '';
+      position: absolute; inset: -35%;
+      background: radial-gradient(circle at 30% 25%, var(--g-c1, rgba(96,165,250,0.45)), transparent 55%),
+                  radial-gradient(circle at 75% 80%, var(--g-c2, rgba(56,189,248,0.38)), transparent 58%);
+      opacity: 0.42;
+      filter: blur(8px);
+      animation: nmRippleDrift 6.5s ease-in-out infinite;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    /* Specular Glass Shimmer Glint Sweep */
+    .nm-glass-face::after {
+      content: '';
+      position: absolute; top: -15%; bottom: -15%; left: 0; width: 52%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.48) 50%, transparent 100%);
+      transform: translateX(-140%) skewX(-24deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .nm-glass-face .nm-g-ko {
+      position: relative; z-index: 2;
+      font-size: 13px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15;
+      color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.38);
+    }
+    .nm-glass-face .nm-g-en {
+      position: relative; z-index: 2;
+      font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+      color: rgba(226, 232, 240, 0.72);
+    }
+
+    /* Distinct Liquid Color Identity per Pill */
+    .nm-app-pill[data-key="hub"]  .nm-glass-face { --g-c1: rgba(59,130,246,0.68); --g-c2: rgba(56,189,248,0.55); --g-glow: rgba(59,130,246,0.52); }
+    .nm-app-pill[data-key="biz"]  .nm-glass-face { --g-c1: rgba(20,184,166,0.62); --g-c2: rgba(79,70,229,0.58); --g-glow: rgba(45,212,191,0.46); }
+    .nm-app-pill[data-key="town"] .nm-glass-face { --g-c1: rgba(16,185,129,0.66); --g-c2: rgba(245,158,11,0.42); --g-glow: rgba(16,185,129,0.50); }
+    .nm-app-pill[data-key="kids"] .nm-glass-face { --g-c1: rgba(14,165,233,0.72); --g-c2: rgba(168,85,247,0.50); --g-glow: rgba(56,189,248,0.54); }
+
+    /* HOVER — Lifts out with Liquid Glow + Instant Glint Sweep */
+    .nm-app-pill:hover .nm-glass-face {
+      transform: translateY(-3px) scale(1.045);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 10px 22px -4px var(--g-glow, rgba(59,130,246,0.5)),
+        0 0 0 1px rgba(255,255,255,0.22),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.62),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .nm-app-pill:hover .nm-glass-face::before { opacity: 0.92; }
+    .nm-app-pill:hover .nm-glass-face::after {
+      animation: nmGlassShimmer 1.35s cubic-bezier(.22,1,.36,1) 1;
+    }
+
+    /* ACTIVE / PRESS — Physically Sinks Inward Like Real Crystal Key! */
+    .nm-app-pill:active .nm-glass-face {
+      transform: translateY(1.5px) scale(0.93) !important;
+      box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.45),
+        inset 0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.25) !important;
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+
+    /* CURRENT ACTIVE PAGE PILL — Flowing Liquid Gradient + Periodic Sparkle Sweep */
+    .nm-app-pill.is-cur-hub  .nm-glass-face {
+      background: linear-gradient(135deg, rgba(37,99,235,0.78), rgba(14,165,233,0.68), rgba(79,70,229,0.78));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(147,197,253,0.75);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.52), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-biz  .nm-glass-face {
+      background: linear-gradient(135deg, rgba(13,148,136,0.76), rgba(37,99,235,0.74), rgba(67,56,202,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(94,234,212,0.72);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-town .nm-glass-face {
+      background: linear-gradient(135deg, rgba(5,150,105,0.80), rgba(16,185,129,0.70), rgba(13,148,136,0.82));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(110,231,183,0.78);
+      box-shadow: 0 8px 20px rgba(16,185,129,0.50), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(6,78,59,0.35);
+    }
+    .nm-app-pill.is-cur-kids .nm-glass-face {
+      background: linear-gradient(135deg, rgba(2,132,199,0.80), rgba(56,189,248,0.72), rgba(99,102,241,0.76));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(125,211,252,0.82);
+      box-shadow: 0 8px 20px rgba(14,165,233,0.52), inset 0 1.5px 2px rgba(255,255,255,0.68), inset 0 -2px 6px rgba(7,36,62,0.32);
+    }
+    .nm-app-pill[class*="is-cur-"] .nm-glass-face::before { opacity: 0.85; }
+    .nm-app-pill[class*="is-cur-"] .nm-glass-face::after {
+      animation: nmGlassShimmer 4.8s ease-in-out infinite;
+    }
+    .nm-app-pill[class*="is-cur-"] .nm-g-en { color: rgba(255,255,255,0.92); }
+
+    /* Mobile 4-App Bar — Matching Tactile Liquid Glass Pills */
+    .nm-m-app-btn {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 7px 4px; border-radius: 12px;
+      background: rgba(241, 245, 249, 0.92); color: #334155;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.85), 0 2px 5px rgba(15,23,42,0.05);
+      transition: transform .15s cubic-bezier(.22,1.35,.36,1), box-shadow .15s;
+    }
+    .nm-m-app-btn:active { transform: scale(0.92); box-shadow: inset 0 3px 6px rgba(15,23,42,0.18); }
+    .nm-m-app-btn.is-cur-hub  { background: linear-gradient(135deg, #2563EB, #0EA5E9); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #60A5FA; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-biz  { background: linear-gradient(135deg, #0D9488, #2563EB); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #5EEAD4; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-town { background: linear-gradient(135deg, #059669, #10B981); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #6EE7B7; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-kids { background: linear-gradient(135deg, #0284C7, #38BDF8); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #7DD3FC; color: #fff; box-shadow: 0 4px 12px rgba(14,165,233,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn[class*="is-cur-"]::after {
+      content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+      animation: nmGlassShimmer 4.8s ease-in-out infinite; pointer-events: none;
+    }
+
+    /* Clean Enterprise Topbar Buttons Alignment */
+    .view-toggle-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .admin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
   </style>
 </head>
 <body class="theme-hub">
@@ -498,7 +695,7 @@
   <section id="inviteView" class="nm-login-wrap hidden">
     <div style="width:100%; max-width:480px; background:#fff; border-radius:26px; padding:30px 28px; box-shadow:0 24px 64px rgba(4,10,28,0.5);">
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
-        <div class="nm-login-logo" style="width:40px; height:40px; font-size:15px;">NM</div>
+        <div class="nm-login-logo" style="width:40px; height:40px; font-size:13px;">낭만</div>
         <div>
           <strong style="display:block; font-size:18px; font-weight:900;">낭만도매 사장님 간편 가입 신청</strong>
           <span style="font-size:12px; color:var(--blue-600); font-weight:700;" id="invStoreBadge">초대 매장 확인 중...</span>
@@ -524,9 +721,9 @@
         <div>
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
             <div style="display:flex; align-items:center; gap:11px;">
-              <div class="nm-login-logo">NM</div>
+              <div class="nm-login-logo" style="font-size:14px;">낭만</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.2</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.3</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 포털</span>
               </div>
             </div>
@@ -592,13 +789,13 @@
       <aside class="nm-sidebar side-hub">
         <div class="nm-side-head">
           <a href="./index.html" class="nm-brand-row">
-            <div class="nm-brand-logo logo-hub">NM</div>
+            <div class="nm-brand-logo logo-hub">낭만</div>
             <div class="nm-brand-text">
               <strong>낭만도매 AX</strong>
-              <span>통합 관제 허브 · v5.2</span>
+              <span>통합 관제 허브 · v5.3</span>
             </div>
           </a>
-          <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" aria-label="포털 허브 (통합 홈)"><span class="nm-ic">🏠</span><span>허브</span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" aria-label="BIZ (소규모법인)"><span class="nm-ic">🎯</span><span>BIZ</span><span class="nm-tip"><b>BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" aria-label="TOWN (소호 · 입주)"><span class="nm-ic">🏘️</span><span>TOWN</span><span class="nm-tip"><b>TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" aria-label="KIDS (초등 · 제휴)"><span class="nm-ic">🎓</span><span>KIDS</span><span class="nm-tip"><b>KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
+          <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
         </div>
 
         <nav class="nm-nav" id="hubSidebarNav"></nav>
@@ -618,19 +815,19 @@
       <div class="nm-main">
         <header class="nm-m-header">
           <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-            <div class="nm-brand-logo logo-hub" style="width:28px; height:28px; font-size:11px; border-radius:8px;">NM</div>
+            <div class="nm-brand-logo logo-hub" style="width:30px; height:30px; font-size:10px; border-radius:9px;">낭만</div>
             <strong style="font-size:14.5px; font-weight:900; white-space:nowrap;">낭만도매</strong>
             <span id="mCloudDot" class="cloud-dot online"></span>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <button type="button" class="nm-m-help-btn" onclick="openEasyAppGuideModal()" title="메뉴 안내">?</button>
-            <button type="button" id="mAdminBtn" class="hidden" onclick="setHubTab('admin')" style="padding:4px 8px; border-radius:8px; background:#2563EB; color:#fff; font-size:11px; font-weight:800;">⚙️관리</button>
-            <button type="button" class="nm-m-pc-btn" onclick="applyViewMode(false)">🖥️ PC보기</button>
+            <button type="button" id="mAdminBtn" class="hidden" onclick="setHubTab('admin')" style="display:inline-flex;align-items:center;gap:3px;padding:4px 8px; border-radius:8px; background:#2563EB; color:#fff; font-size:11px; font-weight:800;"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 관리</button>
+            <button type="button" class="nm-m-pc-btn" onclick="applyViewMode(false)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> PC보기</button>
             <button type="button" class="nm-m-logout-btn" onclick="NANGMAN.confirmLogout()">로그아웃</button>
           </div>
         </header>
 
-        <div class="nm-m-appbar" id="nmMobileAppbar"><a href="./index.html" class="nm-m-app-btn is-cur-hub" data-app-tip="🏠 포털 허브: 오늘의 할 일, 사장님 초대·승인, 마케터 도움 요청함을 봅니다."><strong>🏠 허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn" data-app-tip="🎯 BIZ (소규모법인): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>🎯 BIZ</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="🏘️ TOWN (소호·입주): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>🏘️ TOWN</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="🎓 KIDS (초등·제휴): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>🎓 KIDS</strong><small>초등·제휴</small></a></div>
+        <div class="nm-m-appbar" id="nmMobileAppbar"><a href="./index.html" class="nm-m-app-btn is-cur-hub" data-app-tip="허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다."><strong>허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn" data-app-tip="법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>법인</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>타운</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>키즈</strong><small>초등·제휴</small></a></div>
 
         <header class="nm-topbar">
           <div class="nm-topbar-left">
@@ -640,14 +837,14 @@
             </button>
           </div>
           <div class="nm-topbar-right">
-            <button type="button" id="topAdminConsoleBtn" class="btn-admin-console hidden" onclick="setHubTab('admin')">⚙️ 관리자 센터</button>
-            <button type="button" class="btn-help-circle" onclick="openEasyAppGuideModal()">? 메뉴안내</button>
+            <button type="button" id="topAdminConsoleBtn" class="btn-admin-console hidden" onclick="setHubTab('admin')"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 관리자 센터</button>
+            <button type="button" class="btn-help-circle" onclick="openEasyAppGuideModal()"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 메뉴안내</button>
             <div class="view-toggle-group">
-              <button type="button" id="btnDeskMode" class="view-toggle-btn is-active" onclick="applyViewMode(false)">🖥️ PC</button>
-              <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="applyViewMode(true)">📱 모바일</button>
+              <button type="button" id="btnDeskMode" class="view-toggle-btn is-active" onclick="applyViewMode(false)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> PC</button>
+              <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="applyViewMode(true)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> 모바일</button>
             </div>
             <button type="button" id="topRoleSwitchBtn" class="btn btn-outline btn-xs" onclick="openRoleSwitchModal()">권한 전환</button>
-            <button type="button" class="btn-logout-top" onclick="NANGMAN.confirmLogout()">🚪 로그아웃</button>
+            <button type="button" class="btn-logout-top" onclick="NANGMAN.confirmLogout()"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> 로그아웃</button>
           </div>
         </header>
 
@@ -694,7 +891,7 @@
     };
 
 
-    /* ================= SHARED v5.2 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.3 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1052,30 +1249,30 @@
 
       const items = role === 'OWNER'
         ? [
-            { key: 'home', icon: '🏠', label: '오늘 할 일 홈' },
-            { key: 'tickets', icon: '🆘', label: '마케터 도움 요청함', tag: pendingTickets || '' },
-            { key: 'global', icon: '🌏', label: '외국인 6개 국어 카드' },
-            { key: 'resources', icon: '📁', label: '영업자료 · 공지' }
+            { key: 'home', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>', label: '오늘 할 일 홈' },
+            { key: 'tickets', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>', label: '마케터 도움 요청함', tag: pendingTickets || '' },
+            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '외국인 6개 국어 카드' },
+            { key: 'resources', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>', label: '영업자료 · 공지' }
           ]
         : [
-            { key: 'home', icon: '🏠', label: role === 'ADMIN' ? '전국 관제 홈' : '오늘 마케터 홈' },
-            { key: 'owners', icon: '📩', label: '사장님 초대 · 승인', tag: pendingReqs || '', alert: pendingReqs > 0 },
-            { key: 'tickets', icon: '🆘', label: '사장님 도움 요청함', tag: pendingTickets || '', alert: pendingTickets > 0 },
-            { key: 'global', icon: '🌏', label: '외국인 6개 국어 카드' },
-            { key: 'stats', icon: '📊', label: '접속 · 활동 통계' },
-            { key: 'resources', icon: '📁', label: '영업자료 · 공지' }
+            { key: 'home', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>', label: role === 'ADMIN' ? '전국 관제 홈' : '오늘 마케터 홈' },
+            { key: 'owners', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>', label: '사장님 초대 · 승인', tag: pendingReqs || '', alert: pendingReqs > 0 },
+            { key: 'tickets', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>', label: '사장님 도움 요청함', tag: pendingTickets || '', alert: pendingTickets > 0 },
+            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '외국인 6개 국어 카드' },
+            { key: 'stats', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>', label: '접속 · 활동 통계' },
+            { key: 'resources', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>', label: '영업자료 · 공지' }
           ];
 
       document.getElementById('hubSidebarNav').innerHTML = items.map(it => `
         <button type="button" class="nm-nav-btn ${HUB.tab===it.key?'is-active':''}" onclick="setHubTab('${it.key}')">
-          <span style="width:20px; text-align:center;">${it.icon}</span>
+          <span style="width:20px; display:inline-flex; justify-content:center;">${it.icon}</span>
           <span>${it.label}</span>
           ${it.tag ? `<span class="nm-nav-badge ${it.alert?'is-hot':''}">${it.tag}</span>` : ''}
         </button>
       `).join('') + (role === 'ADMIN' ? `
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
           <button type="button" class="nm-nav-btn ${HUB.tab==='admin'?'is-active':''}" style="background:${HUB.tab==='admin'?'':'rgba(56,189,248,0.12)'}; border:1px solid rgba(56,189,248,0.28);" onclick="setHubTab('admin')">
-            <span style="width:20px; text-align:center;">⚙️</span>
+            <span style="width:20px; display:inline-flex; justify-content:center;"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
             <span>관리자 센터</span>
             <span class="nm-nav-badge">${db.stores.length}</span>
           </button>
@@ -1089,19 +1286,19 @@
       mbEl.style.gridTemplateColumns = `repeat(${mTabs.length}, 1fr)`;
       mbEl.innerHTML = mTabs.map(t => `
         <button type="button" class="m-tab-btn ${HUB.tab===t.key?'is-active':''}" onclick="setHubTab('${t.key}')">
-          <span style="font-size:15px;">${t.icon}</span>
+          <span style="display:inline-flex; align-items:center; justify-content:center;">${t.icon}</span>
           <span>${t.label.replace(/\s+/g,'').slice(0,4)}</span>
         </button>
       `).join('');
 
       const titles = {
         home: role === 'OWNER' ? '오늘의 우리 동네 돈 되는 기회' : role === 'MARKETER' ? '담당 거래선 · 오늘의 방문 동선' : '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)',
-        global: '🌏 외국인 근로자·유학생 6개 국어 즉시 상담 카드 (GLOBAL)',
-        owners: '👥 판매점 사장님 초대 링크 · 1클릭 승인 관리',
-        tickets: '🎧 1클릭 마케터 SOS · 견적 지원 요청함',
-        stats: '📊 전국 도매 통합 접속 · 활용 통계',
-        resources: '📁 통합 영업 자료실 & 전국 공지·소식',
-        admin: '⚙️ 총괄 CM 전용 관리자 센터 (데이터 업로드 · 마케터 · 외부 인프라 · 에이전트)'
+        global: '외국인 6개 국어 즉시 상담 카드',
+        owners: '판매점 사장님 초대 · 1클릭 승인 관리',
+        tickets: '사장님 도움 요청함 (견적 · 동행 지원)',
+        stats: '전국 도매 통합 접속 · 활용 통계',
+        resources: '통합 영업 자료실 · 전국 공지',
+        admin: '총괄 CM 전용 관리자 센터 (데이터 · 조직 · 인프라 · 에이전트)'
       };
       document.getElementById('hubPageTitle').textContent = titles[HUB.tab] || '낭만도매';
 
@@ -1139,7 +1336,7 @@
         <div class="ent-hero hero-hub">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.2 · ${NANGMAN.nowStr().slice(0,10)}</span>
+              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.3 · ${NANGMAN.nowStr().slice(0,10)}</span>
               <h2>${HUB.user.name}${role==='OWNER'?' 사장님':'님'}, 오늘 바로 돈 되는 기회예요!</h2>
               <p>${role==='OWNER' ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳이 대기 중이에요.` : `전국 거래선 ${db.stores.length}개점 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 연결되어 있어요.`}</p>
             </div>
@@ -1147,7 +1344,7 @@
               <button type="button" class="brief-toggle-btn" onclick="toggleBrief()">
                 🤖 AI 오늘 추천 ${showAllBrief ? '접기 ▲' : '3줄 펼치기 ▾'}
               </button>
-              ${role === 'ADMIN' ? `<button type="button" class="btn btn-sm" style="background:#fff; color:#0B1736; font-weight:900;" onclick="setHubTab('admin')">⚙️ 관리자 센터</button>` : ''}
+              ${role === 'ADMIN' ? `<button type="button" class="btn btn-sm" style="background:#fff; color:#0B1736; font-weight:900;" onclick="setHubTab('admin')"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 관리자 센터</button>` : ''}
             </div>
           </div>
           ${showAllBrief ? `
@@ -1967,10 +2164,10 @@
     function renderAdminConsole(db, el) {
       el.innerHTML = `
         <div class="admin-tabs">
-          <button type="button" class="admin-tab-btn ${HUB.adminSub==='upload'?'is-active':''}" onclick="HUB.adminSub='upload'; renderHub();">📥 데이터 업로드 센터</button>
-          <button type="button" class="admin-tab-btn ${HUB.adminSub==='staff'?'is-active':''}" onclick="HUB.adminSub='staff'; renderHub();">👥 조직 · 마케터 관리 (${db.staff.length})</button>
-          <button type="button" class="admin-tab-btn ${HUB.adminSub==='ops'?'is-active':''}" onclick="HUB.adminSub='ops'; renderHub();">🔗 외부 인프라 바로가기</button>
-          <button type="button" class="admin-tab-btn ${HUB.adminSub==='agents'?'is-active':''}" onclick="HUB.adminSub='agents'; renderHub();">🤖 자동화 에이전트 · 설정</button>
+          <button type="button" class="admin-tab-btn ${HUB.adminSub==='upload'?'is-active':''}" onclick="HUB.adminSub='upload'; renderHub();"><svg class="nm-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> 데이터 업로드 센터</button>
+          <button type="button" class="admin-tab-btn ${HUB.adminSub==='staff'?'is-active':''}" onclick="HUB.adminSub='staff'; renderHub();"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 조직 · 마케터 관리 (${db.staff.length})</button>
+          <button type="button" class="admin-tab-btn ${HUB.adminSub==='ops'?'is-active':''}" onclick="HUB.adminSub='ops'; renderHub();"><svg class="nm-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> 외부 인프라 바로가기</button>
+          <button type="button" class="admin-tab-btn ${HUB.adminSub==='agents'?'is-active':''}" onclick="HUB.adminSub='agents'; renderHub();"><svg class="nm-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg> 자동화 에이전트 · 설정</button>
         </div>
         <div id="adminSubBody" style="display:flex; flex-direction:column; gap:16px;"></div>
       `;
@@ -2259,7 +2456,7 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3>🤖 낭만도매 자동화 에이전트 가동 현황판</h3><p>2단계(GitHub Actions + 무료 API 키 연동) 완료 시 매일·매주·매월 자동 실행 결과가 여기에 표시됩니다.</p></div>
+            <div><h3 style='display:flex;align-items:center;gap:7px;'><svg class="nm-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg> 낭만도매 자동화 에이전트 가동 현황판</h3><p>2단계(GitHub Actions + 무료 API 키 연동) 완료 시 매일·매주·매월 자동 실행 결과가 여기에 표시됩니다.</p></div>
             <span class="badge ${cloud.v3TablesReady?'badge-emerald':'badge-amber'}">${cloud.v3TablesReady ? 'v3.0 클라우드 테이블 연동완료' : 'v3.0 SQL 추가 실행 필요'}</span>
           </div>
           <div class="panel-body">
@@ -2282,7 +2479,7 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h3>🛡️ 정식 오픈 보안 · 시스템 설정</h3></div>
+          <div class="panel-head"><h3 style='display:flex;align-items:center;gap:7px;'><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 정식 오픈 보안 · 시스템 설정</h3></div>
           <div class="panel-body" style="display:flex; flex-direction:column; gap:12px;">
             <div class="m-card-item" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
               <div>
