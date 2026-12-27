@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v5.1 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
+  <title>낭만도매 AX v5.2 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -11,7 +11,7 @@
   <style>
 
     /* ========================================================================
-       v5.1 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.2 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -284,7 +284,7 @@
 
 
 
-    /* ================= v5.1 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.2 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -526,7 +526,7 @@
             <div style="display:flex; align-items:center; gap:11px;">
               <div class="nm-login-logo">NM</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.1</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.2</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 포털</span>
               </div>
             </div>
@@ -595,7 +595,7 @@
             <div class="nm-brand-logo logo-hub">NM</div>
             <div class="nm-brand-text">
               <strong>낭만도매 AX</strong>
-              <span>통합 관제 허브 · v5.1</span>
+              <span>통합 관제 허브 · v5.2</span>
             </div>
           </a>
           <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" aria-label="포털 허브 (통합 홈)"><span class="nm-ic">🏠</span><span>허브</span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" aria-label="BIZ (소규모법인)"><span class="nm-ic">🎯</span><span>BIZ</span><span class="nm-tip"><b>BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" aria-label="TOWN (소호 · 입주)"><span class="nm-ic">🏘️</span><span>TOWN</span><span class="nm-tip"><b>TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" aria-label="KIDS (초등 · 제휴)"><span class="nm-ic">🎓</span><span>KIDS</span><span class="nm-tip"><b>KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
@@ -679,6 +679,8 @@
       globalBigMode: false,
       resFilter: 'ALL',
       routeCodes: new Set(),
+      visitSearch: '',
+      visitShowAll: false,
       inviteStoreCode: '',
       inviteMarketerId: '',
       uploadType: 'stores',
@@ -692,7 +694,7 @@
     };
 
 
-    /* ================= SHARED v5.1 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.2 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1137,7 +1139,7 @@
         <div class="ent-hero hero-hub">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.1 · ${NANGMAN.nowStr().slice(0,10)}</span>
+              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.2 · ${NANGMAN.nowStr().slice(0,10)}</span>
               <h2>${HUB.user.name}${role==='OWNER'?' 사장님':'님'}, 오늘 바로 돈 되는 기회예요!</h2>
               <p>${role==='OWNER' ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳이 대기 중이에요.` : `전국 거래선 ${db.stores.length}개점 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 연결되어 있어요.`}</p>
             </div>
@@ -1283,29 +1285,48 @@
 
             <div class="panel">
               <div class="panel-head">
-                <div><h3>🚗 오늘 방문할 매장 길찾기 · 3분 체크</h3><p>매장 앞에서 체크인 버튼만 누르면 보고서까지 자동 완료!</p></div>
-                <span class="badge badge-blue">선택 ${HUB.routeCodes.size}곳</span>
+                <div><h3>🚗 오늘 방문할 매장 길찾기 · 3분 체크</h3><p>매장 검색 후 길찾기·체크인하면 방문 메모가 누적되어 보고서까지 자동 완성!</p></div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="badge badge-blue">선택 ${HUB.routeCodes.size}곳</span>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="exportVisitLogsCSV()">📥 방문일지 CSV</button>
+                </div>
               </div>
               <div class="panel-body">
-                ${scopedStores.slice(0, 5).map(s => {
-                  const checked = HUB.routeCodes.has(s.code);
-                  const navUrl = `https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}`;
-                  return `
-                    <div class="m-card-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:0;">
-                        <input type="checkbox" ${checked?'checked':''} onchange="toggleRouteStore('${s.code}')" />
-                        <div style="min-width:0;">
-                          <strong style="display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</strong>
-                          <span style="font-size:11px; color:var(--muted);">${s.addr}</span>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                  <input class="input input-sm" style="flex:1;" placeholder="매장명 · 지역 · 주소 검색 (${scopedStores.length}개점)" value="${HUB.visitSearch}" oninput="HUB.visitSearch=this.value; renderHub();" />
+                  ${HUB.visitSearch ? `<button type="button" class="btn btn-outline btn-xs" onclick="HUB.visitSearch=''; renderHub();">초기화</button>` : ''}
+                </div>
+                ${(() => {
+                  const vq = HUB.visitSearch.trim().toLowerCase();
+                  const vList = scopedStores.filter(s => !vq || s.name.toLowerCase().includes(vq) || (s.addr||'').toLowerCase().includes(vq) || (s.sido||'').toLowerCase().includes(vq) || (s.sigungu||'').toLowerCase().includes(vq));
+                  const shown = HUB.visitShowAll || vq ? vList.slice(0, 30) : vList.slice(0, 5);
+                  const allLogs = db.visitLogs || [];
+                  const rowsHtml = shown.map(s => {
+                    const checked = HUB.routeCodes.has(s.code);
+                    const navUrl = NANGMAN.buildNavUrl(s.name, s.lat, s.lng, s.addr);
+                    const latestLog = allLogs.find(v => v.storeCode === s.code);
+                    return `
+                      <div class="m-card-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:0;">
+                          <input type="checkbox" ${checked?'checked':''} onchange="toggleRouteStore('${s.code}')" />
+                          <div style="min-width:0;">
+                            <strong style="display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</strong>
+                            <span style="display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.addr}</span>
+                            ${latestLog ? `<span style="display:block; font-size:11px; color:#059669; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📝 ${latestLog.createdAt.slice(5,10)} · ${latestLog.memo || '4대 체크 완료'}</span>` : ''}
+                          </div>
+                        </label>
+                        <div style="display:flex; gap:5px; flex-shrink:0;">
+                          <a href="${navUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">🗺️ 길찾기</a>
+                          <button type="button" class="btn btn-primary btn-xs" onclick="openQuickCheckinModal('${s.code}')">3분체크</button>
                         </div>
-                      </label>
-                      <div style="display:flex; gap:5px; flex-shrink:0;">
-                        <a href="${navUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">🗺️ 길찾기</a>
-                        <button type="button" class="btn btn-primary btn-xs" onclick="openQuickCheckinModal('${s.code}')">3분체크</button>
                       </div>
-                    </div>
-                  `;
-                }).join('')}
+                    `;
+                  }).join('');
+                  const moreBtn = (!vq && vList.length > 5)
+                    ? `<button type="button" class="btn btn-soft btn-xs btn-full" style="margin-top:8px;" onclick="HUB.visitShowAll=!HUB.visitShowAll; renderHub();">${HUB.visitShowAll ? '접기 ▲' : `전체 매장 더보기 (+${vList.length - 5}곳) ▾`}</button>`
+                    : '';
+                  return (rowsHtml || '<div style="text-align:center; padding:18px; color:var(--muted); font-size:12.5px;">검색 결과가 없습니다.</div>') + moreBtn;
+                })()}
               </div>
             </div>
           </div>
@@ -1354,37 +1375,90 @@
       const s = db.stores.find(x => x.code === code);
       if (!s) return;
       const a = s.kidsActs || { place: false, karrot: false, kakao: false, field: false };
+      const storeLogs = (db.visitLogs || []).filter(v => v.storeCode === s.code).slice(0, 6);
+      const navUrl = NANGMAN.buildNavUrl(s.name, s.lat, s.lng, s.addr);
       openModal(`
-        <div class="modal-head"><h3>🚗 3분 현장 방문 코칭 체크인 — ${s.name}</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-        <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">${s.addr} · 체크 후 저장하면 Supabase DB에 즉시 반영되어 KIDS 4대 활동과 보고서에 자동 집계됩니다.</p>
-        <form onsubmit="saveQuickCheckin(event, '${s.code}')">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
-            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckPlace" ${a.place?'checked':''}/> <strong>① 네이버 플레이스 소식</strong></label>
-            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckKarrot" ${a.karrot?'checked':''}/> <strong>② 당근 비즈프로필</strong></label>
-            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckKakao" ${(a.kakao ?? a.ucrm)?'checked':''}/> <strong>③ 단골톡 · 지역커뮤니티</strong></label>
-            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckField" ${a.field?'checked':''}/> <strong>④ 현장·신규개업·입주 공략</strong></label>
+        <div class="modal-head">
+          <div>
+            <h3>🚗 3분 현장 방문 체크인 — ${s.name}</h3>
+            <span style="font-size:12px; color:var(--muted);">${s.addr}</span>
           </div>
-          <div class="field"><label>방문 코칭 한 줄 메모</label><input class="input input-sm" id="ckMemo" placeholder="예: 사장님과 신규개업 카페 2곳 동행 방문 약속" /></div>
-          <button type="submit" class="btn btn-primary btn-full">☁️ 현장 체크인 저장</button>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:12px;">
+          <a href="${navUrl}" target="_blank" rel="noopener" class="btn btn-soft btn-xs">🗺️ 카카오맵 바로 길찾기 ↗</a>
+          <span class="badge badge-slate">누적 방문일지 ${storeLogs.length}건</span>
+        </div>
+        <form onsubmit="saveQuickCheckin(event, '${s.code}')">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckPlace" ${a.place?'checked':''}/> <strong>① 네이버 플레이스</strong></label>
+            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckKarrot" ${a.karrot?'checked':''}/> <strong>② 당근 비즈프로필</strong></label>
+            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckKakao" ${(a.kakao ?? a.ucrm)?'checked':''}/> <strong>③ 단골톡 · 커뮤니티</strong></label>
+            <label class="m-card-item" style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ckField" ${a.field?'checked':''}/> <strong>④ 현장·개업·입주 공략</strong></label>
+          </div>
+          <div class="field"><label>방문 코칭 한 줄 메모 (방문일지 누적 저장)</label><input class="input input-sm" id="ckMemo" placeholder="예: 사장님과 신규개업 카페 2곳 동행 방문 약속" /></div>
+          <button type="submit" class="btn btn-primary btn-full">☁️ 4대 체크 + 방문일지 누적 저장</button>
         </form>
+        ${storeLogs.length > 0 ? `
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft);">
+            <strong style="display:block; font-size:12px; color:var(--muted); margin-bottom:7px;">📋 이 매장의 최근 방문 코칭 일지</strong>
+            ${storeLogs.map(v => {
+              const cnt = (v.acts?.place?1:0)+(v.acts?.karrot?1:0)+(v.acts?.kakao?1:0)+(v.acts?.field?1:0);
+              return `<div style="font-size:12px; padding:8px 10px; border-radius:10px; background:#F8FAFC; border:1px solid var(--line-soft); margin-bottom:5px;">
+                <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:11px; margin-bottom:2px;">
+                  <strong>${v.createdAt} · ${v.marketerName}</strong>
+                  <span class="badge badge-blue">${cnt}/4</span>
+                </div>
+                <div>${v.memo || '(메모 없이 4대 활동 체크 완료)'}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
       `);
     }
 
     async function saveQuickCheckin(e, code) {
       e.preventDefault();
+      const db = NANGMAN.getDB();
+      const s = db.stores.find(x => x.code === code);
       const acts = {
         place: document.getElementById('ckPlace').checked,
         karrot: document.getElementById('ckKarrot').checked,
         kakao: document.getElementById('ckKakao').checked,
         field: document.getElementById('ckField').checked
       };
+      const memo = (document.getElementById('ckMemo')?.value || '').trim();
+      const logEntry = {
+        id: 'vl_' + Date.now(),
+        storeCode: code,
+        storeName: s ? s.name : code,
+        channel: s ? s.channel : (HUB.user.channel || ''),
+        marketerId: HUB.user.id,
+        marketerName: HUB.user.name,
+        acts,
+        memo,
+        createdAt: NANGMAN.nowStr()
+      };
       try {
-        await NANGMAN.cloudUpdateStoreKidsActs(code, acts);
+        await NANGMAN.cloudUpdateStoreKidsActs(code, acts).catch(() => {});
+        await NANGMAN.cloudAddVisitLog(logEntry);
         closeModal(); renderHub();
-        NANGMAN.toast('3분 현장 코칭 체크인이 클라우드에 저장되었습니다!');
+        NANGMAN.toast('4대 체크와 방문 코칭 일지가 클라우드에 누적 저장되었습니다!');
       } catch (err) {
         NANGMAN.toast('체크인 저장 오류: ' + err.message);
       }
+    }
+
+    function exportVisitLogsCSV() {
+      const db = NANGMAN.getDB();
+      const logs = (db.visitLogs || []).filter(v => HUB.user.role === 'ADMIN' || v.marketerId === HUB.user.id || v.marketerName === HUB.user.name);
+      if (logs.length === 0) return NANGMAN.toast('아직 저장된 방문 코칭 일지가 없습니다.');
+      const rows = logs.map(v => [
+        v.createdAt, v.channel, v.marketerName, v.storeCode, v.storeName,
+        v.acts?.place ? 'O' : 'X', v.acts?.karrot ? 'O' : 'X', v.acts?.kakao ? 'O' : 'X', v.acts?.field ? 'O' : 'X',
+        v.memo
+      ]);
+      NANGMAN.exportCSV('낭만도매_주간_방문코칭일지.csv', ['방문일시','채널','마케터','매장코드','판매점명','플레이스','당근','단골톡','현장공략','코칭메모'], rows);
     }
 
     function renderGlobalTab(db, el) {

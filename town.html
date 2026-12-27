@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 TOWN v5.1 — 새로 연 가게 · 신축 입주 아파트 전용</title>
+  <title>낭만도매 TOWN v5.2 — 새로 연 가게 · 신축 입주 아파트 전용</title>
   <meta name="theme-color" content="#047857" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.1 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.2 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -263,7 +263,7 @@
     body.force-mobile .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
     body.force-mobile .bz-workspace,
     body.force-mobile 
-    /* ================= v5.1 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.2 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -457,7 +457,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.1 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.2 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -832,8 +832,9 @@
                 <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">📍 ${x.addr} · <strong style="color:#DC2626;">${distTxt}</strong></div>
                 <div style="padding:9px 11px; border-radius:10px; background:#FEF2F2; font-size:12px; font-weight:700; color:#991B1B; margin-bottom:10px;">🎁 ${x.packageRec}</div>
                 <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-soft btn-xs" style="flex:1;" onclick="event.stopPropagation(); cycleNewOpenStatus('${x.id}')">상태: ${x.status} ↻</button>
-                  <button type="button" class="btn btn-primary btn-xs" style="flex:1;" onclick="event.stopPropagation(); openQuickSos('${x.name} (신규개업)', '우리가게패키지')">🎧 마케터 SOS</button>
+                  <a href="${NANGMAN.buildNavUrl(x.name, x.lat, x.lng, x.addr)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs" onclick="event.stopPropagation();">🗺️ 길찾기</a>
+                  <button type="button" class="btn btn-soft btn-xs" style="flex:1;" onclick="event.stopPropagation(); cycleNewOpenStatus('${x.id}')">${x.status} ↻</button>
+                  <button type="button" class="btn btn-primary btn-xs" style="flex:1;" onclick="event.stopPropagation(); openQuickSos('${x.name} (신규개업)', '우리가게패키지')">🎧 SOS</button>
                 </div>
               </div>
             `;
@@ -991,7 +992,8 @@
               <div style="font-size:12.5px; margin-bottom:8px;">📍 ${no.addr}</div>
               <div style="padding:10px; border-radius:10px; background:#FEF2F2; color:#991B1B; font-size:12.5px; font-weight:700; margin-bottom:10px;">🎁 ${no.packageRec}</div>
               <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">메모: ${no.memo}</div>
-              <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-bottom:8px;" onclick="cycleNewOpenStatus('${no.id}')">방문 상태 변경 (현재: ${no.status}) ↻</button>
+              <a href="${NANGMAN.buildNavUrl(no.name, no.lat, no.lng, no.addr)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm btn-full" style="margin-bottom:7px;">🗺️ 카카오맵 바로 길찾기 ↗</a>
+              <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;" onclick="cycleNewOpenStatus('${no.id}')">방문 상태 변경 (현재: ${no.status}) ↻</button>
               <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${no.name} (신규개업)', '우리가게패키지')">🎧 마케터 우리가게패키지 SOS</button>
             </div>
           </div>
@@ -1013,6 +1015,7 @@
               <div style="font-size:12.5px; margin-bottom:6px;">📍 ${mv.addr}</div>
               <div style="font-size:12.5px; margin-bottom:10px;">🎒 연계 학군: <strong>${mv.nearSchool}</strong></div>
               <div style="padding:10px; border-radius:10px; background:#ECFDF5; color:#065F46; font-size:12.5px; margin-bottom:12px;">💡 ${mv.memo}</div>
+              <a href="${NANGMAN.buildNavUrl(mv.name, mv.lat, mv.lng, mv.addr)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm btn-full" style="margin-bottom:7px;">🗺️ 아파트 단지 바로 길찾기 ↗</a>
               <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${mv.name} 입주단지 공동 프로모션', '신축입주 지원')">🎧 담당 마케터 입주단지 프로모션 요청</button>
             </div>
           </div>
@@ -1033,6 +1036,7 @@
             <div style="font-size:12.5px; margin-bottom:8px;">📍 ${sh.addr}</div>
             <div style="padding:10px; border-radius:10px; background:#EFF6FF; color:#1E40AF; font-size:12.5px; font-weight:700; margin-bottom:10px;">🎁 ${sh.rec}</div>
             <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">포인트: ${sh.note}</div>
+            <a href="${NANGMAN.buildNavUrl(sh.name, sh.lat, sh.lng, sh.addr)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm btn-full" style="margin-bottom:7px;">🗺️ 카카오맵 바로 길찾기 ↗</a>
             <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${sh.name} (소호)', '우리가게패키지')">🎧 마케터 우리가게패키지 SOS</button>
           </div>
         </div>

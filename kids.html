@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 KIDS v5.1 — 2027 초등 학사 · 제휴 · 네이버 순위 · 다문화 외국인</title>
+  <title>낭만도매 KIDS v5.2 — 2027 초등 학사 · 제휴 · 네이버 순위 · 다문화 외국인</title>
   <meta name="theme-color" content="#0284C7" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.1 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.2 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.1 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.2 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -468,7 +468,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.1 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.2 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1430,7 +1430,10 @@
                         <strong style="margin-left:4px; font-size:13.5px;">${s.name}</strong>
                         <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">예정 ${s.incoming}명 · ${s.prelimDate} · ${s.dist}m</div>
                       </div>
-                      <button type="button" class="btn btn-soft btn-xs" onclick="cycleSchoolStatus('${s.id}')">${s.status} ↻</button>
+                      <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <a href="${NANGMAN.buildNavUrl(s.name, s.lat, s.lng)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">🗺️ 길찾기</a>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="cycleSchoolStatus('${s.id}')">${s.status} ↻</button>
+                      </div>
                     </div>
                   `).join('')}
               </div>
@@ -1582,7 +1585,10 @@
       if (!p) return;
       openModal(`
         <div class="modal-head"><h3>${p.name} 제휴 관리</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-        <div style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">${p.rank} · ${p.cat} · 거리 ${p.dist}m</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <span style="font-size:12.5px; color:var(--muted);">${p.rank} · ${p.cat} · 거리 ${p.dist}m</span>
+          <a href="${NANGMAN.buildNavUrl(p.name, p.lat, p.lng)}" target="_blank" rel="noopener" class="btn btn-soft btn-xs">🗺️ 카카오맵 바로 길찾기 ↗</a>
+        </div>
         <form onsubmit="savePartnerMemo(event, '${p.id}')">
           <div class="field">
             <label>제휴 진행 상태</label>

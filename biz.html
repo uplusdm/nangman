@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v5.1 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
+  <title>낭만도매 BIZ v5.2 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.1 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.2 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.1 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.2 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -468,7 +468,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.1 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.2 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1067,6 +1067,9 @@
             <div class="m-card-item">
               <div style="font-size:12.5px; margin-bottom:8px;">📍 ${k.addr}</div>
               <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;">💡 ${k.target}</div>
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <a href="${NANGMAN.buildNavUrl(k.name, k.lat, k.lng, k.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex:1;">🗺️ 카카오맵 바로 길찾기 ↗</a>
+              </div>
               <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')">🎧 마케터 지산센터 합동 공략 요청</button>
             </div>
           </div>
@@ -1089,6 +1092,7 @@
         <div class="bz-detail-scroll" style="padding:18px 20px;">
           <div class="m-card-item">
             <div style="font-size:12.5px; margin-bottom:8px;">📍 ${lead.addr}</div>
+            <a href="${NANGMAN.buildNavUrl(lead.name, lead.lat, lead.lng, lead.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;">🗺️ 카카오맵 바로 길찾기 ↗</a>
             <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')">🎧 담당 마케터 1클릭 법인 견적·동행 SOS</button>
           </div>
           <div class="m-card-item">
