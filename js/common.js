@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v5.1.0',
+    VERSION: 'v5.2.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -429,6 +429,15 @@ window.NANGMAN = (() => {
     toast(msg);
   }
 
+  function buildNavUrl(name, lat, lng, addr = '') {
+    const cleanName = String(name || addr || '목적지').trim();
+    const la = Number(lat), ln = Number(lng);
+    if (Number.isFinite(la) && Number.isFinite(ln) && Math.abs(la) > 1 && Math.abs(ln) > 1) {
+      return `https://map.kakao.com/link/to/${encodeURIComponent(cleanName)},${la},${ln}`;
+    }
+    return `https://map.kakao.com/link/search/${encodeURIComponent(addr || cleanName)}`;
+  }
+
   /* ========================================================================
      3. SUPABASE REST API CLIENT
      ======================================================================== */
@@ -538,6 +547,9 @@ window.NANGMAN = (() => {
         { id: 'ag_naver', name: '네이버 블로그 TOP 10 & 지역경쟁력 에이전트', schedule: '매주 월요일 05:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 10, desc: '네이버 검색 Open API로 활동필수 매장 주변 키워드 노출 순위와 블로그 TOP 10을 자동 갱신합니다.' },
         { id: 'ag_public', name: '법인 · 신축 입주 · 학사일정 현행화 에이전트', schedule: '매월 25일 04:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 18, desc: '국민연금 법인(BIZ), 청약홈 신축 입주(TOWN), 나이스(NEIS) 초등 예비소집일(KIDS)을 자동 동기화합니다.' },
         { id: 'ag_briefing', name: 'AI 매장별 3줄 아침 브리핑 & 서버 유지 에이전트', schedule: '매일 07:30', status: '실시간 규칙 엔진 가동중', lastRun: nowStr(), records: 4, desc: 'Supabase 7일 휴면을 방지하고, 매장 반경별 BIZ·TOWN·KIDS 핵심 기회를 요약합니다.' }
+      ],
+      visitLogs: [
+        { id: 'vl_seed1', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '사장님과 인근 신규개업 카페 2곳 동행 방문 약속', createdAt: '2026-12-26 15:10' }
       ]
     };
   }
@@ -562,7 +574,8 @@ window.NANGMAN = (() => {
         sohoSpots: parsed.sohoSpots || def.sohoSpots,
         moveInApts: parsed.moveInApts || def.moveInApts,
         globalHubs: parsed.globalHubs || def.globalHubs,
-        agentRuns: parsed.agentRuns || def.agentRuns
+        agentRuns: parsed.agentRuns || def.agentRuns,
+        visitLogs: parsed.visitLogs || def.visitLogs
       };
     } catch {
       return createDefaultPortalDB();
@@ -728,12 +741,13 @@ window.NANGMAN = (() => {
       if (ticketRows.length > 0) db.tickets = ticketRows.map(mapTicketFromSB);
       if (newsRows.length > 0) db.news = newsRows.map(mapNewsFromSB);
 
-      const [noRes, mvRes, ghRes, reqRes, agRes] = await Promise.all([
+      const [noRes, mvRes, ghRes, reqRes, agRes, vlRes] = await Promise.all([
         safeSelectOptional('new_openings', 'select=*&order=permit_date.desc'),
         safeSelectOptional('move_in_apts', 'select=*&order=move_date.asc'),
         safeSelectOptional('global_hubs', 'select=*&order=id.asc'),
         safeSelectOptional('owner_requests', 'select=*&order=created_at.desc'),
-        safeSelectOptional('agent_runs', 'select=*&order=updated_at.desc')
+        safeSelectOptional('agent_runs', 'select=*&order=updated_at.desc'),
+        safeSelectOptional('visit_logs', 'select=*&order=created_at.desc&limit=300')
       ]);
 
       cloudState.v3TablesReady = noRes.exists && mvRes.exists && reqRes.exists;
@@ -786,6 +800,16 @@ window.NANGMAN = (() => {
         db.agentRuns = agRes.rows.map(r => ({
           id: r.id, name: r.name, schedule: r.schedule, status: r.status,
           lastRun: r.last_run || '-', records: Number(r.records) || 0, desc: r.description || ''
+        }));
+      }
+
+      if (vlRes.exists && vlRes.rows.length > 0) {
+        db.visitLogs = vlRes.rows.map(r => ({
+          id: r.id, storeCode: r.store_code, storeName: r.store_name, channel: r.channel || '',
+          marketerId: r.marketer_id || '', marketerName: r.marketer_name || '',
+          acts: r.acts || { place: false, karrot: false, kakao: false, field: false },
+          memo: r.memo || '',
+          createdAt: r.created_at ? String(r.created_at).replace('T', ' ').slice(0, 16) : nowStr()
         }));
       }
 
@@ -1060,6 +1084,19 @@ window.NANGMAN = (() => {
     const db = getDB(); const s = db.stores.find(x => x.code === code);
     if (s) { s.kidsActs = acts; saveDB(db); }
     return sb.update('stores', `code=eq.${encodeURIComponent(code)}`, { kids_acts: acts, updated_at: new Date().toISOString() });
+  }
+
+  async function cloudAddVisitLog(log) {
+    const db = getDB();
+    db.visitLogs = db.visitLogs || [];
+    db.visitLogs.unshift(log);
+    saveDB(db);
+    return sb.upsert('visit_logs', [{
+      id: log.id, store_code: log.storeCode, store_name: log.storeName,
+      channel: log.channel || '', marketer_id: log.marketerId || '',
+      marketer_name: log.marketerName || '', acts: log.acts || {},
+      memo: log.memo || ''
+    }], 'id').catch(() => {});
   }
 
   /* ========================================================================
@@ -1371,7 +1408,7 @@ window.NANGMAN = (() => {
     getCloudState: () => ({ ...cloudState }),
     getSettings, saveSettings,
     parseRegionFromAddress, normalizeStore, calcDist, daysUntil,
-    buildStoreBriefing, buildGlobalSectionHTML, copyText,
+    buildStoreBriefing, buildGlobalSectionHTML, copyText, buildNavUrl,
     syncPortalFromCloud, syncBizFromCloud, syncKidsFromCloud,
     cloudUpsertStores, cloudDeleteStore,
     cloudUpsertStaff, cloudDeleteStaff,
@@ -1381,7 +1418,7 @@ window.NANGMAN = (() => {
     cloudUpsertMoveInApts, cloudUpdateMoveInChecks,
     cloudUpsertBizLead, cloudAddBizLog,
     cloudAddTicket, cloudUpdateTicketStatus,
-    cloudAddNews, cloudUpdateStoreKidsActs,
+    cloudAddNews, cloudUpdateStoreKidsActs, cloudAddVisitLog,
     getDB, saveDB, getSession, setSession,
     getLoginMemory, saveLoginMemory, getRecentAccounts, removeRecentAccount, clearAllLoginHistory,
     loginStaff, loginOwner, reloginRecentAccount, quickDemoLogin, requireAuth, logout, confirmLogout,
