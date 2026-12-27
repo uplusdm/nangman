@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 TOWN v5.3 — 새로 연 가게 · 신축 입주 아파트 전용</title>
+  <title>낭만도매 TOWN v5.4 — 새로 연 가게 · 신축 입주 아파트 전용</title>
   <meta name="theme-color" content="#047857" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.3 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -263,7 +263,7 @@
     body.force-mobile .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
     body.force-mobile .bz-workspace,
     body.force-mobile 
-    /* ================= v5.3 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -379,7 +379,7 @@
       .tw-map-wrap, #townMapCanvas { min-height: 360px; }
     }
   
-    /* ================= v5.3 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -654,7 +654,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.3 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -789,10 +789,8 @@
       if (['map','newopen','move','soho','global'].includes(tabParam)) TW.menu = tabParam;
 
       const db = NANGMAN.getDB();
-      if (user.role === 'OWNER' && user.storeCode) {
-        const m = db.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-        if (m) TW.baseStoreCode = m.code;
-      }
+      const initBase = NANGMAN.resolveBaseStore(user, db.stores);
+      if (initBase) TW.baseStoreCode = initBase.code;
       document.getElementById('pcUserAvatar').textContent = user.name.slice(0, 1);
       document.getElementById('pcUserName').textContent = `${user.name} ${user.role==='OWNER'?'사장님':''}`;
       document.getElementById('pcUserChannel').textContent = user.channel || NANGMAN.roleLabel(user.role);
@@ -801,12 +799,8 @@
       const res = await NANGMAN.syncPortalFromCloud();
       if (res.ok) {
         const fresh = NANGMAN.getDB();
-        if (user.role === 'OWNER' && user.storeCode) {
-          const m = fresh.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-          if (m) TW.baseStoreCode = m.code;
-        } else if (!fresh.stores.some(s => s.code === TW.baseStoreCode) && fresh.stores[0]) {
-          TW.baseStoreCode = fresh.stores[0].code;
-        }
+        const syncedBase = NANGMAN.resolveBaseStore(user, fresh.stores);
+        if (syncedBase) TW.baseStoreCode = syncedBase.code;
         renderAll();
       }
     }
@@ -866,19 +860,21 @@
 
     function buildTownHero(db) {
       const base = getBaseStore(db);
-      const totalHouseholds = (db.moveInApts || []).reduce((s, x) => s + (Number(x.households) || 0), 0);
+      const localOpenings = (db.newOpenings || []).filter(x => NANGMAN.calcDist(base.lat, base.lng, x.lat, x.lng) <= 8000 || x.sido === base.sido);
+      const localApts = (db.moveInApts || []).filter(x => NANGMAN.calcDist(base.lat, base.lng, x.lat, x.lng) <= 15000 || x.sido === base.sido);
+      const localHouseholds = localApts.reduce((s, x) => s + (Number(x.households) || 0), 0);
       return `
         <div class="ent-hero hero-town">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">🏘️ NANGMAN TOWN · NEW APARTMENTS & LOCAL SOHO</span>
+              <span class="ent-hero-eyebrow">NANGMAN TOWN · ${base.sido} ${base.sigungu}</span>
               <h2>신축 입주 아파트 · 신규개업 소호 상권 레이더</h2>
-              <p>기준 거래선 <strong>${base.name}</strong> 인근 신규 영업신고 상가(우리가게패키지)와 입주 예정 대단지를 한눈에 선점하세요.</p>
+              <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 인근 신규 영업신고 상가(우리가게패키지)와 입주 예정 대단지를 한눈에 선점하세요.</p>
             </div>
             <div class="ent-hero-metrics">
-              <div class="ent-hero-stat"><small>신규개업 소호</small><strong>${(db.newOpenings||[]).length}곳</strong></div>
-              <div class="ent-hero-stat"><small>입주예정 단지</small><strong>${(db.moveInApts||[]).length}개 단지</strong></div>
-              <div class="ent-hero-stat"><small>예정 세대수</small><strong>${totalHouseholds.toLocaleString()}세대</strong></div>
+              <div class="ent-hero-stat"><small>${base.sido} 신규개업</small><strong>${localOpenings.length}곳</strong></div>
+              <div class="ent-hero-stat"><small>인근 입주단지</small><strong>${localApts.length}개 단지</strong></div>
+              <div class="ent-hero-stat"><small>인근 예정세대</small><strong>${localHouseholds.toLocaleString()}세대</strong></div>
             </div>
           </div>
         </div>
@@ -1282,7 +1278,7 @@
       `;
     }
 
-    function switchBaseStore(code) { TW.baseStoreCode = code; TW.detail = null; closeModal(); renderAll(); NANGMAN.toast('기준 거래선을 변경했습니다.'); }
+    function switchBaseStore(code) { TW.baseStoreCode = code; NANGMAN.saveBaseStoreCode(code); TW.detail = null; closeModal(); renderAll(); NANGMAN.toast('기준 거래선을 변경했습니다. 전 페이지에 연동됩니다!'); }
 
     function openQuickSos(bizName, reqType) {
       openModal(`

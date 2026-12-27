@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v5.3 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
+  <title>낭만도매 BIZ v5.4 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.3 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.3 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -390,7 +390,7 @@
       .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
   
-    /* ================= v5.3 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -665,7 +665,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.3 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -844,10 +844,8 @@
       if (['biz','kic','ledger','mgmt','global'].includes(tabParam)) APP.menu = tabParam;
 
       let ext = getExt();
-      if (user.role === 'OWNER' && user.storeCode) {
-        const m = ext.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-        if (m) APP.baseStoreCode = m.code;
-      }
+      const initBase = NANGMAN.resolveBaseStore(user, ext.stores);
+      if (initBase) APP.baseStoreCode = initBase.code;
       document.getElementById('pcUserAvatar').textContent = user.name.slice(0, 1);
       document.getElementById('pcUserName').textContent = `${user.name} ${user.role==='OWNER'?'사장님':''}`;
       document.getElementById('pcUserChannel').textContent = user.channel || NANGMAN.roleLabel(user.role);
@@ -856,12 +854,8 @@
       const res = await NANGMAN.syncBizFromCloud(ext);
       if (res.ok) {
         saveExt(res.ext);
-        if (user.role === 'OWNER' && user.storeCode) {
-          const m = res.ext.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-          if (m) APP.baseStoreCode = m.code;
-        } else if (!res.ext.stores.some(s => s.code === APP.baseStoreCode) && res.ext.stores[0]) {
-          APP.baseStoreCode = res.ext.stores[0].code;
-        }
+        const syncedBase = NANGMAN.resolveBaseStore(user, res.ext.stores);
+        if (syncedBase) APP.baseStoreCode = syncedBase.code;
         renderAll();
       }
     }
@@ -1401,7 +1395,7 @@
       `;
     }
 
-    function switchBaseStore(code) { APP.baseStoreCode = code; APP.detail = null; APP.kakaoMap = null; closeModal(); renderAll(); NANGMAN.toast('기준 거래선을 변경했습니다.'); }
+    function switchBaseStore(code) { APP.baseStoreCode = code; NANGMAN.saveBaseStoreCode(code); APP.detail = null; APP.kakaoMap = null; closeModal(); renderAll(); NANGMAN.toast('기준 거래선을 변경했습니다. 전 페이지에 연동됩니다!'); }
 
     function openQuickSos(bizName, reqType) {
       openModal(`

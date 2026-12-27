@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v5.3 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
+  <title>낭만도매 AX v5.4 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -11,7 +11,7 @@
   <style>
 
     /* ========================================================================
-       v5.3 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -284,7 +284,7 @@
 
 
 
-    /* ================= v5.3 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -492,7 +492,7 @@
       .kpi-4 { grid-template-columns: repeat(2, 1fr); }
     }
   
-    /* ================= v5.3 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -723,7 +723,7 @@
             <div style="display:flex; align-items:center; gap:11px;">
               <div class="nm-login-logo" style="font-size:14px;">낭만</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.3</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.4</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 포털</span>
               </div>
             </div>
@@ -792,10 +792,14 @@
             <div class="nm-brand-logo logo-hub">낭만</div>
             <div class="nm-brand-text">
               <strong>낭만도매 AX</strong>
-              <span>통합 관제 허브 · v5.3</span>
+              <span>통합 관제 허브 · v5.4</span>
             </div>
           </a>
           <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
+          <button type="button" class="nm-base-store-btn" onclick="openHubBaseStoreModal()">
+            <small><span>📍 기준 매장 (시·도 검색)</span><span id="hubBaseStoreAction">변경 ▾</span></small>
+            <strong id="hubBaseStoreName">-</strong>
+          </button>
         </div>
 
         <nav class="nm-nav" id="hubSidebarNav"></nav>
@@ -878,6 +882,9 @@
       routeCodes: new Set(),
       visitSearch: '',
       visitShowAll: false,
+      pickerSido: '전체',
+      pickerSigungu: '전체',
+      pickerSearch: '',
       inviteStoreCode: '',
       inviteMarketerId: '',
       uploadType: 'stores',
@@ -891,7 +898,7 @@
     };
 
 
-    /* ================= SHARED v5.3 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1244,6 +1251,11 @@
     function renderHub() {
       const db = NANGMAN.getDB();
       const role = HUB.user.role;
+      const curBase = NANGMAN.resolveBaseStore(HUB.user, getScopedStores(db));
+      const bsNameEl = document.getElementById('hubBaseStoreName');
+      const bsActEl = document.getElementById('hubBaseStoreAction');
+      if (bsNameEl && curBase) bsNameEl.textContent = `🏬 ${curBase.name} (${curBase.sido})`;
+      if (bsActEl) bsActEl.textContent = role === 'OWNER' ? '내 매장 고정' : '변경 ▾';
       const pendingReqs = (db.ownerRequests || []).filter(r => r.status === '대기' && (role === 'ADMIN' || r.marketerName === HUB.user.name || r.marketerId === HUB.user.id)).length;
       const pendingTickets = (db.tickets || []).filter(t => t.status === '접수' && (role === 'ADMIN' || t.marketerName === HUB.user.name || t.ownerId === HUB.user.id)).length;
 
@@ -1316,7 +1328,7 @@
       const role = HUB.user.role;
       const isMgr = role !== 'OWNER';
       const scopedStores = getScopedStores(db);
-      const myStore = scopedStores[0] || db.stores[0];
+      const myStore = NANGMAN.resolveBaseStore(HUB.user, scopedStores);
       const briefingLines = NANGMAN.buildStoreBriefing(myStore, db);
       const bizAllowed = isMgr || HUB.user.appBiz !== false;
       const townAllowed = isMgr || HUB.user.appTown !== false;
@@ -1336,7 +1348,7 @@
         <div class="ent-hero hero-hub">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.3 · ${NANGMAN.nowStr().slice(0,10)}</span>
+              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.4 · ${NANGMAN.nowStr().slice(0,10)}</span>
               <h2>${HUB.user.name}${role==='OWNER'?' 사장님':'님'}, 오늘 바로 돈 되는 기회예요!</h2>
               <p>${role==='OWNER' ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳이 대기 중이에요.` : `전국 거래선 ${db.stores.length}개점 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 연결되어 있어요.`}</p>
             </div>
@@ -2789,6 +2801,55 @@
       document.getElementById('modalHost').classList.remove('hidden');
     }
     function closeModal() { document.getElementById('modalHost').classList.add('hidden'); }
+
+    function openHubBaseStoreModal() {
+      if (HUB.user.role === 'OWNER') return NANGMAN.toast('판매점 사장님은 본인 소속 매장으로 자동 고정됩니다.');
+      renderHubBaseStorePickerBody();
+      document.getElementById('modalHost').classList.remove('hidden');
+    }
+
+    function renderHubBaseStorePickerBody() {
+      const db = NANGMAN.getDB();
+      const curBase = NANGMAN.resolveBaseStore(HUB.user, getScopedStores(db));
+      const stores = getScopedStores(db).map(NANGMAN.normalizeStore);
+      const sidos = [...new Set(stores.map(s => s.sido).filter(Boolean))].sort();
+      const sigungus = HUB.pickerSido === '전체' ? [] : [...new Set(stores.filter(s => s.sido === HUB.pickerSido).map(s => s.sigungu).filter(Boolean))].sort();
+      const q = HUB.pickerSearch.trim().toLowerCase();
+      const filtered = stores.filter(s =>
+        (HUB.pickerSido === '전체' || s.sido === HUB.pickerSido) &&
+        (HUB.pickerSigungu === '전체' || s.sigungu === HUB.pickerSigungu) &&
+        (!q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q))
+      );
+
+      document.getElementById('modalBox').innerHTML = `
+        <div class="modal-head"><h3>📍 기준 도매 거래선 선택 (허브 · 법인 · 타운 · 키즈 공통)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
+          <select class="input input-sm" style="width:auto;" onchange="HUB.pickerSido=this.value; HUB.pickerSigungu='전체'; renderHubBaseStorePickerBody();">
+            <option value="전체">전체 시·도 (${sidos.length})</option>
+            ${sidos.map(s => `<option value="${s}" ${HUB.pickerSido===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <select class="input input-sm" style="width:auto;" ${HUB.pickerSido==='전체'?'disabled':''} onchange="HUB.pickerSigungu=this.value; renderHubBaseStorePickerBody();">
+            <option value="전체">전체 시·군·구</option>
+            ${sigungus.map(g => `<option value="${g}" ${HUB.pickerSigungu===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+          <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${HUB.pickerSearch}" oninput="HUB.pickerSearch=this.value; renderHubBaseStorePickerBody();" />
+        </div>
+        <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
+          ${filtered.slice(0, 60).map(s => `
+            <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===curBase.code?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchHubBaseStore('${s.code}')">
+              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
+              <span class="badge ${s.code===curBase.code?'badge-blue':'badge-slate'}">${s.code===curBase.code?'현재 기준':s.marketer}</span>
+            </button>
+          `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
+        </div>
+      `;
+    }
+
+    function switchHubBaseStore(code) {
+      NANGMAN.saveBaseStoreCode(code);
+      closeModal(); renderHub();
+      NANGMAN.toast('기준 거래선을 변경했습니다. 법인·타운·키즈에도 자동 연동됩니다!');
+    }
 
     function openRoleSwitchModal() {
       openModal(`

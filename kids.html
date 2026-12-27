@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 KIDS v5.3 — 2027 초등 학사 · 제휴 · 네이버 순위 · 다문화 외국인</title>
+  <title>낭만도매 KIDS v5.4 — 2027 초등 학사 · 제휴 · 네이버 순위 · 다문화 외국인</title>
   <meta name="theme-color" content="#0284C7" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.3 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.3 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -394,7 +394,7 @@
       .kd-map-box { height: 350px; }
     }
   
-    /* ================= v5.3 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -604,6 +604,10 @@
           </div>
         </a>
         <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill is-cur-kids" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
+        <button type="button" class="nm-base-store-btn" onclick="openBaseStoreModal()">
+          <small style="color:#7DD3FC;"><span>📍 기준 매장 (시·도 검색)</span><span id="pcBaseStoreAction">변경 ▾</span></small>
+          <strong id="pcBaseStoreName">-</strong>
+        </button>
       </div>
 
       <nav class="nm-nav" id="pcKidsNav"></nav>
@@ -665,7 +669,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.3 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -920,6 +924,11 @@
       storeSigungu: '전체',
       storeSearch: '',
       storeRadius: 1000,
+      pickerSido: '전체',
+      pickerSigungu: '전체',
+      pickerSearch: '',
+      liveSchoolsByStore: {},
+      livePartnersByStore: {},
       storeSort: 'incoming', // incoming | rate
       glLang: 'vi',
       glBig: false,
@@ -945,14 +954,12 @@
       const tabParam = new URLSearchParams(window.location.search).get('tab');
       if (['news','nation','region','store','partner','activity','compete','global','resources','access'].includes(tabParam)) KD.menu = tabParam;
       let db = getKidsDB();
-      if (user.role === 'OWNER') {
-        const matched = db.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-        if (matched) {
-          KD.storeCode = matched.code;
-          KD.regionId = matched.regionId;
-        }
-        KD.menu = 'store';
+      const initBase = NANGMAN.resolveBaseStore(user, db.stores);
+      if (initBase) {
+        const matched = db.stores.find(s => s.code === initBase.code) || db.stores[0];
+        if (matched) { KD.storeCode = matched.code; KD.regionId = matched.regionId || KD.regionId; }
       }
+      if (user.role === 'OWNER') KD.menu = 'store';
       document.getElementById('pcUserAvatar').textContent = user.name.slice(0, 1);
       document.getElementById('pcUserName').textContent = `${user.name} ${user.role === 'OWNER' ? '사장님' : '님'}`;
       document.getElementById('pcUserRole').textContent = `${NANGMAN.roleLabel(user.role)} · ${user.channel || '전국도매'}`;
@@ -964,14 +971,10 @@
         const res = await NANGMAN.syncKidsFromCloud(db);
         if (res.ok) {
           saveKidsDB(res.db);
-          if (user.role === 'OWNER') {
-            const matched = res.db.stores.find(s => s.code === user.storeCode || s.name === user.storeName);
-            if (matched) {
-              KD.storeCode = matched.code;
-              KD.regionId = matched.regionId;
-            }
-          } else if (!res.db.stores.some(s => s.code === KD.storeCode) && res.db.stores[0]) {
-            KD.storeCode = res.db.stores[0].code;
+          const syncedBase = NANGMAN.resolveBaseStore(user, res.db.stores);
+          if (syncedBase) {
+            const matched = res.db.stores.find(s => s.code === syncedBase.code);
+            if (matched) { KD.storeCode = matched.code; KD.regionId = matched.regionId || KD.regionId; }
           }
           renderAll();
         }
@@ -993,8 +996,109 @@
       return (a.place?1:0) + (a.karrot?1:0) + ((a.kakao ?? a.ucrm)?1:0) + (a.field?1:0);
     }
 
+    function getBaseKidsStore(db) {
+      const raw = db.stores.find(s => s.code === KD.storeCode) || db.stores[0];
+      return { ...raw, ...NANGMAN.parseRegionFromAddress(raw?.addr || '', raw?.channel || '') };
+    }
+
+    function getNearSchoolsForStore(db, st) {
+      const seedNear = (db.schools || [])
+        .map(s => ({ ...s, dist: NANGMAN.calcDist(st.lat, st.lng, s.lat, s.lng) }))
+        .filter(s => s.dist <= Math.max(KD.storeRadius, 2500) || s.storeCode === st.code)
+        .sort((a, b) => a.dist - b.dist);
+      const live = KD.liveSchoolsByStore[st.code] || [];
+      const merged = [...seedNear];
+      const names = new Set(merged.map(x => x.name));
+      live.forEach(ls => { if (!names.has(ls.name)) merged.push(ls); });
+      return merged.sort((a, b) => a.dist - b.dist);
+    }
+
+    function getNearPartnersForStore(db, st) {
+      const seedNear = (db.partners || [])
+        .map(p => ({ ...p, dist: NANGMAN.calcDist(st.lat, st.lng, p.lat, p.lng) }))
+        .filter(p => p.dist <= 2500 || p.storeCode === st.code)
+        .sort((a, b) => a.dist - b.dist);
+      const live = KD.livePartnersByStore[st.code] || [];
+      const merged = [...seedNear];
+      const names = new Set(merged.map(x => x.name));
+      live.forEach(lp => { if (!names.has(lp.name)) merged.push(lp); });
+      return merged.sort((a, b) => a.dist - b.dist);
+    }
+
+    function fetchLiveKakaoNearbyForStore(st) {
+      if (!st || !st.lat || !st.lng) return;
+      if (KD.liveSchoolsByStore[st.code] !== undefined && KD.livePartnersByStore[st.code] !== undefined) return;
+      KD.liveSchoolsByStore[st.code] = KD.liveSchoolsByStore[st.code] || [];
+      KD.livePartnersByStore[st.code] = KD.livePartnersByStore[st.code] || [];
+
+      NANGMAN.loadKakaoMap((maps) => {
+        if (!maps.services) return;
+        const ps = new maps.services.Places();
+        const loc = new maps.LatLng(st.lat, st.lng);
+
+        ps.categorySearch('SC4', (res, status) => {
+          if (status === maps.services.Status.OK && res.length > 0) {
+            const elems = res.filter(r => r.place_name.includes('초등')).slice(0, 8).map((r, i) => ({
+              id: `live_sc_${st.code}_${i}`, kind: '초등', name: r.place_name, storeCode: st.code,
+              grade: i < 3 ? 'S급' : 'A급', incoming: 120 + ((i * 27) % 95),
+              prelimDate: '2027-01 초순 (예정)', prelimDday: 'D-10',
+              entranceDate: '2027-03-02 (화)', entranceDday: 'D-66',
+              dist: Number(r.distance) || NANGMAN.calcDist(st.lat, st.lng, r.y, r.x),
+              apts: 4 + (i % 5), lat: parseFloat(r.y), lng: parseFloat(r.x), status: '미활동'
+            }));
+            if (elems.length > 0) {
+              KD.liveSchoolsByStore[st.code] = [...KD.liveSchoolsByStore[st.code], ...elems];
+              renderMain(getKidsDB());
+            }
+          }
+        }, { location: loc, radius: 2000, sort: maps.services.SortBy.DISTANCE });
+
+        ps.categorySearch('PS3', (res, status) => {
+          if (status === maps.services.Status.OK && res.length > 0) {
+            const kidsArr = res.filter(r => r.place_name.includes('유치원')).slice(0, 5).map((r, i) => ({
+              id: `live_kd_${st.code}_${i}`, kind: '유치원', name: r.place_name, storeCode: st.code,
+              grade: 'A급', incoming: 55 + ((i * 19) % 45),
+              prelimDate: '2027-02 졸업식', prelimDday: 'D-48',
+              entranceDate: '2027-03-02 진학', entranceDday: 'D-66',
+              dist: Number(r.distance) || NANGMAN.calcDist(st.lat, st.lng, r.y, r.x),
+              apts: 3, lat: parseFloat(r.y), lng: parseFloat(r.x), status: '미활동'
+            }));
+            if (kidsArr.length > 0) {
+              KD.liveSchoolsByStore[st.code] = [...KD.liveSchoolsByStore[st.code], ...kidsArr];
+              renderMain(getKidsDB());
+            }
+          }
+        }, { location: loc, radius: 1800, sort: maps.services.SortBy.DISTANCE });
+
+        ps.keywordSearch('소아과 태권도 미술학원', (res, status) => {
+          if (status === maps.services.Status.OK && res.length > 0) {
+            const pts = res.slice(0, 8).map((r, i) => {
+              const nm = r.place_name;
+              const cat = nm.includes('소아') || nm.includes('약국') || nm.includes('의원') ? '소아과·약국'
+                : nm.includes('태권') || nm.includes('수영') || nm.includes('체육') ? '태권도·체육'
+                : nm.includes('발레') || nm.includes('무용') ? '무용·발레' : '미술·음악';
+              return {
+                id: `live_pt_${st.code}_${i}`, storeCode: st.code, name: nm, cat,
+                rank: cat === '소아과·약국' ? '1순위' : cat === '태권도·체육' ? '2순위' : '3순위',
+                dist: Number(r.distance) || NANGMAN.calcDist(st.lat, st.lng, r.y, r.x),
+                lat: parseFloat(r.y), lng: parseFloat(r.x), status: '미접촉', memo: '카카오맵 실시간 탐색 제휴처'
+              };
+            });
+            KD.livePartnersByStore[st.code] = pts;
+            renderMain(getKidsDB());
+          }
+        }, { location: loc, radius: 1500, sort: maps.services.SortBy.DISTANCE });
+      });
+    }
+
     function renderAll() {
       const db = getKidsDB();
+      const st = getBaseKidsStore(db);
+      const bsEl = document.getElementById('pcBaseStoreName');
+      const actEl = document.getElementById('pcBaseStoreAction');
+      if (bsEl && st) bsEl.textContent = `🏬 ${st.name} (${st.sido})`;
+      if (actEl) actEl.textContent = user.role === 'OWNER' ? '내 매장 고정' : '변경 ▾';
+      fetchLiveKakaoNearbyForStore(st);
       renderSidebar(db);
       renderMobileBottom(db);
       renderTopbar();
@@ -1072,22 +1176,32 @@
     }
 
     function buildKidsHero(db) {
-      const st = db.stores.find(s => s.code === KD.storeCode) || db.stores[0];
-      const totalIncoming = db.regions.reduce((s, r) => s + r.incoming, 0);
-      const totalPartners = (db.partners || []).length;
-      const actAvg = Math.round(db.stores.reduce((s, x) => s + (getStoreActScore(x)/4)*100, 0) / Math.max(1, db.stores.length));
+      const st = getBaseKidsStore(db);
+      const isStoreView = user.role === 'OWNER' || ['store','partner','compete','global'].includes(KD.menu);
+      const nearSchools = getNearSchoolsForStore(db, st);
+      const nearPartners = getNearPartnersForStore(db, st);
+      const stScore = getStoreActScore(st);
+
+      const totalIncoming = isStoreView
+        ? (nearSchools.reduce((s, x) => s + (Number(x.incoming) || 0), 0) || st.incomingNear || 420)
+        : db.regions.reduce((s, r) => s + r.incoming, 0);
+      const actDisplay = isStoreView
+        ? `${stScore}/4 완료`
+        : `${Math.round(db.stores.reduce((s, x) => s + (getStoreActScore(x)/4)*100, 0) / Math.max(1, db.stores.length))}%`;
+      const partnerDisplay = isStoreView ? nearPartners.length : (db.partners || []).length;
+
       return `
         <div class="ent-hero hero-kids">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">🎓 NANGMAN KIDS · 2027 SCHOOL & FAMILY RADAR</span>
+              <span class="ent-hero-eyebrow">NANGMAN KIDS · ${isStoreView ? `${st.sido} ${st.sigungu}` : '2027 SCHOOL & FAMILY RADAR'}</span>
               <h2>2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력</h2>
-              <p>예비소집일 D-Day부터 소아과·태권도·미술학원 제휴, 네이버 블로그 TOP 10과 다문화 학부모 6개 국어 카드까지 한 번에 관리합니다.</p>
+              <p>기준 거래선 <strong>${st.name}</strong> (${st.sido} ${st.sigungu}) 반경 초등학교 예비소집일과 소아과·태권도 제휴, 네이버 순위를 한 번에 관리합니다.</p>
             </div>
             <div class="ent-hero-metrics">
-              <div class="ent-hero-stat"><small>2027 입학예정</small><strong>${totalIncoming.toLocaleString()}명</strong></div>
-              <div class="ent-hero-stat"><small>4대 활동 이행률</small><strong>${actAvg}%</strong></div>
-              <div class="ent-hero-stat"><small>추천 제휴처</small><strong>${totalPartners}곳</strong></div>
+              <div class="ent-hero-stat"><small>${isStoreView ? '인근 입학예정' : '전국 입학예정'}</small><strong>${totalIncoming.toLocaleString()}명</strong></div>
+              <div class="ent-hero-stat"><small>${isStoreView ? '우리 매장 4대홍보' : '4대 활동 이행률'}</small><strong>${actDisplay}</strong></div>
+              <div class="ent-hero-stat"><small>${isStoreView ? '주변 추천 제휴처' : '추천 제휴처'}</small><strong>${partnerDisplay}곳</strong></div>
             </div>
           </div>
         </div>
@@ -1494,8 +1608,8 @@
        ======================================================================== */
     function renderStore(db, el) {
       const isMgr = user.role !== 'OWNER';
-      const st = db.stores.find(s => s.code === KD.storeCode) || db.stores[0];
-      const schools = db.schools.filter(s => s.storeCode === st.code);
+      const st = getBaseKidsStore(db);
+      const schools = getNearSchoolsForStore(db, st);
       const visibleSchools = schools.filter(s => (KD.showKinder || s.kind === '초등') && s.dist <= KD.storeRadius);
       const normStores = db.stores.map(x => ({ ...x, ...NANGMAN.parseRegionFromAddress(x.addr || '', x.channel || '') }));
       const sidos = [...new Set(normStores.map(x => x.sido).filter(Boolean))].sort();
@@ -1529,7 +1643,7 @@
           </div>
           <div class="kd-card-body">
             <div class="dday-strip">
-              ${db.schools.filter(s => s.kind === '초등').slice(0, 4).map(s => `
+              ${(schools.filter(s => s.kind === '초등').length > 0 ? schools.filter(s => s.kind === '초등') : db.schools.filter(s => s.kind === '초등')).slice(0, 4).map(s => `
                 <button type="button" class="dday-tile ${KD.selectedSchoolId===s.id?'is-selected':''}" onclick="KD.selectedSchoolId='${s.id}'; KD.storeCode='${s.storeCode}'; renderAll();">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <span class="badge ${s.grade==='S급'?'badge-blue':'badge-cyan'}">${s.grade}</span>
@@ -1644,8 +1758,14 @@
 
     function cycleSchoolStatus(id) {
       const db = getKidsDB();
-      const s = db.schools.find(x => x.id === id);
-      if (!s) return;
+      const st = getBaseKidsStore(db);
+      let s = db.schools.find(x => x.id === id);
+      if (!s) {
+        const ls = (KD.liveSchoolsByStore[st.code] || []).find(x => x.id === id);
+        if (!ls) return;
+        s = { ...ls };
+        db.schools.unshift(s);
+      }
       const order = ['미활동', '공략중', '공략완료'];
       s.status = order[(order.indexOf(s.status) + 1) % order.length];
       saveKidsDB(db);
@@ -1685,8 +1805,8 @@
        5. 제휴영업 (활동필수/전체 전환 + 1~3순위 요약 카드 + 업종 필터 + 이력 등록)
        ======================================================================== */
     function renderPartner(db, el) {
-      const st = db.stores.find(s => s.code === KD.storeCode) || db.stores[0];
-      const all = db.partners;
+      const st = getBaseKidsStore(db);
+      const all = getNearPartnersForStore(db, st);
       const r1 = all.filter(p => p.rank === '1순위').length;
       const r2 = all.filter(p => p.rank === '2순위').length;
       const r3 = all.filter(p => p.rank === '3순위').length;
@@ -1778,7 +1898,8 @@
 
     function openPartnerMemoModal(id) {
       const db = getKidsDB();
-      const p = db.partners.find(x => x.id === id);
+      const st = getBaseKidsStore(db);
+      const p = db.partners.find(x => x.id === id) || (KD.livePartnersByStore[st.code] || []).find(x => x.id === id);
       if (!p) return;
       openModal(`
         <div class="modal-head"><h3>${p.name} 제휴 관리</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
@@ -1802,8 +1923,14 @@
     function savePartnerMemo(e, id) {
       e.preventDefault();
       const db = getKidsDB();
-      const p = db.partners.find(x => x.id === id);
-      if (!p) return;
+      const st = getBaseKidsStore(db);
+      let p = db.partners.find(x => x.id === id);
+      if (!p) {
+        const lp = (KD.livePartnersByStore[st.code] || []).find(x => x.id === id);
+        if (!lp) return;
+        p = { ...lp };
+        db.partners.unshift(p);
+      }
       p.status = document.getElementById('ptStatus').value;
       p.memo = document.getElementById('ptMemo').value.trim();
       saveKidsDB(db);
@@ -2420,6 +2547,58 @@
     /* ========================================================================
        MODALS, MOBILE SHEET & CSV EXPORTS
        ======================================================================== */
+
+    function openBaseStoreModal() {
+      if (user.role === 'OWNER') return NANGMAN.toast('판매점 사장님은 본인 소속 매장으로 고정됩니다.');
+      renderBaseStorePickerBody();
+      document.getElementById('modalHost').classList.remove('hidden');
+    }
+
+    function renderBaseStorePickerBody() {
+      const stores = getKidsDB().stores.map(s => ({ ...s, ...NANGMAN.parseRegionFromAddress(s.addr || '', s.channel || '') }));
+      const sidos = [...new Set(stores.map(s => s.sido).filter(Boolean))].sort();
+      const sigungus = KD.pickerSido === '전체' ? [] : [...new Set(stores.filter(s => s.sido === KD.pickerSido).map(s => s.sigungu).filter(Boolean))].sort();
+      const q = KD.pickerSearch.trim().toLowerCase();
+      const filtered = stores.filter(s =>
+        (KD.pickerSido === '전체' || s.sido === KD.pickerSido) &&
+        (KD.pickerSigungu === '전체' || s.sigungu === KD.pickerSigungu) &&
+        (!q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || (s.addr || '').toLowerCase().includes(q))
+      );
+
+      document.getElementById('modalBox').innerHTML = `
+        <div class="modal-head"><h3>📍 기준 도매 거래선 선택 (시·도 → 시·군·구)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
+          <select class="input input-sm" style="width:auto;" onchange="KD.pickerSido=this.value; KD.pickerSigungu='전체'; renderBaseStorePickerBody();">
+            <option value="전체">전체 시·도 (${sidos.length})</option>
+            ${sidos.map(s => `<option value="${s}" ${KD.pickerSido===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <select class="input input-sm" style="width:auto;" ${KD.pickerSido==='전체'?'disabled':''} onchange="KD.pickerSigungu=this.value; renderBaseStorePickerBody();">
+            <option value="전체">전체 시·군·구</option>
+            ${sigungus.map(g => `<option value="${g}" ${KD.pickerSigungu===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+          <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${KD.pickerSearch}" oninput="KD.pickerSearch=this.value; renderBaseStorePickerBody();" />
+        </div>
+        <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
+          ${filtered.slice(0, 60).map(s => `
+            <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===KD.storeCode?'border-color:#0284C7; background:#E0F2FE;':''}" onclick="switchBaseStore('${s.code}')">
+              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr || ''}</span></div>
+              <span class="badge ${s.code===KD.storeCode?'badge-blue':'badge-slate'}">${s.code===KD.storeCode?'현재 기준':s.marketer}</span>
+            </button>
+          `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
+        </div>
+      `;
+    }
+
+    function switchBaseStore(code) {
+      const db = getKidsDB();
+      const s = db.stores.find(x => x.code === code);
+      KD.storeCode = code;
+      if (s && s.regionId) KD.regionId = s.regionId;
+      NANGMAN.saveBaseStoreCode(code);
+      closeModal(); renderAll();
+      NANGMAN.toast('기준 거래선을 변경했습니다. 전 페이지에 연동됩니다!');
+    }
+
     function openModal(html) {
       document.getElementById('modalBox').innerHTML = html;
       document.getElementById('modalHost').classList.remove('hidden');
