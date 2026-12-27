@@ -1,0 +1,45 @@
+name: 낭만도매 AX 자동 업데이트 에이전트
+
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '실행할 에이전트 선택'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - keepalive
+          - localdata
+          - naver
+          - public
+
+jobs:
+  run-nangman-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 세팅
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 필수 패키지 설치
+        run: pip install -r agents/requirements.txt
+
+      - name: 낭만도매 자동화 에이전트 실행
+        env:
+          AGENT_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
+        run: python agents/sync_agents.py
