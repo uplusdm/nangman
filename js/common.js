@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v5.2.0',
+    VERSION: 'v5.4.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -21,6 +21,7 @@ window.NANGMAN = (() => {
     REMEMBER_KEY: 'nangman_domae_login_memory_v1',
     HISTORY_KEY: 'nangman_domae_recent_accounts_v1',
     VIEW_KEY: 'nangman_domae_view_v1',
+    BASE_STORE_KEY: 'nangman_domae_base_store_v1',
     SETTINGS_KEY: 'nangman_domae_settings_v3'
   };
 
@@ -188,6 +189,29 @@ window.NANGMAN = (() => {
     const next = { ...getSettings(), ...patch };
     localStorage.setItem(CONFIG.SETTINGS_KEY, JSON.stringify(next));
     return next;
+  }
+
+  function resolveBaseStore(user, storesList) {
+    const list = (storesList && storesList.length > 0 ? storesList : getDB().stores).map(normalizeStore);
+    if (!list.length) return normalizeStore({ code: 'DM-10421', name: '운정 하이퍼모바일', lat: 37.7135, lng: 126.7520, addr: '경기도 파주시 와동동 1421' });
+    if (user && user.role === 'OWNER') {
+      const own = list.find(s => (user.storeCode && s.code === user.storeCode) || (user.storeName && s.name === user.storeName));
+      if (own) return own;
+    }
+    const savedCode = localStorage.getItem(CONFIG.BASE_STORE_KEY);
+    if (savedCode) {
+      const hit = list.find(s => s.code === savedCode);
+      if (hit) return hit;
+    }
+    if (user && user.role === 'MARKETER') {
+      const mine = list.find(s => s.marketer === user.name || s.channel === user.channel);
+      if (mine) return mine;
+    }
+    return list[0];
+  }
+
+  function saveBaseStoreCode(code) {
+    if (code) localStorage.setItem(CONFIG.BASE_STORE_KEY, String(code));
   }
 
   /* ========================================================================
@@ -608,39 +632,45 @@ window.NANGMAN = (() => {
      ======================================================================== */
   function buildStoreBriefing(store, db) {
     if (!store) return ['등록된 기준 매장을 선택하시면 반경별 오늘의 영업 브리핑이 자동 생성됩니다.'];
+    const st = normalizeStore(store);
     const openings = (db.newOpenings || [])
-      .map(x => ({ ...x, dist: calcDist(store.lat, store.lng, x.lat, x.lng) }))
-      .filter(x => x.dist <= 5000 || x.sido === store.sido)
+      .map(x => ({ ...x, dist: calcDist(st.lat, st.lng, x.lat, x.lng) }))
+      .filter(x => x.dist <= 5000 || (st.sido && x.sido === st.sido))
       .sort((a, b) => a.dist - b.dist);
 
     const apts = (db.moveInApts || [])
-      .map(x => ({ ...x, dist: calcDist(store.lat, store.lng, x.lat, x.lng), dday: daysUntil(x.moveDate) }))
-      .filter(x => x.dist <= 10000 || x.sido === store.sido)
+      .map(x => ({ ...x, dist: calcDist(st.lat, st.lng, x.lat, x.lng), dday: daysUntil(x.moveDate) }))
+      .filter(x => x.dist <= 10000 || (st.sido && x.sido === st.sido))
       .sort((a, b) => a.dist - b.dist);
 
     const globals = (db.globalHubs || [])
-      .map(x => ({ ...x, dist: calcDist(store.lat, store.lng, x.lat, x.lng) }))
-      .filter(x => x.sido === store.sido || x.dist <= 15000)
+      .map(x => ({ ...x, dist: calcDist(st.lat, st.lng, x.lat, x.lng) }))
+      .filter(x => (st.sido && x.sido === st.sido) || x.dist <= 15000)
       .sort((a, b) => a.dist - b.dist);
 
     const lines = [];
     if (openings.length > 0) {
       const top = openings[0];
       const distTxt = top.dist < 1000 ? `${top.dist}m` : `${(top.dist / 1000).toFixed(1)}km`;
-      lines.push(`🔥 [TOWN · 신규개업] ${store.name} 인근 ${distTxt}에 '${top.name}'(${top.category}) 등 신규 인허가 ${openings.length}곳 포착! 우리가게패키지 선점을 추천합니다.`);
+      lines.push(`🔥 [타운 · 신규개업] ${st.name}(${st.sigungu}) 인근 ${distTxt} '${top.name}'(${top.category}) 등 ${st.sido} 신규 인허가 ${openings.length}곳 포착!`);
     } else {
-      lines.push(`🎯 [BIZ · 소규모법인] ${store.name} 반경 법인·지식산업센터 약정만료 타깃을 BIZ 지도에서 바로 확인해 보세요.`);
+      lines.push(`🎯 [법인 · BIZ] ${st.name}(${st.sido} ${st.sigungu}) 반경 법인·지식산업센터 타깃을 법인 지도에서 바로 확인해 보세요.`);
     }
 
     if (apts.length > 0) {
       const a = apts[0];
       const dd = a.dday !== null ? `D-${Math.max(0, a.dday)}` : a.moveMonth;
-      lines.push(`🏘️ [TOWN · 신축입주] '${a.name}'(${a.households.toLocaleString()}세대, ${dd}) 등 ${apts.length}개 단지 입주 임박! 인터넷·IPTV·키즈폰 동시 결합 기회입니다.`);
+      const distTxt = a.dist < 1000 ? `${a.dist}m` : `${(a.dist / 1000).toFixed(1)}km`;
+      lines.push(`🏘️ [타운 · 신축입주] ${st.name} 기준 ${distTxt} '${a.name}'(${a.households.toLocaleString()}세대, ${dd}) 등 ${apts.length}개 단지 입주 임박!`);
+    } else {
+      lines.push(`🎓 [키즈 · 학사] ${st.name}(${st.sigungu}) 주변 초등학교·유치원 예비소집일과 소아과·태권도 제휴처를 키즈 지도에서 확인해 보세요.`);
     }
 
     if (globals.length > 0) {
       const g = globals[0];
-      lines.push(`🌏 [3대 앱 공통 · 외국인] 인근 '${g.name}'(${g.estPop}) 고객 방문 시 BIZ·TOWN·KIDS 어디서나 6개 국어 상담 카드를 바로 띄워보세요.`);
+      lines.push(`🌏 [외국인 상담] ${st.sido} 거점 '${g.name}'(${g.estPop}) 고객 방문 시 6개 국어 큰 글씨 상담 카드를 바로 보여주세요.`);
+    } else {
+      lines.push(`🌏 [외국인 상담] 외국인 손님 방문 시 허브·법인·타운·키즈 어디서나 6개 국어 상담 카드를 1초 만에 띄울 수 있습니다.`);
     }
     return lines;
   }
@@ -1406,7 +1436,7 @@ window.NANGMAN = (() => {
   return {
     CONFIG, OPS_LINKS, GLOBAL_PACK, sb,
     getCloudState: () => ({ ...cloudState }),
-    getSettings, saveSettings,
+    getSettings, saveSettings, resolveBaseStore, saveBaseStoreCode,
     parseRegionFromAddress, normalizeStore, calcDist, daysUntil,
     buildStoreBriefing, buildGlobalSectionHTML, copyText, buildNavUrl,
     syncPortalFromCloud, syncBizFromCloud, syncKidsFromCloud,
