@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낭만도매 AX | 인구·주거 타깃 데이터 허브 (LIFE &amp; TOWN)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #FAF8F5; color: #1C1917; }
+    .hero-bg {
+      background: linear-gradient(125deg, rgba(20, 83, 45, 0.88) 0%, rgba(22, 101, 52, 0.78) 55%, rgba(194, 65, 12, 0.72) 100%);
+    }
+    .tab-btn.active {
+      background-color: #15803D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+    }
+    .glass-badge {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-stone-900 text-white sticky top-0 z-30 border-b border-emerald-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2 text-sm text-stone-300 hover:text-amber-300 transition">
+          <span class="px-2 py-1 rounded bg-stone-800 border border-stone-700 text-xs">← 메인 허브</span>
+        </a>
+        <div class="h-4 w-px bg-stone-700"></div>
+        <span class="font-bold tracking-tight text-base sm:text-lg text-white">낭만도매 AX <span class="text-emerald-400">LIFE &amp; TOWN</span></span>
+      </div>
+      <nav class="hidden md:flex items-center gap-2 text-sm">
+        <a href="hub-global.html" class="px-3 py-1.5 rounded-lg text-stone-300 hover:bg-stone-800 transition">1. 글로벌·외국인</a>
+        <a href="hub-life-town.html" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold">2. 인구·주거 타깃</a>
+        <a href="hub-market-pro.html" class="px-3 py-1.5 rounded-lg text-stone-300 hover:bg-stone-800 transition">3. 상권·시장 분석</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          API 연동 대기 (샘플)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-emerald-950 text-white">
+    <!-- 생성된 이미지를 assets/hero-life-town.png 로 저장하면 자동 표시됩니다 -->
+    <img src="assets/hero-life-town.png" alt="인구 주거 타깃 허브 배경" onerror="this.style.display='none'"
+         class="absolute inset-0 w-full h-full object-cover opacity-45" />
+    <div class="hero-bg relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="glass-badge px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-amber-200">DATA HUB 02 · WARM SAGE &amp; TERRACOTTA</span>
+          <span class="glass-badge px-3 py-1 rounded-full text-xs text-stone-100">행안부 통반 인구 · 국토부 K-APT 연동 예정</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">인구·주거 타깃 마이크로 분석</h1>
+        <p class="text-stone-100 max-w-2xl text-sm sm:text-base leading-relaxed">
+          통·반 단위 65세 이상 시니어 밀집도, 2030 1인가구 원룸촌, 대단지 아파트의 3년 약정 만기 주기를 정밀 추적하여
+          <strong class="text-amber-300">효도폰 · 자취방 인터넷 · 대단지 이동판매</strong> 우선순위를 산출합니다.
+        </p>
+
+        <!-- Hero KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">65세+ 시니어 초고밀집 통</div>
+            <div class="text-2xl font-bold">24<span class="text-sm font-normal ml-1">개 통</span></div>
+            <div class="text-xs text-emerald-200 mt-1">고령화율 28% 이상 구역</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">2030 1인가구 핵심 동</div>
+            <div class="text-2xl font-bold">41.6<span class="text-sm font-normal ml-1">%</span></div>
+            <div class="text-xs text-stone-200 mt-1">오피스텔·원룸 자급제 타깃</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">약정만기 도래 추정 단지</div>
+            <div class="text-2xl font-bold">18<span class="text-sm font-normal ml-1">개 단지</span></div>
+            <div class="text-xs text-amber-200 mt-1">총 22,400세대 (준공 3·6·9년차)</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">최우선 이동판매 추천</div>
+            <div class="text-2xl font-bold">운정 센트럴</div>
+            <div class="text-xs text-emerald-200 mt-1">2,140세대 · 입주 3년차 도래</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="inline-flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-stone-200">
+        <button onclick="switchTab('senior')" id="btn-senior" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          1. 시니어·효도폰 (통·반)
+        </button>
+        <button onclick="switchTab('solo')" id="btn-solo" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-emerald-50 transition">
+          2. 1인가구·MZ (원룸촌)
+        </button>
+        <button onclick="switchTab('kapt')" id="btn-kapt" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-emerald-50 transition">
+          3. 대단지·K-APT (약정주기)
+        </button>
+      </div>
+
+      <input id="lifeSearch" type="text" placeholder="동·통·단지명 검색..." oninput="filterLifeTable()"
+             class="px-3.5 py-2 text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 w-56" />
+    </div>
+
+    <!-- TAB 1: 시니어·효도폰 -->
+    <section id="tab-senior" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200/80 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-stone-900">통·반 단위 65세 이상 고령 인구 비중 랭킹</h2>
+              <p class="text-xs text-stone-500">행안부 통반단위 성/연령별 주민등록 인구 API 기반</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">경로당·복지관 인접</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartSenior"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200/80 space-y-3">
+          <h3 class="font-bold text-stone-900">시니어 특화 매장 세일즈 포인트</h3>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/70">
+            <div class="text-xs font-bold text-orange-800 mb-1">포인트 01 · 큰글씨·보이스피싱 안심</div>
+            <p class="text-xs text-stone-600">65세 이상 비중 30%+ 구역에 시니어 전용 요금제 &amp; 스팸 차단 무료 세팅 전단 배포</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/70">
+            <div class="text-xs font-bold text-emerald-800 mb-1">포인트 02 · 자녀 결합(효도폰)</div>
+            <p class="text-xs text-stone-600">주말 가족 방문 시간대 맞춰 부모님 단말 교체 + 가족결합 할인 상담</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100">
+          <h3 class="font-bold text-stone-900">시니어 밀집 통·반 TOP 4 (샘플)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-stone-50 text-stone-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">행정동 / 통</th>
+                <th class="px-6 py-3">65세 이상 인구</th>
+                <th class="px-6 py-3">고령화 비중</th>
+                <th class="px-6 py-3">인접 거점</th>
+                <th class="px-6 py-3">추천 액션</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-6 py-3.5 font-semibold">금촌1동 제4통</td>
+                <td class="px-6 py-3.5 font-mono">1,120명</td>
+                <td class="px-6 py-3.5 font-bold text-orange-700">36.4%</td>
+                <td class="px-6 py-3.5">금촌 전통시장·노인복지관</td>
+                <td class="px-6 py-3.5 text-emerald-700 font-medium">장날 이동부스 + 무료 필름교체</td>
+              </tr>
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-6 py-3.5 font-semibold">문산읍 선유3리</td>
+                <td class="px-6 py-3.5 font-mono">890명</td>
+                <td class="px-6 py-3.5 font-bold text-orange-700">33.1%</td>
+                <td class="px-6 py-3.5">선유 경로당·주공단지</td>
+                <td class="px-6 py-3.5 text-emerald-700 font-medium">시니어 폴더/스마트폰 체험</td>
+              </tr>
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-6 py-3.5 font-semibold">일산2동 제11통</td>
+                <td class="px-6 py-3.5 font-mono">1,340명</td>
+                <td class="px-6 py-3.5 font-bold text-orange-700">29.8%</td>
+                <td class="px-6 py-3.5">일산시장·보건소</td>
+                <td class="px-6 py-3.5 text-emerald-700 font-medium">요금 다이어트 컨설팅 배너</td>
+              </tr>
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-6 py-3.5 font-semibold">교하동 제2통</td>
+                <td class="px-6 py-3.5 font-mono">760명</td>
+                <td class="px-6 py-3.5 font-bold text-orange-700">27.5%</td>
+                <td class="px-6 py-3.5">교하 노인정 인근</td>
+                <td class="px-6 py-3.5 text-emerald-700 font-medium">IPTV + 효도폰 결합 안내</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 1인가구·MZ -->
+    <section id="tab-solo" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200/80">
+          <h2 class="text-lg font-bold text-stone-900 mb-1">2030 1인가구 비율 &amp; 세대 밀집도</h2>
+          <p class="text-xs text-stone-500 mb-4">인구 대비 세대수 비율이 높은 원룸·오피스텔 집중 권역</p>
+          <div class="h-64">
+            <canvas id="chartSolo"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-stone-900 mb-3">1인가구 핵심 공략 구역 (샘플)</h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-stone-50 border border-stone-200/60">
+                <div>
+                  <div class="font-bold text-sm">야당동 역세권 오피스텔촌</div>
+                  <div class="text-xs text-stone-500">1인가구 비중 54.2% · 2030 직장인</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">자취방 인터넷</span>
+              </div>
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-stone-50 border border-stone-200/60">
+                <div>
+                  <div class="font-bold text-sm">운정역·가람마을 원룸단지</div>
+                  <div class="text-xs text-stone-500">1인가구 비중 46.8% · 자급제 유심 수요</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-bold">유심+와이파이</span>
+              </div>
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-stone-50 border border-stone-200/60">
+                <div>
+                  <div class="font-bold text-sm">대화동·주엽동 오피스텔</div>
+                  <div class="text-xs text-stone-500">1인가구 비중 43.1% · 1년 약정 선호</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">무약정/단기</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 대단지·K-APT -->
+    <section id="tab-kapt" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-stone-900">대단지 K-APT 약정 만기(3년 주기) 추정 랭킹</h3>
+            <p class="text-xs text-stone-500">국토부 공동주택 기본정보(K-APT) 사용승인일 기준 자동 계산</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">게시판 광고 · 이동판매 우선순위</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-stone-50 text-stone-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">단지명</th>
+                <th class="px-6 py-3">세대수</th>
+                <th class="px-6 py-3">사용승인일</th>
+                <th class="px-6 py-3">약정 만기 주기</th>
+                <th class="px-6 py-3">영업 우선도</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              <tr class="hover:bg-emerald-50/40">
+                <td class="px-6 py-3.5 font-semibold">운정신도시 센트럴푸르지오</td>
+                <td class="px-6 py-3.5 font-mono">1,956세대</td>
+                <td class="px-6 py-3.5">2023-12 (3년차)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 text-xs font-bold">1차 약정 만기 도래</span></td>
+                <td class="px-6 py-3.5 font-bold text-emerald-700">S등급 (즉시 공략)</td>
+              </tr>
+              <tr class="hover:bg-emerald-50/40">
+                <td class="px-6 py-3.5 font-semibold">힐스테이트 운정</td>
+                <td class="px-6 py-3.5 font-mono">2,998세대</td>
+                <td class="px-6 py-3.5">2020-11 (6년차)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">2차 재약정 만기</span></td>
+                <td class="px-6 py-3.5 font-bold text-emerald-700">S등급 (대단지)</td>
+              </tr>
+              <tr class="hover:bg-emerald-50/40">
+                <td class="px-6 py-3.5 font-semibold">동패동 한빛마을 캐슬&amp;칸타빌</td>
+                <td class="px-6 py-3.5 font-mono">2,190세대</td>
+                <td class="px-6 py-3.5">2017-12 (9년차)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">3차 교체 주기</span></td>
+                <td class="px-6 py-3.5 font-bold text-stone-700">A등급 (게시판 광고)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white py-5 text-center text-xs text-stone-400">
+    낭만도매 AX 데이터 허브 · LIFE &amp; TOWN MODULE · 추후 Supabase API 자동 연동 예정
+  </footer>
+
+  <!-- SUPABASE_API_HOOK -->
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('text-stone-600');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-stone-600');
+    }
+
+    function filterLifeTable() {
+      const q = document.getElementById('lifeSearch').value.toLowerCase();
+      document.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    new Chart(document.getElementById('chartSenior'), {
+      type: 'bar',
+      data: {
+        labels: ['금촌1동 4통', '선유3리', '일산2동 11통', '교하동 2통', '봉일천 1리'],
+        datasets: [{
+          label: '65세 이상 비중 (%)',
+          data: [36.4, 33.1, 29.8, 27.5, 25.9],
+          backgroundColor: ['#C2410C', '#EA580C', '#15803D', '#059669', '#65A30D'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { max: 45 } }
+      }
+    });
+
+    new Chart(document.getElementById('chartSolo'), {
+      type: 'doughnut',
+      data: {
+        labels: ['2030 1인가구', '신혼·2인가구', '3~4인 가족', '시니어 1~2인'],
+        datasets: [{
+          data: [42, 21, 24, 13],
+          backgroundColor: ['#15803D', '#EA580C', '#D97706', '#78716C'],
+          borderWidth: 0
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낭만도매 AX | 상권·시장 분석 데이터 허브 (MARKET PRO)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F4F6FA; color: #0B1120; }
+    .hero-bg {
+      background: linear-gradient(125deg, rgba(11, 17, 32, 0.92) 0%, rgba(30, 58, 138, 0.82) 60%, rgba(180, 83, 9, 0.65) 100%);
+    }
+    .tab-btn.active {
+      background-color: #1E3A8A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.28);
+    }
+    .glass-badge {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-[#0B1120] text-white sticky top-0 z-30 border-b border-blue-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2 text-sm text-slate-300 hover:text-amber-400 transition">
+          <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs">← 메인 허브</span>
+        </a>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <span class="font-bold tracking-tight text-base sm:text-lg text-white">낭만도매 AX <span class="text-amber-400">MARKET PRO</span></span>
+      </div>
+      <nav class="hidden md:flex items-center gap-2 text-sm">
+        <a href="hub-global.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">1. 글로벌·외국인</a>
+        <a href="hub-life-town.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">2. 인구·주거 타깃</a>
+        <a href="hub-market-pro.html" class="px-3 py-1.5 rounded-lg bg-blue-800 text-white font-semibold">3. 상권·시장 분석</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-950/80 text-amber-300 border border-amber-700/60">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          API 연동 대기 (샘플)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-[#0B1120] text-white">
+    <!-- 생성된 이미지를 assets/hero-market-pro.png 로 저장하면 자동 표시됩니다 -->
+    <img src="assets/hero-market-pro.png" alt="상권 시장 분석 허브 배경" onerror="this.style.display='none'"
+         class="absolute inset-0 w-full h-full object-cover opacity-45" />
+    <div class="hero-bg relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="glass-badge px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-amber-300">DATA HUB 03 · MIDNIGHT NAVY &amp; GOLD</span>
+          <span class="glass-badge px-3 py-1 rounded-full text-xs text-slate-200">과기정통부 · 국토부 건축HUB · 국세청 · Supabase 교차집계</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">상권·시장 전략 인텔리전스</h1>
+        <p class="text-slate-200 max-w-2xl text-sm sm:text-base leading-relaxed">
+          통신 3사 MS 점유율 브리핑, 준공 예정 신축 상가 선점, 국세청 사업자 휴·폐업 자동 검증,
+          그리고 관할 공백지를 찾아내는 <strong class="text-amber-300">상권 갭(GAP) 스코어보드</strong>를 제공합니다.
+        </p>
+
+        <!-- Hero KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">초고속인터넷 LGU+ MS</div>
+            <div class="text-2xl font-bold">23.4<span class="text-sm font-normal ml-1">%</span></div>
+            <div class="text-xs text-emerald-300 mt-1">▲ 전년 대비 +0.6%p 상승</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">준공 임박 신축 상가</div>
+            <div class="text-2xl font-bold">14<span class="text-sm font-normal ml-1">개동</span></div>
+            <div class="text-xs text-blue-200 mt-1">D-60 이내 SOHO 선점 대상</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">거래처 휴·폐업 의심</div>
+            <div class="text-2xl font-bold text-amber-300">12<span class="text-sm font-normal ml-1 text-white">건</span></div>
+            <div class="text-xs text-rose-300 mt-1">국세청 상태조회 자동 감지</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-amber-200 mb-1">GAP 지수 1위 공백동</div>
+            <div class="text-2xl font-bold">동패·다율권</div>
+            <div class="text-xs text-amber-200 mt-1">수요 94점 / 공략률 38%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="inline-flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="switchTab('ms')" id="btn-ms" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          1. 통신사 MS 현황
+        </button>
+        <button onclick="switchTab('newbuild')" id="btn-newbuild" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-blue-50 transition">
+          2. 신축·인허가 선점
+        </button>
+        <button onclick="switchTab('bizcheck')" id="btn-bizcheck" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-blue-50 transition">
+          3. 사업자 생존체크
+        </button>
+        <button onclick="switchTab('gapmap')" id="btn-gapmap" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-blue-50 transition">
+          4. 상권 갭(GAP)맵
+        </button>
+      </div>
+
+      <input id="marketSearch" type="text" placeholder="건물명·사업자·행정동 검색..." oninput="filterMarketTable()"
+             class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 w-56" />
+    </div>
+
+    <!-- TAB 1: 통신사 MS 현황 -->
+    <section id="tab-ms" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">초고속인터넷 · 무선 통신 3사 MS 추이</h2>
+              <p class="text-xs text-slate-500">과기정통부 유·무선통신서비스 가입 현황 월간 리포트 기반</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-semibold">점장 브리핑용</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartMS"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 mb-3">이달의 점장 브리핑 요약</h3>
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-xl bg-slate-900 text-white">
+                <div class="text-xs text-amber-400 font-bold mb-1">유선 인터넷 순증 모멘텀</div>
+                <p class="text-xs text-slate-300 leading-relaxed">SOHO 결합(인터넷+CCTV+AI전화) 비중 확대로 소상공인 상권 점유율 방어 우세</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100">
+                <div class="text-xs font-bold text-blue-900 mb-1">MVNO(알뜰폰) 대응 전략</div>
+                <p class="text-xs text-slate-600">자급제+알뜰폰 이탈 고객 대상 가족결합·인터넷 동시 할인 제안으로 ARPU 방어</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 신축·인허가 선점 -->
+    <section id="tab-newbuild" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900">준공·입주 임박 상가·지식산업센터 리스트 (샘플)</h3>
+            <p class="text-xs text-slate-500">국토부 건축HUB 인허가·건축물대장 API 기반 사전 선점 타깃</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">SOHO 인터넷·CCTV·POS 선점</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">건물명 / 용도</th>
+                <th class="px-6 py-3">소재지</th>
+                <th class="px-6 py-3">규모(호실)</th>
+                <th class="px-6 py-3">준공 예정</th>
+                <th class="px-6 py-3">선점 액션</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-blue-50/40">
+                <td class="px-6 py-3.5 font-semibold">운정 테크노밸리 지식산업센터</td>
+                <td class="px-6 py-3.5">파주시 동패동</td>
+                <td class="px-6 py-3.5 font-mono">320호실</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold">D-28</span></td>
+                <td class="px-6 py-3.5 text-blue-800 font-medium">법인 인터넷 + 키폰 일괄제안</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="px-6 py-3.5 font-semibold">야당역 센트럴 메디컬타워</td>
+                <td class="px-6 py-3.5">파주시 야당동</td>
+                <td class="px-6 py-3.5 font-mono">68호실</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">D-45</span></td>
+                <td class="px-6 py-3.5 text-blue-800 font-medium">병원/약국 전용 회선 + AI전화</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="px-6 py-3.5 font-semibold">GTX 운정역 복합상업시설</td>
+                <td class="px-6 py-3.5">파주시 목동동</td>
+                <td class="px-6 py-3.5 font-mono">145호실</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">D-72</span></td>
+                <td class="px-6 py-3.5 text-blue-800 font-medium">분양사무소 제휴 + POS 패키지</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 사업자 생존체크 -->
+    <section id="tab-bizcheck" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500">정상 영업 (계속사업자)</div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1">184건</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500">휴업 감지 (방문 보류)</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1">5건</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500">폐업 감지 (DB 자동 제외)</div>
+          <div class="text-2xl font-extrabold text-rose-600 mt-1">7건</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">국세청 사업자 상태조회 모니터링 (샘플)</h3>
+          <div class="flex gap-1.5 text-xs">
+            <button onclick="filterBizStatus('ALL')" class="px-2.5 py-1 rounded bg-slate-900 text-white">전체</button>
+            <button onclick="filterBizStatus('폐업')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700 font-semibold">폐업만</button>
+            <button onclick="filterBizStatus('휴업')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-semibold">휴업만</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left" id="tableBiz">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">상호 / 거래처</th>
+                <th class="px-6 py-3">사업자번호</th>
+                <th class="px-6 py-3">과세유형</th>
+                <th class="px-6 py-3">상태</th>
+                <th class="px-6 py-3">최근 점검일</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr data-status="정상" class="hover:bg-slate-50">
+                <td class="px-6 py-3.5 font-semibold">(주)낭만로지스</td>
+                <td class="px-6 py-3.5 font-mono">128-86-01924</td>
+                <td class="px-6 py-3.5">법인 일반과세자</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">정상</span></td>
+                <td class="px-6 py-3.5 text-slate-500">2026-12-28</td>
+              </tr>
+              <tr data-status="휴업" class="hover:bg-amber-50/40">
+                <td class="px-6 py-3.5 font-semibold">파주 브런치랩</td>
+                <td class="px-6 py-3.5 font-mono">412-29-88310</td>
+                <td class="px-6 py-3.5">일반과세자</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">휴업</span></td>
+                <td class="px-6 py-3.5 text-slate-500">2026-12-28</td>
+              </tr>
+              <tr data-status="폐업" class="hover:bg-rose-50/40">
+                <td class="px-6 py-3.5 font-semibold">올드타운 커피</td>
+                <td class="px-6 py-3.5 font-mono">209-14-55201</td>
+                <td class="px-6 py-3.5">간이과세자</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">폐업</span></td>
+                <td class="px-6 py-3.5 text-slate-500">2026-12-28</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 상권 갭(GAP)맵 -->
+    <section id="tab-gapmap" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">수요 지수 vs 현재 공략률 (GAP TOP 5 동네)</h2>
+              <p class="text-xs text-slate-500">외국인 + 시니어 + 소호 + 아파트 세대수 교차 집계 (Supabase View 연동)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">미개척 블루오션</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartGap"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-3">
+          <h3 class="font-bold text-slate-900">GAP 최상위 집중 공략 처방</h3>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200/70">
+            <div class="flex justify-between text-xs font-bold text-blue-900 mb-1">
+              <span>1위 · 동패·다율권</span>
+              <span>GAP +56pt</span>
+            </div>
+            <p class="text-xs text-slate-600">신규 입주 + 1인가구·소호 동시 급증 대비 영업 커버리지 부족 — 최우선 투입</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/70">
+            <div class="flex justify-between text-xs font-bold text-amber-900 mb-1">
+              <span>2위 · 월롱·산단권</span>
+              <span>GAP +48pt</span>
+            </div>
+            <p class="text-xs text-slate-600">외국인 근로자 유심 수요 대비 다국어 홍보 부재 — 주말 팝업 추천</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
+    낭만도매 AX 데이터 허브 · MARKET PRO MODULE · 추후 Supabase API 자동 연동 예정
+  </footer>
+
+  <!-- SUPABASE_API_HOOK -->
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('text-slate-600');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    function filterMarketTable() {
+      const q = document.getElementById('marketSearch').value.toLowerCase();
+      document.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function filterBizStatus(status) {
+      document.querySelectorAll('#tableBiz tbody tr').forEach(tr => {
+        if (status === 'ALL' || tr.dataset.status === status) {
+          tr.style.display = '';
+        } else {
+          tr.style.display = 'none';
+        }
+      });
+    }
+
+    new Chart(document.getElementById('chartMS'), {
+      type: 'bar',
+      data: {
+        labels: ['KT', 'SKB / SKT', 'LG U+', '기타·지역SO'],
+        datasets: [
+          { label: '초고속인터넷 MS (%)', data: [40.8, 28.9, 23.4, 6.9], backgroundColor: '#1E3A8A', borderRadius: 6 },
+          { label: '무선(MNO 기준) MS (%)', data: [27.5, 44.2, 22.8, 5.5], backgroundColor: '#D97706', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('chartGap'), {
+      type: 'bar',
+      data: {
+        labels: ['동패·다율', '월롱산단', '야당역세권', '금촌1동', '향남읍'],
+        datasets: [
+          { label: '종합 수요지수', data: [94, 86, 89, 78, 91], backgroundColor: '#1E3A8A', borderRadius: 6 },
+          { label: '현재 공략률', data: [38, 38, 49, 44, 58], backgroundColor: '#F59E0B', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  </script>
+</body>
+</html>

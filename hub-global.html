@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낭만도매 AX | 글로벌·외국인 데이터 허브 (GLOBAL)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F0F7F7; color: #0F172A; }
+    .hero-bg {
+      background: linear-gradient(125deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 94, 89, 0.80) 55%, rgba(6, 182, 212, 0.72) 100%);
+    }
+    .tab-btn.active {
+      background-color: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .glass-badge {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-slate-950 text-white sticky top-0 z-30 border-b border-teal-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2 text-sm text-slate-300 hover:text-cyan-300 transition">
+          <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs">← 메인 허브</span>
+        </a>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <span class="font-bold tracking-tight text-base sm:text-lg text-white">낭만도매 AX <span class="text-cyan-400">GLOBAL</span></span>
+      </div>
+      <nav class="hidden md:flex items-center gap-2 text-sm">
+        <a href="hub-global.html" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold">1. 글로벌·외국인</a>
+        <a href="hub-life-town.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">2. 인구·주거 타깃</a>
+        <a href="hub-market-pro.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">3. 상권·시장 분석</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-950 text-cyan-300 border border-cyan-800">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          API 연동 대기 (샘플)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-slate-900 text-white">
+    <!-- 생성된 이미지를 assets/hero-global.png 로 저장하면 자동 표시됩니다 -->
+    <img src="assets/hero-global.png" alt="글로벌 외국인 허브 배경" onerror="this.style.display='none'"
+         class="absolute inset-0 w-full h-full object-cover opacity-45" />
+    <div class="hero-bg relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="glass-badge px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-cyan-200">DATA HUB 01 · DEEP INDIGO &amp; TEAL</span>
+          <span class="glass-badge px-3 py-1 rounded-full text-xs text-slate-200">행안부 · 법무부 · 한국관광공사 연동 예정</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">글로벌·외국인 타깃 인텔리전스</h1>
+        <p class="text-slate-200 max-w-2xl text-sm sm:text-base leading-relaxed">
+          관할 구역의 국적별 외국인 밀집도, 월별 단기 체류·방한객 급증 타이밍, 대학가 유학생 유입 데이터를 통합 분석하여
+          <strong class="text-cyan-300">선불 유심 · eSIM · 다국어 POP 배치</strong> 전략을 한눈에 결정합니다.
+        </p>
+
+        <!-- Hero KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-cyan-200 mb-1">관할 체류 외국인 총계</div>
+            <div class="text-2xl font-bold">48,920<span class="text-sm font-normal ml-1">명</span></div>
+            <div class="text-xs text-emerald-300 mt-1">▲ 전월 대비 +4.2%</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-cyan-200 mb-1">외국인 최다 밀집동</div>
+            <div class="text-2xl font-bold">원곡·선부권</div>
+            <div class="text-xs text-slate-200 mt-1">비중 34.8% · 중국/베트남 우세</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-cyan-200 mb-1">단기 방한·유심 골든타임</div>
+            <div class="text-2xl font-bold">3월 · 9월</div>
+            <div class="text-xs text-amber-300 mt-1">개강 + 봄/가을 방한 피크</div>
+          </div>
+          <div class="glass-badge rounded-xl p-4">
+            <div class="text-xs text-cyan-200 mb-1">유학생 결합 추천 대학가</div>
+            <div class="text-2xl font-bold">6개 거점</div>
+            <div class="text-xs text-cyan-200 mt-1">유심 + 원룸 인터넷 패키지</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    <!-- Sub-Tab Navigation (3 Modules) -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="inline-flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-teal-100">
+        <button onclick="switchTab('multicultural')" id="btn-multicultural" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          1. 외국인·다문화 밀집도
+        </button>
+        <button onclick="switchTab('inbound')" id="btn-inbound" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 transition">
+          2. 출입국·방한객 트렌드
+        </button>
+        <button onclick="switchTab('campus')" id="btn-campus" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 transition">
+          3. 유학생·대학가 공략
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="globalSearch" type="text" placeholder="행정동·국적·대학명 검색..." oninput="filterGlobalTable()"
+               class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 w-56" />
+      </div>
+    </div>
+
+    <!-- TAB 1: 외국인·다문화 밀집도 -->
+    <section id="tab-multicultural" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">행정동별 국적 비중 &amp; 체류 유형</h2>
+              <p class="text-xs text-slate-500">행안부 외국인 주민 + 법무부 체류데이터(E9 근로자·F6 결혼이민·D2 유학생)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold">다국어 POP 매칭</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartNationality"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">추천 다국어 POP 배치 가이드</h3>
+            <p class="text-xs text-slate-500 mb-4">국적 비중 15% 이상 행정동 기준 자동 추천</p>
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-teal-950">베트남어 · 태국어 POP</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-600 text-white">최우선</span>
+                </div>
+                <p class="text-xs text-slate-600">산업단지 인접 E9 근로자 밀집 구역 — 선불 데이터 무제한 + 국제전화 결합 강조</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-cyan-50/70 border border-cyan-100">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-slate-900">중국어(간체) POP</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-cyan-600 text-white">필수</span>
+                </div>
+                <p class="text-xs text-slate-600">F4/H2 장기체류자 중심 — 가족 결합 인터넷 + IPTV 프로모션 추천</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-slate-900">영어 · 우즈벡/러시아어</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">권장</span>
+                </div>
+                <p class="text-xs text-slate-600">다문화 가족(F6) 및 대학가 인근 — eSIM 즉시 개통 안내 배너</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranking Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">외국인 밀집 행정동 TOP 5 (샘플)</h3>
+          <span class="text-xs text-slate-500">기준: 최근 분기 집계</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left" id="tableMulticultural">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">순위</th>
+                <th class="px-6 py-3">행정동</th>
+                <th class="px-6 py-3">외국인 수</th>
+                <th class="px-6 py-3">주요 국적 1·2위</th>
+                <th class="px-6 py-3">핵심 체류유형</th>
+                <th class="px-6 py-3">추천 매장 액션</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-bold text-teal-700">1</td>
+                <td class="px-6 py-3.5 font-semibold">안산시 원곡동</td>
+                <td class="px-6 py-3.5 font-mono">14,280명</td>
+                <td class="px-6 py-3.5">중국(42%) · 우즈벡(18%)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs">H2/F4 근로·동포</span></td>
+                <td class="px-6 py-3.5 text-teal-700 font-medium">중/러 다국어 POP + 가족결합</td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-bold text-teal-700">2</td>
+                <td class="px-6 py-3.5 font-semibold">화성시 향남읍</td>
+                <td class="px-6 py-3.5 font-mono">11,450명</td>
+                <td class="px-6 py-3.5">베트남(31%) · 태국(22%)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs">E9 비전문취업</span></td>
+                <td class="px-6 py-3.5 text-teal-700 font-medium">선불 무제한 유심 주말 집중판촉</td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-bold text-teal-700">3</td>
+                <td class="px-6 py-3.5 font-semibold">파주시 월롱면</td>
+                <td class="px-6 py-3.5 font-mono">6,840명</td>
+                <td class="px-6 py-3.5">베트남(38%) · 네팔(16%)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs">E9 산단 근로자</span></td>
+                <td class="px-6 py-3.5 text-teal-700 font-medium">기숙사 와이파이 + 외국인 요금제</td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-bold text-teal-700">4</td>
+                <td class="px-6 py-3.5 font-semibold">서울 구로구 가리봉동</td>
+                <td class="px-6 py-3.5 font-mono">8,910명</td>
+                <td class="px-6 py-3.5">중국(68%) · 베트남(11%)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-xs">F4/F6 장기체류</span></td>
+                <td class="px-6 py-3.5 text-teal-700 font-medium">인터넷 재약정 + 자급제 유심</td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-bold text-teal-700">5</td>
+                <td class="px-6 py-3.5 font-semibold">수원시 매산동</td>
+                <td class="px-6 py-3.5 font-mono">7,440명</td>
+                <td class="px-6 py-3.5">중국(35%) · 베트남(24%)</td>
+                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs">F6 결혼이민·혼합</span></td>
+                <td class="px-6 py-3.5 text-teal-700 font-medium">다문화 가족 키즈폰+인터넷 결합</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 출입국·방한객 트렌드 -->
+    <section id="tab-inbound" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">월별 단기 체류자 · 방한 외래관광객 추이</h2>
+              <p class="text-xs text-slate-500">법무부 장단기체류외국인 + 한국관광공사 목적별 집계 (유심/eSIM 프로모션 타이밍)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-semibold">최근 6개월 트렌드</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartInbound"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <h3 class="font-bold text-slate-900">유심/eSIM 프로모션 알림</h3>
+          <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-teal-900 text-white">
+            <div class="text-xs text-cyan-300 font-semibold mb-1">NEXT PEAK ALERT</div>
+            <div class="text-lg font-bold mb-1">단기 방한객 +18.4% 급증 구간</div>
+            <p class="text-xs text-slate-300 leading-relaxed">공항철도·명동·홍대·성수 인근 매장에 5일/10일/30일 선불 eSIM QR 스탠드 전면 배치 권장</p>
+          </div>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
+              <span class="text-slate-700">관광·단기방문(B1/B2/C3)</span>
+              <span class="font-bold text-teal-700">68.2%</span>
+            </li>
+            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
+              <span class="text-slate-700">단기취업·상용(C4)</span>
+              <span class="font-bold text-cyan-700">19.5%</span>
+            </li>
+            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
+              <span class="text-slate-700">기타·환승 체류</span>
+              <span class="font-bold text-indigo-700">12.3%</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 유학생·대학가 -->
+    <section id="tab-campus" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500 mb-1">신규 유학생 입국 피크</div>
+          <div class="text-2xl font-extrabold text-teal-700">2~3월 / 8~9월</div>
+          <p class="text-xs text-slate-500 mt-1">개강 2주 전 원룸 입주 동시 발생</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500 mb-1">유학생 상위 국적</div>
+          <div class="text-2xl font-extrabold text-slate-900">베트남 · 중국 · 우즈벡</div>
+          <p class="text-xs text-slate-500 mt-1">어학연수(D4) → 학부(D2) 전환 수요</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="text-xs text-slate-500 mb-1">핵심 결합 상품</div>
+          <div class="text-2xl font-extrabold text-cyan-700">유심 + 원룸 인터넷</div>
+          <p class="text-xs text-slate-500 mt-1">외국인등록증 발급 전/후 2단계 케어</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900">대학가별 유학생 집중 공략 리스트 (샘플)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3">대학가 거점</th>
+                <th class="px-6 py-3">추정 유학생 수</th>
+                <th class="px-6 py-3">주력 국적</th>
+                <th class="px-6 py-3">캠페인 상태</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-semibold">경희대·외대(회기/이문)</td>
+                <td class="px-6 py-3.5 font-mono">6,420명</td>
+                <td class="px-6 py-3.5">중국 · 베트남 · 일본</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold">개강 D-14 준비</span></td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-semibold">연세대·서강대(신촌)</td>
+                <td class="px-6 py-3.5 font-mono">5,890명</td>
+                <td class="px-6 py-3.5">미국 · 중국 · 유럽</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-semibold">eSIM 즉시개통</span></td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="px-6 py-3.5 font-semibold">한양대 ERICA(안산)</td>
+                <td class="px-6 py-3.5 font-mono">3,210명</td>
+                <td class="px-6 py-3.5">베트남 · 우즈벡</td>
+                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-semibold">원룸 인터넷 결합</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
+    낭만도매 AX 데이터 허브 · GLOBAL MODULE · 추후 Supabase API 자동 연동 예정
+  </footer>
+
+  <!-- SUPABASE_API_HOOK: 추후 Supabase client 연동 시 아래 샘플 데이터를 DB 응답으로 교체하세요 -->
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('text-slate-600');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    function filterGlobalTable() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      document.querySelectorAll('tbody tr').forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // Chart 1: Nationality Breakdown
+    new Chart(document.getElementById('chartNationality'), {
+      type: 'bar',
+      data: {
+        labels: ['원곡동', '향남읍', '가리봉동', '매산동', '월롱면'],
+        datasets: [
+          { label: '중국', data: [6000, 2100, 6050, 2600, 950], backgroundColor: '#0F766E', borderRadius: 6 },
+          { label: '베트남', data: [1800, 3550, 980, 1780, 2600], backgroundColor: '#06B6D4', borderRadius: 6 },
+          { label: '태국·우즈벡·기타', data: [6480, 5800, 1880, 3060, 3290], backgroundColor: '#6366F1', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } }
+      }
+    });
+
+    // Chart 2: Inbound Trend
+    new Chart(document.getElementById('chartInbound'), {
+      type: 'line',
+      data: {
+        labels: ['7월', '8월', '9월', '10월', '11월', '12월'],
+        datasets: [
+          {
+            label: '단기 방한객 (천명)',
+            data: [1180, 1340, 1490, 1520, 1310, 1420],
+            borderColor: '#0D9488', backgroundColor: 'rgba(13, 148, 136, 0.12)',
+            fill: true, tension: 0.35, borderWidth: 3
+          },
+          {
+            label: '단기 체류 유심 수요지수',
+            data: [820, 960, 1140, 1110, 940, 1080],
+            borderColor: '#06B6D4', borderDash: [6, 4],
+            tension: 0.35, borderWidth: 2
+          }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  </script>
+</body>
+</html>
