@@ -1,7 +1,7 @@
 name: API 키 연결 테스트
 
 on:
-  workflow_dispatch: # 수동 실행 버튼 생성
+  workflow_dispatch:
 
 jobs:
   test-keys:
@@ -12,24 +12,26 @@ jobs:
           ID: ${{ secrets.NAVER_CLIENT_ID }}
           SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: |
-          echo "=== 네이버 API 응답 코드 ==="
-          curl -s -o /dev/null -w "%{http_code}\n" \
+          echo "=== 네이버 API 응답 ==="
+          curl -s -w "\nHTTP_CODE:%{http_code}\n" \
             -H "X-NCP-APIGW-API-KEY-ID: $ID" \
             -H "X-NCP-APIGW-API-KEY: $SECRET" \
-            "https://naveropenapi.apigw.ntruss.com/search/v1/blog.json?query=키즈폰&display=1"
+            "https://naveropenapi.apigw.ntruss.com/search/blog?query=%ED%82%A4%EC%A6%88%ED%8F%B0&display=1" | head -c 300
+          echo ""
 
       - name: 2. 나이스(NEIS) API 테스트 (학사일정)
         env:
           KEY: ${{ secrets.NEIS_API_KEY }}
         run: |
           echo "=== 나이스 API 응답 ==="
-          curl -s "https://open.neis.go.kr/hub/SchoolSchedule?KEY=$KEY&Type=json&pSize=1" | head -c 300
+          curl -s "https://open.neis.go.kr/hub/SchoolSchedule?KEY=$KEY&Type=json&pSize=1&ATPT_OFCDC_SC_CODE=B10&SD_SCHUL_CODE=7010057" | head -c 300
           echo ""
 
       - name: 3. 공공데이터포털 API 테스트 (청약홈)
         env:
           KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
-          echo "=== 공공데이터포털 API 응답 코드 ==="
-          curl -s -o /dev/null -w "%{http_code}\n" \
-            "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail?page=1&perPage=1&serviceKey=$KEY"
+          echo "=== 공공데이터포털 API 응답 ==="
+          curl -s -w "\nHTTP_CODE:%{http_code}\n" \
+            "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail?page=1&perPage=1&serviceKey=$KEY" | head -c 300
+          echo ""
