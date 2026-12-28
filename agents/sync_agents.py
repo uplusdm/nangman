@@ -1,9 +1,12 @@
 import os
 import re
+import time
 import json
 import datetime
 from urllib.parse import quote
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 NOW_KST = datetime.datetime.now(KST)
@@ -19,6 +22,26 @@ NAVER_CLIENT_ID = (os.getenv("NAVER_CLIENT_ID") or "").strip()
 NAVER_CLIENT_SECRET = (os.getenv("NAVER_CLIENT_SECRET") or "").strip()
 NEIS_API_KEY = (os.getenv("NEIS_API_KEY") or "").strip()
 AGENT_MODE = (os.getenv("AGENT_MODE") or "auto").strip().lower()
+
+
+def build_http_session():
+    session = requests.Session()
+    retry = Retry(
+        total=2,
+        connect=2,
+        read=2,
+        backoff_factor=1.5,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET", "POST"],
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update({"User-Agent": "NangmanAX-Agent/1.0"})
+    return session
+
+
+HTTP = build_http_session()
 
 
 def strip_html(text):
@@ -37,7 +60,7 @@ def sb_headers(extra=None):
 def sb_select(table, query="select=*"):
     if not SUPABASE_KEY:
         raise RuntimeError("SUPABASE_KEY 시크릿이 설정되지 않았습니다.")
-    r = requests.get(f"{SUPABASE_URL}/rest/v1/{table}?{query}", headers=sb_headers(), timeout=20)
+    r = HTTP.get(f"{SUPABASE_URL}/rest/v1/{table}?{query}", headers=sb_headers(), timeout=20)
     r.raise_for_status()
     return r.json()
 
@@ -46,7 +69,7 @@ def sb_upsert(table, rows, on_conflict="id"):
     if not SUPABASE_KEY or not rows:
         return False, []
     url = f"{SUPABASE_URL}/rest/v1/{table}?on_conflict={quote(on_conflict)}"
-    r = requests.post(
+    r = HTTP.post(
         url,
         headers=sb_headers({"Prefer": "resolution=merge-duplicates,return=representation"}),
         data=json.dumps(rows, ensure_ascii=False).encode("utf-8"),
@@ -100,9 +123,11 @@ def run_localdata_agent(stores):
     collected = []
     target_stores = [s for s in stores if s.get("lat") and s.get("lng")][:10]
     url = "https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius"
+    timeout_cnt = 0
+
     for st in target_stores:
         try:
-            res = requests.get(
+            res = HTTP.get(
                 url,
                 params={
                     "serviceKey": DATA_GO_KR_KEY,
@@ -113,7 +138,7 @@ def run_localdata_agent(stores):
                     "cy": st["lat"],
                     "type": "json",
                 },
-                timeout=15,
+                timeout=(20, 25),
             )
             if not res.ok:
                 print(f"[WARN] LOCALDATA HTTP {res.status_code} ({st.get('name')}): {res.text[:160]}")
@@ -146,6 +171,9 @@ def run_localdata_agent(stores):
                     "status": "미방문",
                     "memo": f"공공데이터 자동수집 ({it.get('indsSclsNm') or cat_l})",
                 })
+        except requests.exceptions.Timeout:
+            timeout_cnt += 1
+            print(f"[WARN] LOCALDATA 응답 지연/타임아웃({st.get('name')}) — 공공데이터 서버 혼잡")
         except Exception as e:
             print(f"[WARN] LOCALDATA 수집 오류({st.get('name')}): {e}")
 
@@ -157,11 +185,15 @@ def run_localdata_agent(stores):
         saved_count = len(saved_rows) if saved_ok else 0
 
     if not unique_rows:
-        status = "수집 0건 (키/엔드포인트 확인)"
-        desc = "거래선 반경 1km 기준 수집 결과 0건"
+        if timeout_cnt == len(target_stores) and timeout_cnt > 0:
+            status = "일시 지연 (공공데이터 서버 타임아웃)"
+            desc = "apis.data.go.kr 일시 응답 지연(야간 점검/혼잡 가능) — 다음 스케줄 또는 재실행 시 자동 수집됩니다."
+        else:
+            status = "수집 0건 (키/엔드포인트 확인)"
+            desc = "거래선 반경 1km 기준 수집 결과 0건"
     elif not saved_ok:
-        status = "DB 저장 실패 (RLS 권한 확인)"
-        desc = f"상가 {len(unique_rows)}건 수집했으나 Supabase RLS 정책으로 저장 거부됨 — SUPABASE_KEY를 service_role 키로 교체 필요"
+        status = "DB 저장 실패 (권한 확인)"
+        desc = f"상가 {len(unique_rows)}건 수집했으나 Supabase 저장 실패"
     else:
         status = "정상 가동중"
         desc = f"거래선 반경 1km 기준 상가 {saved_count}건 TOWN 자동 반영 완료"
@@ -179,19 +211,28 @@ def run_naver_blog_agent(stores):
         )
         return
 
-    # NAVER API HUB (NCloud APIGW) 전용 엔드포인트 & 헤더
     url = f"{NAVER_API_BASE_URL}/search/v1/blog"
     headers = {
         "X-NCP-APIGW-API-KEY-ID": NAVER_CLIENT_ID,
         "X-NCP-APIGW-API-KEY": NAVER_CLIENT_SECRET,
     }
-    sample_regions = list({(s.get("sigungu") or "파주 운정") for s in stores if s.get("sigungu")})[:5] or ["파주 운정"]
+    regions = []
+    for s in stores:
+        label = (s.get("sigungu") or "").strip()
+        if not label:
+            # 매장명 첫 단어(예: 운정, 해운대)를 보조 키워드로 활용
+            nm = (s.get("name") or "").strip().split()
+            label = nm[0] if nm else ""
+        if label and label not in regions:
+            regions.append(label)
+    sample_regions = regions[:5] or ["파주 운정"]
+
     total_found = 0
     sample_titles = []
 
     for reg in sample_regions:
         try:
-            r = requests.get(
+            r = HTTP.get(
                 url,
                 headers=headers,
                 params={"query": f"{reg} 키즈폰 휴대폰", "display": 10, "sort": "sim"},
@@ -213,7 +254,7 @@ def run_naver_blog_agent(stores):
         "ag_naver", name, "매주 월요일 06:00",
         status,
         total_found,
-        f"{len(sample_regions)}개 주요 거점 네이버 블로그 상위 글 {total_found}건 스캔 완료{preview}",
+        f"{len(sample_regions)}개 주요 거점({', '.join(sample_regions)}) 네이버 블로그 상위 글 {total_found}건 스캔 완료{preview}",
     )
 
 
@@ -227,72 +268,69 @@ def run_public_apt_neis_agent():
         )
         return
 
-    neis_count = 0
+    neis_school_count = 0
+    neis_sched_count = 0
     apt_count = 0
 
-    # 1) 나이스(NEIS) 학사일정 조회 (당해/차기 학사일정 우선 조회 후 fallback)
+    # 1) 나이스(NEIS) 초등학교 기본정보 -> 행정표준코드(SD_SCHUL_CODE) 기반 학사일정 조회
     if NEIS_API_KEY:
-        from_ymd = NOW_KST.strftime("%Y%m%d")
-        to_ymd = (NOW_KST + datetime.timedelta(days=120)).strftime("%Y%m%d")
         edu_offices = [("J10", "경기"), ("B10", "서울")]
         for office_code, office_nm in edu_offices:
             try:
-                r = requests.get(
-                    "https://open.neis.go.kr/hub/SchoolSchedule",
+                r_info = HTTP.get(
+                    "https://open.neis.go.kr/hub/schoolInfo",
                     params={
                         "KEY": NEIS_API_KEY,
                         "Type": "json",
                         "pIndex": 1,
-                        "pSize": 50,
+                        "pSize": 10,
                         "ATPT_OFCDC_SC_CODE": office_code,
-                        "AA_FROM_YMD": from_ymd,
-                        "AA_TO_YMD": to_ymd,
+                        "SCHUL_KND_SC_NM": "초등학교",
                     },
                     timeout=15,
                 )
-                if not r.ok:
-                    print(f"[WARN] NEIS HTTP {r.status_code} ({office_nm}): {r.text[:160]}")
-                    continue
-                data = r.json()
-                sched = data.get("SchoolSchedule")
-                if isinstance(sched, list) and len(sched) > 1:
-                    rows = sched[1].get("row") or []
-                    neis_count += len(rows)
-                else:
-                    # 2027 신규 학사일정이 아직 미등록된 교육청은 현재 학년도(AY) 기준으로 fallback 조회
-                    r2 = requests.get(
+                d_info = r_info.json()
+                info_arr = d_info.get("schoolInfo")
+                schools = info_arr[1].get("row", []) if isinstance(info_arr, list) and len(info_arr) > 1 else []
+                neis_school_count += len(schools)
+
+                # 대표 초등학교 3개교의 학사일정 조회 (SD_SCHUL_CODE 포함 필수)
+                for sc in schools[:3]:
+                    sd_code = sc.get("SD_SCHUL_CODE")
+                    if not sd_code:
+                        continue
+                    r_sc = HTTP.get(
                         "https://open.neis.go.kr/hub/SchoolSchedule",
                         params={
                             "KEY": NEIS_API_KEY,
                             "Type": "json",
                             "pIndex": 1,
-                            "pSize": 30,
+                            "pSize": 20,
                             "ATPT_OFCDC_SC_CODE": office_code,
+                            "SD_SCHUL_CODE": sd_code,
                             "AY": str(NOW_KST.year),
                         },
                         timeout=15,
                     )
-                    d2 = r2.json()
-                    s2 = d2.get("SchoolSchedule")
-                    if isinstance(s2, list) and len(s2) > 1:
-                        neis_count += len(s2[1].get("row") or [])
-                    else:
-                        msg = (d2.get("RESULT") or {}).get("MESSAGE") or str(d2)[:120]
-                        print(f"[INFO] NEIS {office_nm} 응답: {msg}")
+                    d_sc = r_sc.json()
+                    sc_arr = d_sc.get("SchoolSchedule")
+                    if isinstance(sc_arr, list) and len(sc_arr) > 1:
+                        neis_sched_count += len(sc_arr[1].get("row") or [])
             except Exception as e:
-                print(f"[WARN] NEIS 학사일정 조회 오류({office_nm}): {e}")
+                print(f"[WARN] NEIS 조회 오류({office_nm}): {e}")
+        print(f"[PUBLIC] NEIS 초등학교 {neis_school_count}개교 · 학사일정 {neis_sched_count}건 수신 완료")
 
     # 2) 공공데이터포털 청약홈 분양정보 조회 (api.odcloud.kr)
     if DATA_GO_KR_KEY:
         try:
-            r = requests.get(
+            r = HTTP.get(
                 "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail",
                 params={
                     "page": 1,
                     "perPage": 20,
                     "serviceKey": DATA_GO_KR_KEY,
                 },
-                timeout=15,
+                timeout=20,
             )
             if not r.ok:
                 print(f"[WARN] 청약홈 API HTTP {r.status_code}: {r.text[:200]}")
@@ -303,13 +341,13 @@ def run_public_apt_neis_agent():
         except Exception as e:
             print(f"[WARN] 청약홈 분양정보 조회 오류: {e}")
 
-    total_records = neis_count + apt_count
+    total_records = neis_sched_count + apt_count
     status = "정상 가동중" if total_records > 0 else "수집 0건 (API 응답 확인)"
     log_agent_run(
         "ag_public", name, "매월 25일 06:00",
         status,
         total_records,
-        f"나이스(NEIS) 학사일정 {neis_count}건 · 청약홈 분양공고 {apt_count}건 점검 및 동기화 완료",
+        f"나이스(NEIS) 초등 {neis_school_count}개교·학사일정 {neis_sched_count}건 · 청약홈 분양공고 {apt_count}건 동기화 완료",
     )
 
 
