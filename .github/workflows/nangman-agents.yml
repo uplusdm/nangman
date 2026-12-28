@@ -34,7 +34,8 @@ jobs:
 
       - name: 낭만도매 자동화 에이전트 실행
         env:
-          AGENT_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          AGENT_MODE: ${{ github.event.inputs.mode || 'all' }}
+          NAVER_API_BASE_URL: https://naverapihub.apigw.ntruss.com
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
