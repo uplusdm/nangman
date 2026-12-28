@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v5.4 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
+  <title>낭만도매 BIZ v5.5 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.5 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.5 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -390,7 +390,7 @@
       .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
   
-    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.5 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -601,7 +601,7 @@
         </a>
         <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill is-cur-biz" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
         <button type="button" class="nm-base-store-btn" onclick="openBaseStoreModal()">
-          <small><span>📍 기준 매장 (시·도 검색)</span><span>변경 ▾</span></small>
+          <small><span><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> 기준 매장 (시·도 검색)</span><span>변경 ▾</span></small>
           <strong id="pcBaseStoreName">-</strong>
         </button>
       </div>
@@ -665,7 +665,7 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.5 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -704,17 +704,17 @@
       const u = NANGMAN.getSession();
       if (!u) return NANGMAN.logout();
       const recents = NANGMAN.getRecentAccounts ? NANGMAN.getRecentAccounts() : [];
-      const stayLabel = u.rememberMe !== false ? '✅ 이 기기 자동 로그인 유지 중' : '🔒 일회성 로그인 (창 닫으면 해제)';
+      const stayLabel = u.rememberMe !== false ? '<svg class="ni t-emerald" aria-hidden="true"><use href="#ni-check"/></svg> 이 기기 자동 로그인 유지 중' : '<svg class="ni t-slate" aria-hidden="true"><use href="#ni-lock"/></svg> 일회성 로그인 (창 닫으면 해제)';
       openModal(`
         <div class="modal-head">
           <div>
             <span class="badge badge-blue" style="margin-bottom:4px;">${NANGMAN.roleLabel(u.role)}</span>
-            <h3>👤 ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
+            <h3><svg class="ni" aria-hidden="true"><use href="#ni-user"/></svg> ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
           </div>
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
         <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
-          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;">🏬 ${u.storeName || u.channel || '전국 도매'}</div>
+          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;"><svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${u.storeName || u.channel || '전국 도매'}</div>
           <div style="font-size:12px; color:var(--muted); line-height:1.6;">
             채널/소속: ${u.channel || '전국도매'}<br/>
             기기 상태: <strong style="color:#059669;">${stayLabel}</strong><br/>
@@ -722,8 +722,8 @@
           </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()">🚪 로그아웃 (다른 계정으로 로그인)</button>
-          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }">🗑️ 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
+          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()"><svg class="ni" aria-hidden="true"><use href="#ni-logout"/></svg> 로그아웃 (다른 계정으로 로그인)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }"><svg class="ni" aria-hidden="true"><use href="#ni-trash"/></svg> 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
         </div>
       `);
     }
@@ -738,25 +738,40 @@
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
         <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;">
-          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB;">
-            <strong style="display:block; font-size:14.5px; color:#1D4ED8; margin-bottom:3px;">🏠 허브 — 오늘 할 일 · 도움 요청함</strong>
-            <span style="font-size:12.5px; color:var(--text-2);">아침에 켜서 오늘 돈 되는 소식을 보고, 마케터에게 견적·도움을 요청하거나(사장님) 가입 승인(마케터)을 합니다.</span>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB; display:flex; gap:11px; align-items:flex-start;">
+            <span class="ni-box t-blue" aria-hidden="true"><svg class="ni"><use href="#ni-hub"/></svg></span>
+            <div>
+              <strong style="display:block; font-size:14.5px; color:#1D4ED8; margin-bottom:3px;">허브 — 오늘 할 일 · 도움 요청함</strong>
+              <span style="font-size:12.5px; color:var(--text-2);">아침에 켜서 오늘 돈 되는 소식을 보고, 마케터에게 견적·도움을 요청하거나(사장님) 가입 승인(마케터)을 합니다.</span>
+            </div>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5;">
-            <strong style="display:block; font-size:14.5px; color:#3730A3; margin-bottom:3px;">🎯 BIZ — 소규모법인 · 회사 전용</strong>
-            <span style="font-size:12.5px; color:var(--text-2);">매장 주변 법인 회사와 지식산업센터를 지도에서 찾아 법인폰·기업인터넷을 제안합니다.</span>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5; display:flex; gap:11px; align-items:flex-start;">
+            <span class="ni-box t-indigo" aria-hidden="true"><svg class="ni"><use href="#ni-biz"/></svg></span>
+            <div>
+              <strong style="display:block; font-size:14.5px; color:#3730A3; margin-bottom:3px;">법인 (BIZ) — 소규모법인 · 회사 전용</strong>
+              <span style="font-size:12.5px; color:var(--text-2);">매장 주변 법인 회사와 지식산업센터를 지도에서 찾아 법인폰·기업인터넷을 제안합니다.</span>
+            </div>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #059669;">
-            <strong style="display:block; font-size:14.5px; color:#065F46; margin-bottom:3px;">🏘️ TOWN — 새로 연 가게 · 입주 아파트</strong>
-            <span style="font-size:12.5px; color:var(--text-2);">어제 영업신고 뜬 가게(우리가게패키지)와 곧 이사 올 신축 아파트를 가장 먼저 선점합니다.</span>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #059669; display:flex; gap:11px; align-items:flex-start;">
+            <span class="ni-box t-emerald" aria-hidden="true"><svg class="ni"><use href="#ni-town"/></svg></span>
+            <div>
+              <strong style="display:block; font-size:14.5px; color:#065F46; margin-bottom:3px;">타운 (TOWN) — 새로 연 가게 · 입주 아파트</strong>
+              <span style="font-size:12.5px; color:var(--text-2);">어제 영업신고 뜬 가게(우리가게패키지)와 곧 이사 올 신축 아파트를 가장 먼저 선점합니다.</span>
+            </div>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #0284C7;">
-            <strong style="display:block; font-size:14.5px; color:#0369A1; margin-bottom:3px;">🎓 KIDS — 초등학교 · 학원 제휴 · 블로그</strong>
-            <span style="font-size:12.5px; color:var(--text-2);">2027 초등 예비소집일, 주변 소아과·태권도장 제휴, 네이버 검색 순위와 AI 홍보 문구를 씁니다.</span>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #0284C7; display:flex; gap:11px; align-items:flex-start;">
+            <span class="ni-box t-sky" aria-hidden="true"><svg class="ni"><use href="#ni-kids"/></svg></span>
+            <div>
+              <strong style="display:block; font-size:14.5px; color:#0369A1; margin-bottom:3px;">키즈 (KIDS) — 초등학교 · 학원 제휴 · 블로그</strong>
+              <span style="font-size:12.5px; color:var(--text-2);">2027 초등 예비소집일, 주변 소아과·태권도장 제휴, 네이버 검색 순위와 AI 홍보 문구를 씁니다.</span>
+            </div>
           </div>
-          <div class="m-card-item" style="margin:0; background:#F8FAFC;">
-            <strong style="display:block; font-size:13px; color:#0F172A; margin-bottom:2px;">💡 초간단 팁</strong>
-            <span style="font-size:12px; color:var(--muted);">• PC에서는 왼쪽 위 4개 버튼에 마우스를 올리면 안내가 바로 뜹니다.<br/>• 모바일에서는 위 4개 버튼을 <strong>길게 꾹 누르거나</strong> <strong>?</strong> 버튼을 누르면 언제든 안내를 볼 수 있습니다.<br/>• BIZ · TOWN · KIDS 어디에 들어가도 <strong>🌏 외국인 6개 국어 상담 카드</strong>가 들어 있어요!</span>
+          <div class="m-card-item" style="margin:0; background:#F8FAFC; display:flex; gap:11px; align-items:flex-start;">
+            <span class="ni-box t-amber" aria-hidden="true"><svg class="ni"><use href="#ni-bulb"/></svg></span>
+            <div>
+              <strong style="display:block; font-size:13px; color:#0F172A; margin-bottom:2px;">초간단 팁</strong>
+              <span style="font-size:12px; color:var(--muted);">• PC에서는 왼쪽 위 4개 버튼에 마우스를 올리면 안내가 바로 뜹니다.<br/>• 모바일에서는 위 4개 버튼을 <strong>길게 꾹 누르거나</strong> <strong>?</strong> 버튼을 누르면 언제든 안내를 볼 수 있습니다.<br/>• 법인 · 타운 · 키즈 어디에 들어가도 <strong><svg class="ni t-sky" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인 6개 국어 상담 카드</strong>가 들어 있어요!</span>
+            </div>
           </div>
         </div>
         <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">이해했어요! 바로 시작하기</button>
@@ -858,6 +873,7 @@
         if (syncedBase) APP.baseStoreCode = syncedBase.code;
         renderAll();
       }
+      setTimeout(() => NANGMAN.checkTicketAlerts(user), 400);
     }
 
     function setMenu(m) {
@@ -888,7 +904,7 @@
     function renderAll() {
       const ext = getExt();
       const base = getBaseStore(ext);
-      document.getElementById('pcBaseStoreName').textContent = `🏬 ${base.name} (${base.sido})`;
+      document.getElementById('pcBaseStoreName').textContent = `${base.name} (${base.sido})`;
       const mBaseEl = document.getElementById('mBaseStoreName'); if (mBaseEl) mBaseEl.textContent = base.name;
       renderSidebar(ext);
       renderMobileBottom();
@@ -946,7 +962,7 @@
         <div class="ent-hero hero-biz">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">🏢 NANGMAN BIZ · CORPORATE & ENTERPRISE RADAR</span>
+              <span class="ent-hero-eyebrow"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> NANGMAN BIZ · CORPORATE & ENTERPRISE RADAR</span>
               <h2>소규모법인 · 지식산업센터 기업영업 관제</h2>
               <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 반경 법인·소기업 약정만료와 의사결정자(키맨)를 체계적으로 공략합니다.</p>
             </div>
@@ -962,7 +978,7 @@
 
     function renderCenter(ext) {
       const el = document.getElementById('bzCenter');
-      const easyBar = user.role !== 'ADMIN' ? `<div class="easy-guide-strip"><div><strong>💡 BIZ 쉬운 사용법:</strong> 지도에서 <strong>파란 핀(회사)</strong>을 누르면 상세정보가 열려요. 견적이 필요하면 <strong>[🆘 마케터 도움 요청]</strong>을 눌러주세요!</div><button type="button" class="btn btn-soft btn-xs" onclick="openEasyAppGuideModal()">? 안내</button></div>` : '';
+      const easyBar = user.role !== 'ADMIN' ? `<div class="easy-guide-strip"><div><strong class="nm-ic-row"><span class="ni-box t-indigo sm" aria-hidden="true"><svg class="ni"><use href="#ni-bulb"/></svg></span> 법인(BIZ) 쉬운 사용법:</strong> 지도에서 <strong>파란 핀(회사)</strong>을 누르면 상세정보가 열려요. 견적이 필요하면 <strong>[마케터 도움 요청]</strong>을 눌러주세요!</div><button type="button" class="btn btn-soft btn-xs" onclick="openEasyAppGuideModal()">? 안내</button></div>` : '';
       el.innerHTML = buildBizHero(ext) + easyBar + '<div id="bzPageBody" style="display:flex; flex-direction:column; gap:12px; flex:1;"></div>';
       const bodyEl = document.getElementById('bzPageBody');
       if (APP.menu === 'biz') renderBizMain(ext, bodyEl);
@@ -981,7 +997,7 @@
         <div class="bz-controls">
           <div class="bz-search-row">
             <div class="bz-search-box">
-              <span>🔍</span>
+              <span style="color:var(--muted); display:inline-flex;"><svg class="ni" aria-hidden="true"><use href="#ni-search"/></svg></span>
               <input placeholder="법인명 · 소기업명 · 업종 · 주소 검색" value="${APP.search}" oninput="APP.search=this.value; renderBizResultsOnly();" />
             </div>
             <div class="view-toggle-group">
@@ -989,7 +1005,7 @@
               <button type="button" class="view-toggle-btn ${APP.viewMode==='map'?'is-active':''}" onclick="APP.viewMode='map'; APP.kakaoMap=null; renderAll();">지도</button>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportRadiusCSV()">CSV</button>
-            <a href="./town.html" class="btn btn-soft btn-sm" style="color:#065F46; background:#ECFDF5;">🏘️ 소호·아파트는 TOWN으로 →</a>
+            <a href="./town.html" class="btn btn-soft btn-sm" style="color:#065F46; background:#ECFDF5;"><svg class="ni" aria-hidden="true"><use href="#ni-town"/></svg> 소호·아파트는 TOWN으로 →</a>
           </div>
 
           <div class="bz-filter-line">
@@ -1004,8 +1020,8 @@
               <option value="">전체 법인 업종</option>
               ${INDUSTRIES.map(i => `<option value="${i.code}" ${APP.industry===i.code?'selected':''}>${i.label}</option>`).join('')}
             </select>
-            <button type="button" class="bz-chip ${APP.layerKic?'on-cyan':''}" onclick="APP.layerKic=!APP.layerKic; renderAll();">🏢 지산센터 ${APP.layerKic?'ON':'OFF'}</button>
-            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();">🌏 외국인산단 ${APP.layerGlobal?'ON':'OFF'}</button>
+            <button type="button" class="bz-chip ${APP.layerKic?'on-cyan':''}" onclick="APP.layerKic=!APP.layerKic; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터 ${APP.layerKic?'ON':'OFF'}</button>
+            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인산단 ${APP.layerGlobal?'ON':'OFF'}</button>
           </div>
         </div>
         <div id="bizResultsSlot" style="flex:1; display:flex; flex-direction:column;"></div>
@@ -1025,7 +1041,7 @@
           <div class="bz-map-wrap">
             <div id="kakaoMapCanvas"></div>
             <div class="bz-map-float-top">
-              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;">🎯 ${base.name} (${base.sido} ${base.sigungu}) · 소규모법인 ${leads.length}개사</span>
+              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;"><svg class="ni" aria-hidden="true"><use href="#ni-biz"/></svg> ${base.name} (${base.sido} ${base.sigungu}) · 소규모법인 ${leads.length}개사</span>
               <button type="button" class="btn btn-primary btn-xs" onclick="openBaseStoreModal()">시·도 / 기준매장 변경</button>
             </div>
             <div class="bz-map-legend">
@@ -1033,8 +1049,8 @@
               <div style="display:flex; gap:9px; margin-top:4px; font-size:10.5px; font-weight:800;">
                 <span style="color:#1D4ED8;">● 법인(10인+)</span>
                 <span style="color:#0284C7;">● 소기업</span>
-                <span style="color:#0F172A;">● 🏢 지산센터</span>
-                <span style="color:#7C3AED;">● 🌏 외국인산단</span>
+                <span style="color:#0F172A;">● <svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터</span>
+                <span style="color:#7C3AED;">● <svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인산단</span>
               </div>
             </div>
             <button type="button" class="bz-map-loc-btn" onclick="moveToMyLocation()">◎ 내 위치</button>
@@ -1061,7 +1077,7 @@
 
         const baseEl = document.createElement('div');
         baseEl.className = 'km-base-pin';
-        baseEl.textContent = `🏬 ${base.name}`;
+        baseEl.innerHTML = `<svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${base.name}`;
         new maps.CustomOverlay({ position: center, content: baseEl, yAnchor: 1.15, zIndex: 12 }).setMap(map);
 
         leads.forEach(l => {
@@ -1076,7 +1092,7 @@
           ext.kics.forEach(k => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-kic">산</div><div class="km-pin-tag">🏢 ${k.name} (${k.companies}사)</div>`;
+            el.innerHTML = `<div class="km-pin-circle t-kic">산</div><div class="km-pin-tag"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> ${k.name} (${k.companies}사)</div>`;
             el.onclick = () => openDetail('kic', k.id);
             new maps.CustomOverlay({ position: new maps.LatLng(k.lat, k.lng), content: el, yAnchor: 0.85, zIndex: 8 }).setMap(map);
           });
@@ -1086,7 +1102,7 @@
           (NANGMAN.getDB().globalHubs || []).forEach(gh => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-global">외</div><div class="km-pin-tag" style="border-color:#C4B5FD; color:#5B21B6;">🌏 ${gh.name}</div>`;
+            el.innerHTML = `<div class="km-pin-circle t-global">외</div><div class="km-pin-tag" style="border-color:#C4B5FD; color:#5B21B6;"><svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> ${gh.name}</div>`;
             el.onclick = () => setMenu('global');
             new maps.CustomOverlay({ position: new maps.LatLng(gh.lat, gh.lng), content: el, yAnchor: 0.85, zIndex: 6 }).setMap(map);
           });
@@ -1100,7 +1116,7 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3>🏢 전국 지식산업센터 · 법인 밀집 거점</h3><p>한 건물에 수백 개 법인이 입주한 고효율 B2B 영업 거점입니다.</p></div>
+            <div><h3><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 전국 지식산업센터 · 법인 밀집 거점</h3><p>한 건물에 수백 개 법인이 입주한 고효율 B2B 영업 거점입니다.</p></div>
             <div class="pill-row">
               ${['전체','수도권','충청권','영남권'].map(r => `<button type="button" class="filter-pill ${APP.kicRegion===r?'is-active-blue':''}" onclick="APP.kicRegion='${r}'; renderAll();">${r}</button>`).join('')}
             </div>
@@ -1110,8 +1126,8 @@
               ${list.map(k => `
                 <div class="bz-lead-card" onclick="openDetail('kic','${k.id}')">
                   <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span class="badge badge-blue">${k.region}</span><strong style="color:var(--cyan-600);">입주 ${k.companies}개사</strong></div>
-                  <strong style="display:block; font-size:15px; margin-bottom:4px;">🏢 ${k.name}</strong>
-                  <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">📍 ${k.addr} (공실 ${k.vacantRate})</div>
+                  <strong style="display:block; font-size:15px; margin-bottom:4px;"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> ${k.name}</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${k.addr} (공실 ${k.vacantRate})</div>
                   <div style="font-size:12px; color:var(--text-2); background:#F8FAFC; padding:8px; border-radius:9px;">${k.target}</div>
                 </div>
               `).join('')}
@@ -1127,9 +1143,9 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3>📋 법인 영업장부 (관심 법인 · 신규 법인 등록)</h3><p>키맨과 상담 기록을 남긴 법인 및 반경 밖 신규 타깃 법인을 관리합니다.</p></div>
+            <div><h3><svg class="ni" aria-hidden="true"><use href="#ni-note"/></svg> 법인 영업장부 (관심 법인 · 신규 법인 등록)</h3><p>키맨과 상담 기록을 남긴 법인 및 반경 밖 신규 타깃 법인을 관리합니다.</p></div>
             <div class="view-toggle-group">
-              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();">⭐ 관심·상담 법인 (${favs.length})</button>
+              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-star"/></svg> 관심·상담 법인 (${favs.length})</button>
               <button type="button" class="view-toggle-btn ${APP.ledgerTab==='add'?'is-active':''}" onclick="APP.ledgerTab='add'; renderAll();">+ 법인 직접 등록</button>
             </div>
           </div>
@@ -1149,7 +1165,7 @@
                   <div class="field"><label>임직원 규모</label><select class="input input-sm" id="regSize">${SIZES.map(s=>`<option>${s}</option>`).join('')}</select></div>
                 </div>
                 <div class="field"><label>사업장 주소 (카카오맵 자동 좌표 변환) *</label><input class="input input-sm" id="regAddr" required placeholder="예: 경기도 파주시 미래로 535" /></div>
-                <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 신규 법인 등록</button>
+                <button type="submit" class="btn btn-primary btn-full"><svg class="ni" aria-hidden="true"><use href="#ni-cloud"/></svg> Supabase에 신규 법인 등록</button>
               </form>
             `}
           </div>
@@ -1199,7 +1215,7 @@
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h3>🏢 소규모법인 파이프라인 & 후속 일정</h3>
+            <h3><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 소규모법인 파이프라인 & 후속 일정</h3>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportMgmtSummaryCSV()">법인 영업현황 CSV</button>
           </div>
           <div class="table-wrap">
@@ -1250,18 +1266,22 @@
         if (!k) return closeDetail();
         panel.innerHTML = `
           <div class="bz-detail-hero">
-            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">🏢 지산센터</span></div>
+            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터</span></div>
             <h3 style="font-size:19px; font-weight:900;">${k.name}</h3>
             <div style="font-size:12px; color:#BAE6FD; margin-top:4px;">${k.region} · 입주 ${k.companies}개사 (공실 ${k.vacantRate})</div>
           </div>
           <div class="bz-detail-scroll" style="padding:18px 20px;">
             <div class="m-card-item">
-              <div style="font-size:12.5px; margin-bottom:8px;">📍 ${k.addr}</div>
-              <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;">💡 ${k.target}</div>
-              <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <a href="${NANGMAN.buildNavUrl(k.name, k.lat, k.lng, k.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex:1;">🗺️ 카카오맵 바로 길찾기 ↗</a>
+              <div style="font-size:12.5px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${k.addr}</div>
+              <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;"><svg class="ni t-amber" aria-hidden="true"><use href="#ni-bulb"/></svg> ${k.target}</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
+                <a href="https://map.naver.com/p/search/${encodeURIComponent(k.name)}" target="_blank" rel="noopener" class="btn btn-xs" style="background:#03C75A; color:#fff; font-weight:900; text-align:center;">N 네이버 플레이스 ↗</a>
+                <button type="button" class="btn btn-outline btn-xs" onclick="NANGMAN.openPlaceDetailModal({name:'${k.name.replace(/'/g,'')}', kind:'지식산업센터', addr:'${k.addr}', lat:${k.lat}, lng:${k.lng}})">카카오 실시간 정보</button>
               </div>
-              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')">🎧 마케터 지산센터 합동 공략 요청</button>
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <a href="${NANGMAN.buildNavUrl(k.name, k.lat, k.lng, k.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex:1;"><svg class="ni" aria-hidden="true"><use href="#ni-map"/></svg> 카카오맵 바로 길찾기 ↗</a>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')"><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 마케터 지산센터 합동 공략 요청</button>
             </div>
           </div>
         `;
@@ -1282,19 +1302,23 @@
         </div>
         <div class="bz-detail-scroll" style="padding:18px 20px;">
           <div class="m-card-item">
-            <div style="font-size:12.5px; margin-bottom:8px;">📍 ${lead.addr}</div>
-            <a href="${NANGMAN.buildNavUrl(lead.name, lead.lat, lead.lng, lead.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;">🗺️ 카카오맵 바로 길찾기 ↗</a>
-            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')">🎧 담당 마케터 1클릭 법인 견적·동행 SOS</button>
+            <div style="font-size:12.5px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${lead.addr}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
+              <a href="https://map.naver.com/p/search/${encodeURIComponent(lead.name)}" target="_blank" rel="noopener" class="btn btn-xs" style="background:#03C75A; color:#fff; font-weight:900; text-align:center;">N 네이버 정보 보기 ↗</a>
+              <button type="button" class="btn btn-outline btn-xs" onclick="NANGMAN.openPlaceDetailModal({name:'${lead.name.replace(/'/g,'')}', kind:'${lead.type} · ${lead.industry}', addr:'${lead.addr}', lat:${lead.lat}, lng:${lead.lng}, dist:${lead.dist}})">실시간 전화·상세</button>
+            </div>
+            <a href="${NANGMAN.buildNavUrl(lead.name, lead.lat, lead.lng, lead.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;"><svg class="ni" aria-hidden="true"><use href="#ni-map"/></svg> 카카오맵 바로 길찾기 ↗</a>
+            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')"><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 담당 마케터 1클릭 법인 견적·동행 SOS</button>
           </div>
           <div class="m-card-item">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:13px;">👤 의사결정자 (키맨)</strong>
+              <strong style="font-size:13px;"><svg class="ni" aria-hidden="true"><use href="#ni-user"/></svg> 의사결정자 (키맨)</strong>
               <button type="button" class="btn btn-soft btn-xs" onclick="openKeymanModal('${lead.id}')">${lead.keyman?'수정':'+ 등록'}</button>
             </div>
             ${lead.keyman ? `<div style="font-size:13px;"><strong>${lead.keyman.name}</strong> · ${lead.keyman.role} (${lead.keyman.phone})</div>` : '<div style="font-size:12px; color:var(--muted);">키맨 미확보</div>'}
           </div>
           <div class="m-card-item">
-            <strong style="display:block; font-size:13px; margin-bottom:8px;">📝 법인 영업활동 기록</strong>
+            <strong style="display:block; font-size:13px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-note"/></svg> 법인 영업활동 기록</strong>
             <form onsubmit="addActivityLog(event, '${lead.id}')">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
                 <select class="input input-sm" id="actMethod"><option>방문</option><option>전화</option><option>문자</option><option>이메일</option></select>
@@ -1372,7 +1396,7 @@
       );
 
       document.getElementById('modalBox').innerHTML = `
-        <div class="modal-head"><h3>📍 기준 도매 거래선 선택 (시·도 → 시·군·구)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-head"><h3><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> 기준 도매 거래선 선택 (시·도 → 시·군·구)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
         <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
           <select class="input input-sm" style="width:auto;" onchange="APP.pickerSido=this.value; APP.pickerSigungu='전체'; renderBaseStorePickerBody();">
             <option value="전체">전체 시·도 (${sidos.length})</option>
@@ -1387,7 +1411,7 @@
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
           ${filtered.slice(0, 60).map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===APP.baseStoreCode?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
-              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
+              <div><strong style="display:block; font-size:13.5px;"><svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
               <span class="badge ${s.code===APP.baseStoreCode?'badge-blue':'badge-slate'}">${s.code===APP.baseStoreCode?'현재 기준':s.marketer}</span>
             </button>
           `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
@@ -1399,12 +1423,12 @@
 
     function openQuickSos(bizName, reqType) {
       openModal(`
-        <div class="modal-head"><h3>🎧 1클릭 법인 마케터 SOS</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-head"><h3><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 1클릭 법인 마케터 SOS</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
         <form onsubmit="submitQuickSos(event, '${bizName.replace(/'/g,'')}')">
           <div class="field"><label>대상 법인 / 거점</label><input class="input input-sm" value="${bizName}" readonly /></div>
           <div class="field"><label>지원 유형</label><select class="input input-sm" id="qsType"><option ${reqType==='법인폰·기업인터넷'?'selected':''}>법인폰·기업인터넷</option><option>기업전용회선·IoT</option><option ${reqType==='현장 동행 요청'?'selected':''}>현장 동행 요청</option></select></div>
           <div class="field"><label>요청 상세 *</label><textarea class="input" id="qsNote" rows="3" required placeholder="예: 법인폰 15회선 견적 및 현장 동행 요청드립니다."></textarea></div>
-          <button type="submit" class="btn btn-primary btn-full">☁️ 담당 마케터에게 즉시 전송</button>
+          <button type="submit" class="btn btn-primary btn-full"><svg class="ni" aria-hidden="true"><use href="#ni-cloud"/></svg> 담당 마케터에게 즉시 전송</button>
         </form>
       `);
     }
@@ -1447,4 +1471,5 @@
   
   </script>
 </body>
+<!-- nangman-v5.5.1 -->
 </html>
