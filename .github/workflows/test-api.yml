@@ -1,0 +1,35 @@
+name: API 키 연결 테스트
+
+on:
+  workflow_dispatch: # 수동 실행 버튼 생성
+
+jobs:
+  test-keys:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 네이버 API 테스트 (블로그 검색)
+        env:
+          ID: ${{ secrets.NAVER_CLIENT_ID }}
+          SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: |
+          echo "=== 네이버 API 응답 코드 ==="
+          curl -s -o /dev/null -w "%{http_code}\n" \
+            -H "X-NCP-APIGW-API-KEY-ID: $ID" \
+            -H "X-NCP-APIGW-API-KEY: $SECRET" \
+            "https://naveropenapi.apigw.ntruss.com/search/v1/blog.json?query=키즈폰&display=1"
+
+      - name: 2. 나이스(NEIS) API 테스트 (학사일정)
+        env:
+          KEY: ${{ secrets.NEIS_API_KEY }}
+        run: |
+          echo "=== 나이스 API 응답 ==="
+          curl -s "https://open.neis.go.kr/hub/SchoolSchedule?KEY=$KEY&Type=json&pSize=1" | head -c 300
+          echo ""
+
+      - name: 3. 공공데이터포털 API 테스트 (청약홈)
+        env:
+          KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          echo "=== 공공데이터포털 API 응답 코드 ==="
+          curl -s -o /dev/null -w "%{http_code}\n" \
+            "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail?page=1&perPage=1&serviceKey=$KEY"
