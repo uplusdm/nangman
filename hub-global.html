@@ -2,397 +2,1488 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>낭만도매 AX | 글로벌·외국인 데이터 허브 (GLOBAL)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>낭만도매 AX v5.5 — 글로벌 · 외국인 데이터 허브 (GLOBAL)</title>
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/theme.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
-    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F0F7F7; color: #0F172A; }
-    .hero-bg {
-      background: linear-gradient(125deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 94, 89, 0.80) 55%, rgba(6, 182, 212, 0.72) 100%);
+
+
+    /* ========================================================================
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       ======================================================================== */
+    body { overflow-x: hidden; }
+
+    body.theme-hub { background: radial-gradient(circle at 10% 0%, rgba(37,99,235,0.09) 0%, transparent 40%), #EEF3FB; }
+    body.theme-biz { background: radial-gradient(circle at 86% 0%, rgba(29,78,216,0.10) 0%, transparent 42%), linear-gradient(rgba(15,23,42,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.022) 1px, transparent 1px), #ECF0F8; background-size: 100% 100%, 38px 38px, 38px 38px, 100% 100%; }
+    body.theme-town { background: radial-gradient(circle at 88% 0%, rgba(16,185,129,0.12) 0%, transparent 42%), #EDF6F2; }
+    body.theme-kids { background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.13) 0%, transparent 42%), #EDF7FF; }
+
+    /* Unified Cinematic Hero Banners (Vivid Photo Visibility + Crisp Contrast) */
+    .ent-hero {
+      position: relative; border-radius: 22px; padding: 22px 26px; color: #fff;
+      overflow: hidden; box-shadow: 0 14px 34px rgba(11,23,54,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      background-size: cover; background-position: right center; background-repeat: no-repeat;
+      min-height: 146px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
-    .tab-btn.active {
-      background-color: #0F766E;
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    .ent-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .ent-hero > * { position: relative; z-index: 2; }
+    .ent-hero.hero-hub { background-image: url('./assets/bg-hub.png'), linear-gradient(135deg, #061028 0%, #153175 55%, #1D4ED8 100%); }
+    .ent-hero.hero-hub::after { background: linear-gradient(95deg, rgba(6,14,34,0.86) 0%, rgba(12,28,68,0.58) 46%, rgba(12,28,68,0.08) 100%); }
+    .ent-hero.hero-biz { background-image: url('./assets/bg-biz.png'), linear-gradient(135deg, #081229 0%, #1E3A8A 55%, #2563EB 100%); }
+    .ent-hero.hero-biz::after { background: linear-gradient(95deg, rgba(8,18,44,0.88) 0%, rgba(23,46,102,0.58) 46%, rgba(29,78,216,0.08) 100%); }
+    .ent-hero.hero-town { background-image: url('./assets/bg-town.png'), linear-gradient(135deg, #042F25 0%, #065F46 55%, #059669 100%); }
+    .ent-hero.hero-town::after { background: linear-gradient(95deg, rgba(4,38,30,0.86) 0%, rgba(6,78,59,0.54) 46%, rgba(5,150,105,0.06) 100%); }
+    .ent-hero.hero-kids { background-image: url('./assets/bg-kids.png'), linear-gradient(135deg, #082F49 0%, #0369A1 55%, #0EA5E9 100%); }
+    .ent-hero.hero-kids::after { background: linear-gradient(95deg, rgba(7,36,62,0.86) 0%, rgba(3,105,161,0.52) 46%, rgba(14,165,233,0.05) 100%); }
+
+    .ent-hero-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+    .ent-hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.26); backdrop-filter: blur(8px); color: #fff; margin-bottom: 7px;
     }
-    .glass-badge {
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+    .ent-hero h2 { font-size: 20.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.28); }
+    .ent-hero p { font-size: 12.5px; color: rgba(248,250,252,0.93); margin-top: 4px; max-width: 640px; }
+    .ent-hero-metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ent-hero-stat {
+      padding: 8px 13px; border-radius: 13px; background: rgba(7,17,42,0.52);
+      border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(10px); min-width: 94px;
     }
+    .ent-hero-stat small { display: block; font-size: 10.5px; color: #CBD5E1; font-weight: 700; }
+    .ent-hero-stat strong { display: block; font-size: 16px; font-weight: 900; color: #fff; margin-top: 1px; }
+
+    /* Easy Step Hint Strip (Elementary-Friendly) */
+    .easy-guide-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 16px; border-radius: 15px; background: #fff;
+      border: 1.5px solid #BFDBFE; box-shadow: 0 3px 10px rgba(37,99,235,0.06);
+      font-size: 12.5px; color: var(--text-2); line-height: 1.5;
+    }
+    .easy-guide-strip strong { color: #1D4ED8; }
+
+    /* ================= PIXEL-LOCKED PC SIDEBAR (EXACT 256px ON ALL 4 PAGES) ================= */
+    .nm-shell { display: flex; min-height: 100vh; width: 100%; }
+    .nm-sidebar {
+      width: 256px; flex-shrink: 0;
+      color: #E2E8F0; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .nm-sidebar.side-hub { background: linear-gradient(180deg, #091533 0%, #050C20 100%); --side-accent: #2563EB; }
+    .nm-sidebar.side-biz { background: linear-gradient(180deg, #0A1436 0%, #060C22 100%); --side-accent: #2563EB; }
+    .nm-sidebar.side-town { background: linear-gradient(180deg, #062822 0%, #041715 100%); --side-accent: #059669; }
+    .nm-sidebar.side-kids { background: linear-gradient(180deg, #071A38 0%, #041026 100%); --side-accent: #0284C7; }
+
+    .nm-side-head {
+      padding: 18px 14px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      position: relative; z-index: 50;
+    }
+    .nm-brand-row { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 13px; text-decoration: none; color: inherit; }
+    .nm-brand-logo {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .nm-brand-logo.logo-hub { background: linear-gradient(135deg, #2563EB, #0EA5E9); }
+    .nm-brand-logo.logo-biz { background: linear-gradient(135deg, #1D4ED8, #4F46E5); }
+    .nm-brand-logo.logo-town { background: linear-gradient(135deg, #059669, #10B981); }
+    .nm-brand-logo.logo-kids { background: linear-gradient(135deg, #0284C7, #38BDF8); }
+    .nm-brand-text strong { display: block; font-size: 15.5px; font-weight: 900; color: #fff; line-height: 1.2; letter-spacing: -0.02em; }
+    .nm-brand-text span { display: block; font-size: 10.5px; color: #93C5FD; font-weight: 700; margin-top: 2px; }
+
+    /* FIXED 4-SLOT APP SWITCHER (EXACT SAME PIXEL COORDS ON ALL 4 PAGES!) */
+    .nm-app-switcher { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .nm-app-pill {
+      position: static; height: 48px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.10);
+      color: #CBD5E1; font-size: 10.5px; font-weight: 800; transition: all .15s; text-decoration: none;
+    }
+    .nm-app-pill .nm-ic { font-size: 14px; line-height: 1; }
+    .nm-app-pill:hover { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .nm-app-pill.is-cur-hub { background: linear-gradient(135deg, #2563EB, #1D4ED8); border-color: #60A5FA; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.45); }
+    .nm-app-pill.is-cur-biz { background: linear-gradient(135deg, #1D4ED8, #4F46E5); border-color: #818CF8; color: #fff; box-shadow: 0 4px 12px rgba(79,70,229,0.45); }
+    .nm-app-pill.is-cur-town { background: linear-gradient(135deg, #059669, #10B981); border-color: #6EE7B7; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.45); }
+    .nm-app-pill.is-cur-kids { background: linear-gradient(135deg, #0284C7, #06B6D4); border-color: #7DD3FC; color: #fff; box-shadow: 0 4px 12px rgba(2,132,199,0.45); }
+
+    /* Instant Rich Hover Tooltip (Zero Edge Clipping!) */
+    .nm-app-pill .nm-tip {
+      position: absolute; left: 0; right: 0; top: calc(100% + 7px); z-index: 120;
+      pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s;
+      background: rgba(5, 11, 29, 0.98); color: #fff;
+      border: 1px solid rgba(96, 165, 250, 0.6); border-radius: 11px;
+      padding: 8px 10px; text-align: center; line-height: 1.4;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    }
+    .nm-app-pill .nm-tip b { display: block; font-size: 11.5px; color: #38BDF8; margin-bottom: 1px; }
+    .nm-app-pill .nm-tip span { display: block; font-size: 11px; color: #E2E8F0; font-weight: 600; }
+    .nm-app-pill:hover .nm-tip, .nm-app-pill:focus-visible .nm-tip { opacity: 1; transform: translateY(0); }
+
+    .nm-base-store-btn {
+      width: 100%; margin-top: 11px; padding: 9px 11px; border-radius: 11px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+      text-align: left; transition: all .15s;
+    }
+    .nm-base-store-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.34); }
+    .nm-base-store-btn small { display: flex; justify-content: space-between; font-size: 10.5px; color: #93C5FD; font-weight: 700; margin-bottom: 2px; }
+    .nm-base-store-btn strong { display: block; font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nm-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .nm-nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10.5px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #CBD5E1;
+      transition: all .15s; text-align: left;
+    }
+    .nm-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nm-nav-btn.is-active { background: var(--side-accent, #2563EB); color: #fff; font-weight: 800; box-shadow: 0 6px 16px rgba(0,0,0,0.28); }
+    .nm-nav-badge { margin-left: auto; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px; background: #0EA5E9; color: #fff; }
+    .nm-nav-badge.is-hot { background: #EF4444; }
+    .nm-nav-badge.is-move { background: #10B981; }
+
+    .nm-side-footer {
+      padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.22); display: flex; align-items: center; gap: 10px;
+    }
+
+    /* ================= MAIN COLUMN & UNIFIED PC TOPBAR ================= */
+    .nm-main { margin-left: 256px; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    .nm-topbar {
+      height: 60px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .nm-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nm-topbar-left h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm-topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn-help-circle {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 30px; padding: 0 11px; border-radius: 99px;
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;
+      font-size: 12px; font-weight: 900; transition: all .15s;
+    }
+    .btn-help-circle:hover { background: #DBEAFE; }
+
+    /* ================= MOBILE HEADER + 4-APP STRIP + BOTTOM BAR (INSIDE .nm-main!) ================= */
+    .nm-m-header {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 17, 42, 0.98); backdrop-filter: blur(14px);
+      color: #fff; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nm-m-header.mh-town { background: rgba(5, 36, 30, 0.98); }
+    .nm-m-header.mh-kids { background: rgba(7, 30, 56, 0.98); }
+
+    .nm-m-pc-btn {
+      display: none; align-items: center; gap: 4px;
+      padding: 5px 11px; border-radius: 99px;
+      background: #38BDF8; color: #061028; font-size: 11.5px; font-weight: 900;
+      box-shadow: 0 3px 10px rgba(56,189,248,0.45);
+    }
+    .nm-m-help-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center;
+    }
+
+    .nm-m-appbar {
+      display: none;
+      grid-template-columns: repeat(4, 1fr); gap: 5px;
+      padding: 7px 10px; background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 49px; z-index: 55;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    .nm-m-app-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 6px 4px; border-radius: 11px; background: #F1F5F9; color: #475569;
+      text-decoration: none; border: 1.5px solid transparent; transition: all .14s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .nm-m-app-btn strong { font-size: 11.5px; font-weight: 900; line-height: 1.2; }
+    .nm-m-app-btn small { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
+    .nm-m-app-btn.is-cur-hub { background: #EFF6FF; border-color: #2563EB; color: #1D4ED8; }
+    .nm-m-app-btn.is-cur-biz { background: #EEF2FF; border-color: #4F46E5; color: #3730A3; }
+    .nm-m-app-btn.is-cur-town { background: #ECFDF5; border-color: #059669; color: #065F46; }
+    .nm-m-app-btn.is-cur-kids { background: #E0F2FE; border-color: #0284C7; color: #0369A1; }
+
+    .nm-m-bottom {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 65; background: rgba(7, 17, 42, 0.96); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 6px 5px;
+      box-shadow: 0 12px 32px rgba(7,17,39,0.35);
+    }
+    .nm-m-bottom.mb-town { background: rgba(5, 36, 30, 0.96); }
+    .nm-m-bottom.mb-kids { background: rgba(7, 30, 56, 0.96); }
+
+    /* ================= PC MOBILE-PREVIEW MODE (CLEAN CENTERED 430px PHONE FRAME) ================= */
+    body.force-mobile {
+      background: #CBD5E1 !important;
+      background-image: radial-gradient(circle at 50% 0%, #E2E8F0 0%, #94A3B8 100%) !important;
+    }
+    body.force-mobile .nm-sidebar,
+    body.force-mobile .nm-topbar { display: none !important; }
+    body.force-mobile .nm-shell { display: block !important; }
+    body.force-mobile .nm-main {
+      margin-left: auto !important; margin-right: auto !important;
+      max-width: 430px !important; width: 100% !important; min-height: 100vh;
+      background: #F1F5FB; box-shadow: 0 0 64px rgba(11,23,54,0.36);
+      padding-bottom: 88px; position: relative;
+    }
+    body.force-mobile .nm-m-header { display: flex !important; }
+    body.force-mobile .nm-m-pc-btn { display: inline-flex !important; }
+    body.force-mobile .nm-m-appbar { display: grid !important; }
+    body.force-mobile .nm-m-bottom {
+      display: grid !important; left: 50% !important; right: auto !important;
+      transform: translateX(-50%); width: 410px;
+    }
+    body.force-mobile .ent-hero { padding: 15px 16px; min-height: 112px; border-radius: 18px; background-position: center; }
+    body.force-mobile .ent-hero h2 { font-size: 16.5px; }
+    body.force-mobile .ent-hero p { font-size: 11.5px; }
+    body.force-mobile .ent-hero-stat { min-width: 78px; padding: 6px 10px; }
+    body.force-mobile .ent-hero-stat strong { font-size: 14px; }
+    body.force-mobile .launch-grid,
+    body.force-mobile .weapon-grid,
+    body.force-mobile .grid-2,
+    body.force-mobile .kd-split,
+    body.force-mobile .kd-split-wide,
+    body.force-mobile .kd-split-equal,
+    body.force-mobile .dday-strip { grid-template-columns: 1fr !important; }
+    body.force-mobile .kpi-4,
+    body.force-mobile .kd-kpi-5,
+    body.force-mobile .kd-kpi-4,
+    body.force-mobile .kd-kpi-3,
+    body.force-mobile .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    body.force-mobile .bz-workspace,
+    body.force-mobile .tw-workspace { flex-direction: column !important; }
+    body.force-mobile .bz-detail,
+    body.force-mobile .tw-detail { position: fixed !important; inset: 0; max-width: 430px; margin: 0 auto; width: 100% !important; height: 100dvh; z-index: 95; }
+
+    /* ================= REAL MOBILE VIEWPORT (<= 960px) ================= */
+    @media (max-width: 960px) {
+      .nm-sidebar, .nm-topbar { display: none !important; }
+      .nm-shell { display: block; }
+      .nm-main { margin-left: 0 !important; padding-bottom: 88px; }
+      .nm-m-header { display: flex !important; }
+      .nm-m-appbar { display: grid !important; }
+      .nm-m-bottom { display: grid !important; }
+      .ent-hero { padding: 15px 16px; min-height: 112px; border-radius: 18px; }
+      .ent-hero h2 { font-size: 16.5px; }
+      .ent-hero p { font-size: 11.5px; }
+      .ent-hero-stat { min-width: 78px; padding: 6px 10px; }
+      .ent-hero-stat strong { font-size: 14px; }
+    }
+
+
+    
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    .btn-logout-top {
+      display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
+      border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
+      font-size: 12px; font-weight: 800; transition: all .15s; white-space: nowrap;
+    }
+    .btn-logout-top:hover { background: #FEE2E2; border-color: #F87171; }
+
+    .nm-side-profile-btn {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px;
+      text-align: left; padding: 3px 4px; border-radius: 10px; transition: background .15s;
+    }
+    .nm-side-profile-btn:hover { background: rgba(255,255,255,0.08); }
+
+    .nm-side-logout-btn {
+      flex-shrink: 0; padding: 6px 9px; border-radius: 9px;
+      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #FECACA; font-size: 11px; font-weight: 800; transition: all .15s; white-space: nowrap;
+    }
+    .nm-side-logout-btn:hover { background: rgba(239, 68, 68, 0.42); color: #fff; }
+
+    .nm-m-logout-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 5px 9px; border-radius: 99px;
+      background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(252, 165, 165, 0.45);
+      color: #FEE2E2; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .nm-m-logout-btn:hover { background: rgba(239, 68, 68, 0.5); color: #fff; }
+
+    .nm-recent-box {
+      margin-bottom: 16px; padding: 12px 13px; border-radius: 15px;
+      background: #F8FAFC; border: 1.5px solid #CBD5E1;
+    }
+    .nm-recent-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
+      margin-top: 7px; transition: all .14s;
+    }
+    .nm-recent-item:hover { border-color: #60A5FA; background: #EFF6FF; }
+    .nm-remember-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: -2px 0 14px; font-size: 12.5px; font-weight: 700; color: var(--text-2);
+    }
+    .nm-remember-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .bz-workspace { flex: 1; display: flex; min-width: 0; }
+    .bz-center { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 32px; gap: 12px; }
+    body.force-mobile .bz-center { padding: 12px 12px 24px; }
+    .bz-detail {
+      width: 400px; flex-shrink: 0; background: #fff; border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; height: calc(100vh - 60px); position: sticky; top: 60px; overflow: hidden;
+      box-shadow: -8px 0 28px rgba(15,23,42,0.05);
+    }
+    .bz-detail.is-hidden { display: none; }
+    .bz-detail-scroll { flex: 1; overflow-y: auto; }
+    .bz-detail-hero { padding: 18px 20px 20px; background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #2563EB 100%); color: #fff; }
+    .bz-detail-hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .bz-detail-icon-btn { padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.16); color: #fff; font-size: 12px; font-weight: 700; }
+
+    .bz-controls { background: #fff; border-radius: 18px; border: 1px solid var(--line); padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px; }
+    .bz-search-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bz-search-box { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 13px; border-radius: 12px; background: #F8FAFC; border: 1.5px solid var(--line); }
+    .bz-search-box input { border: none; background: transparent; width: 100%; font-size: 13.5px; color: var(--text); outline: none; }
+    .bz-filter-line { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .bz-filter-line::-webkit-scrollbar { display: none; }
+    .bz-filter-label { flex-shrink: 0; width: 34px; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .bz-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: var(--muted); white-space: nowrap; transition: all .13s; }
+    .bz-chip:hover { border-color: var(--blue-400); color: var(--blue-600); }
+    .bz-chip.on-navy { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+    .bz-chip.on-blue { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+    .bz-chip.on-cyan { background: var(--cyan-600); border-color: var(--cyan-600); color: #fff; }
+    .bz-chip.on-purple { background: #7C3AED; border-color: #7C3AED; color: #fff; }
+
+    .bz-map-wrap { position: relative; flex: 1; min-height: 490px; border-radius: 20px; overflow: hidden; border: 1.5px solid #CBD5E1; background: #E8F0FA; }
+    #kakaoMapCanvas { width: 100%; height: 100%; min-height: 490px; }
+    body.force-mobile .bz-map-wrap, body.force-mobile #kakaoMapCanvas { min-height: 360px; }
+    .bz-map-float-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+    .bz-map-float-top > * { pointer-events: auto; }
+    .bz-map-legend { position: absolute; left: 12px; bottom: 12px; z-index: 12; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); font-size: 11px; color: var(--text-2); }
+    .bz-map-loc-btn { position: absolute; right: 12px; bottom: 12px; z-index: 12; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(15,23,42,0.14); font-size: 12px; font-weight: 800; color: var(--navy-900); }
+
+    .km-pin-wrap { display: flex; flex-direction: column; align-items: center; transform: translateY(-6px); cursor: pointer; }
+    .km-pin-circle { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 900; border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(11,23,54,0.32); }
+    .km-pin-circle.t-corp { background: #1D4ED8; }
+    .km-pin-circle.t-small { background: #0284C7; }
+    .km-pin-circle.t-kic { background: #0F172A; border-color: #38BDF8; }
+    .km-pin-circle.t-global { background: #7C3AED; }
+    .km-pin-tag { margin-top: 2px; padding: 2px 7px; border-radius: 7px; background: rgba(255,255,255,0.96); border: 1px solid #CBD5E1; font-size: 10.5px; font-weight: 800; color: #0F172A; white-space: nowrap; box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+    .km-base-pin { padding: 6px 12px; border-radius: 12px; background: linear-gradient(135deg, #0B1736, #1D4ED8); color: #fff; font-size: 11.5px; font-weight: 900; border: 2px solid #38BDF8; box-shadow: 0 8px 22px rgba(11,23,54,0.42); white-space: nowrap; cursor: pointer; }
+
+    .bz-feed-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .bz-lead-card { background: #fff; border-radius: 16px; border: 1.5px solid var(--line); padding: 15px 16px; cursor: pointer; transition: all .15s; box-shadow: var(--shadow-sm); }
+    .bz-lead-card:hover { border-color: var(--blue-400); transform: translateY(-2px); }
+    .mgmt-kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .mgmt-kpi-card { background: #fff; border-radius: 15px; border: 1.5px solid var(--line); padding: 14px 16px; text-align: left; }
+    .mgmt-kpi-card strong { display: block; font-size: 24px; font-weight: 900; margin-top: 6px; }
+    .act-item { padding: 11px 13px; border-radius: 12px; background: #F8FAFC; border: 1px solid var(--line-soft); margin-bottom: 8px; }
+
+    @media (max-width: 1180px) { .bz-detail { width: 350px; } .mgmt-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 960px) {
+      .bz-workspace { flex-direction: column; }
+      .bz-center { padding: 12px 12px 24px; }
+      .bz-detail { position: fixed; inset: 0; width: 100%; height: 100dvh; top: 0; z-index: 95; }
+      .bz-map-wrap, #kakaoMapCanvas { min-height: 360px; }
+      .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
+    .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
+    .m-tab-btn .nm-svg { width: 17px; height: 17px; margin-bottom: 1px; }
+
+    @keyframes nmLiquidFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes nmGlassShimmer {
+      0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      18%  { opacity: 0.85; }
+      42%  { transform: translateX(170%) skewX(-24deg); opacity: 0; }
+      100% { transform: translateX(170%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes nmRippleDrift {
+      0%, 100% { transform: translate(-18%, -14%) scale(1); }
+      50%      { transform: translate(16%, 12%) scale(1.16); }
+    }
+
+    /* Brand Logo — Compact Liquid Glass Squircle */
+    .nm-brand-logo {
+      position: relative; overflow: hidden;
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 12px; letter-spacing: -0.04em; color: #fff;
+      border: 1px solid rgba(255,255,255,0.34);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.32), inset 0 1px 1.5px rgba(255,255,255,0.55), inset 0 -2px 5px rgba(0,0,0,0.28);
+      background-size: 220% 220%;
+      animation: nmLiquidFlow 7s ease-in-out infinite;
+    }
+    .nm-brand-logo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.04) 48%, transparent 60%);
+      pointer-events: none;
+    }
+    .nm-brand-logo.logo-hub  { background-image: linear-gradient(135deg, #2563EB, #38BDF8, #4F46E5); }
+    .nm-brand-logo.logo-biz  { background-image: linear-gradient(135deg, #0D9488, #2563EB, #1E3A8A); }
+    .nm-brand-logo.logo-town { background-image: linear-gradient(135deg, #059669, #34D399, #0D9488); }
+    .nm-brand-logo.logo-kids { background-image: linear-gradient(135deg, #0284C7, #38BDF8, #6366F1); }
+
+    /* Compact 4-Column Liquid Glass App Switcher (EXACT 256px SIDEBAR FIT) */
+    .nm-app-switcher {
+      position: relative;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .nm-app-pill {
+      position: static;
+      height: 54px;
+      border-radius: 14px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-decoration: none;
+      display: block;
+      perspective: 400px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nm-glass-face {
+      position: relative;
+      overflow: hidden;
+      width: 100%; height: 100%;
+      border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      color: rgba(241, 245, 249, 0.9);
+      background: rgba(255, 255, 255, 0.075);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.34),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.34);
+      transition: transform .22s cubic-bezier(.22, 1.35, .36, 1), box-shadow .22s ease, border-color .22s ease, background .25s ease;
+    }
+    /* Liquid Water/Aurora Layer inside Glass Block */
+    .nm-glass-face::before {
+      content: '';
+      position: absolute; inset: -35%;
+      background: radial-gradient(circle at 30% 25%, var(--g-c1, rgba(96,165,250,0.45)), transparent 55%),
+                  radial-gradient(circle at 75% 80%, var(--g-c2, rgba(56,189,248,0.38)), transparent 58%);
+      opacity: 0.42;
+      filter: blur(8px);
+      animation: nmRippleDrift 6.5s ease-in-out infinite;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    /* Specular Glass Shimmer Glint Sweep */
+    .nm-glass-face::after {
+      content: '';
+      position: absolute; top: -15%; bottom: -15%; left: 0; width: 52%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.48) 50%, transparent 100%);
+      transform: translateX(-140%) skewX(-24deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .nm-glass-face .nm-g-ko {
+      position: relative; z-index: 2;
+      font-size: 13px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15;
+      color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.38);
+    }
+    .nm-glass-face .nm-g-en {
+      position: relative; z-index: 2;
+      font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+      color: rgba(226, 232, 240, 0.72);
+    }
+
+    /* Distinct Liquid Color Identity per Pill */
+    .nm-app-pill[data-key="hub"]  .nm-glass-face { --g-c1: rgba(59,130,246,0.68); --g-c2: rgba(56,189,248,0.55); --g-glow: rgba(59,130,246,0.52); }
+    .nm-app-pill[data-key="biz"]  .nm-glass-face { --g-c1: rgba(20,184,166,0.62); --g-c2: rgba(79,70,229,0.58); --g-glow: rgba(45,212,191,0.46); }
+    .nm-app-pill[data-key="town"] .nm-glass-face { --g-c1: rgba(16,185,129,0.66); --g-c2: rgba(245,158,11,0.42); --g-glow: rgba(16,185,129,0.50); }
+    .nm-app-pill[data-key="kids"] .nm-glass-face { --g-c1: rgba(14,165,233,0.72); --g-c2: rgba(168,85,247,0.50); --g-glow: rgba(56,189,248,0.54); }
+
+    /* HOVER — Lifts out with Liquid Glow + Instant Glint Sweep */
+    .nm-app-pill:hover .nm-glass-face {
+      transform: translateY(-3px) scale(1.045);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 10px 22px -4px var(--g-glow, rgba(59,130,246,0.5)),
+        0 0 0 1px rgba(255,255,255,0.22),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.62),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .nm-app-pill:hover .nm-glass-face::before { opacity: 0.92; }
+    .nm-app-pill:hover .nm-glass-face::after {
+      animation: nmGlassShimmer 1.35s cubic-bezier(.22,1,.36,1) 1;
+    }
+
+    /* ACTIVE / PRESS — Physically Sinks Inward Like Real Crystal Key! */
+    .nm-app-pill:active .nm-glass-face {
+      transform: translateY(1.5px) scale(0.93) !important;
+      box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.45),
+        inset 0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.25) !important;
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+
+    /* CURRENT ACTIVE PAGE PILL — Flowing Liquid Gradient + Periodic Sparkle Sweep */
+    .nm-app-pill.is-cur-hub  .nm-glass-face {
+      background: linear-gradient(135deg, rgba(37,99,235,0.78), rgba(14,165,233,0.68), rgba(79,70,229,0.78));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(147,197,253,0.75);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.52), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-biz  .nm-glass-face {
+      background: linear-gradient(135deg, rgba(13,148,136,0.76), rgba(37,99,235,0.74), rgba(67,56,202,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(94,234,212,0.72);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-town .nm-glass-face {
+      background: linear-gradient(135deg, rgba(5,150,105,0.80), rgba(16,185,129,0.70), rgba(13,148,136,0.82));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(110,231,183,0.78);
+      box-shadow: 0 8px 20px rgba(16,185,129,0.50), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(6,78,59,0.35);
+    }
+    .nm-app-pill.is-cur-kids .nm-glass-face {
+      background: linear-gradient(135deg, rgba(2,132,199,0.80), rgba(56,189,248,0.72), rgba(99,102,241,0.76));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(125,211,252,0.82);
+      box-shadow: 0 8px 20px rgba(14,165,233,0.52), inset 0 1.5px 2px rgba(255,255,255,0.68), inset 0 -2px 6px rgba(7,36,62,0.32);
+    }
+    .nm-app-pill[class*="is-cur-"] .nm-glass-face::before { opacity: 0.85; }
+    .nm-app-pill[class*="is-cur-"] .nm-glass-face::after {
+      animation: nmGlassShimmer 4.8s ease-in-out infinite;
+    }
+    .nm-app-pill[class*="is-cur-"] .nm-g-en { color: rgba(255,255,255,0.92); }
+
+    /* Mobile 4-App Bar — Matching Tactile Liquid Glass Pills */
+    .nm-m-app-btn {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 7px 4px; border-radius: 12px;
+      background: rgba(241, 245, 249, 0.92); color: #334155;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.85), 0 2px 5px rgba(15,23,42,0.05);
+      transition: transform .15s cubic-bezier(.22,1.35,.36,1), box-shadow .15s;
+    }
+    .nm-m-app-btn:active { transform: scale(0.92); box-shadow: inset 0 3px 6px rgba(15,23,42,0.18); }
+    .nm-m-app-btn.is-cur-hub  { background: linear-gradient(135deg, #2563EB, #0EA5E9); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #60A5FA; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-biz  { background: linear-gradient(135deg, #0D9488, #2563EB); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #5EEAD4; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-town { background: linear-gradient(135deg, #059669, #10B981); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #6EE7B7; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-kids { background: linear-gradient(135deg, #0284C7, #38BDF8); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #7DD3FC; color: #fff; box-shadow: 0 4px 12px rgba(14,165,233,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn[class*="is-cur-"]::after {
+      content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+      animation: nmGlassShimmer 4.8s ease-in-out infinite; pointer-events: none;
+    }
+
+    /* Clean Enterprise Topbar Buttons Alignment */
+    .view-toggle-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .admin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+  
+
+    /* ================= v5.5 UNIFIED 7-APP (4+3) LIQUID GLASS SWITCHER ================= */
+    body.theme-global { background: radial-gradient(circle at 86% 0%, rgba(6,182,212,0.12) 0%, transparent 42%), #EEF7F7; }
+    body.theme-life   { background: radial-gradient(circle at 86% 0%, rgba(234,88,12,0.09) 0%, transparent 42%), #F9F7F3; }
+    body.theme-market { background: radial-gradient(circle at 86% 0%, rgba(217,119,6,0.10) 0%, transparent 42%), #F1F4FA; }
+
+    .nm-sidebar.side-global { background: linear-gradient(180deg, #071C24 0%, #041117 100%); --side-accent: #0F766E; }
+    .nm-sidebar.side-life   { background: linear-gradient(180deg, #0E261A 0%, #07160F 100%); --side-accent: #15803D; }
+    .nm-sidebar.side-market { background: linear-gradient(180deg, #0A1329 0%, #050914 100%); --side-accent: #1E3A8A; }
+
+    .nm-brand-logo.logo-global { background-image: linear-gradient(135deg, #0F766E, #06B6D4, #4F46E5); }
+    .nm-brand-logo.logo-life   { background-image: linear-gradient(135deg, #15803D, #22C55E, #C2410C); }
+    .nm-brand-logo.logo-market { background-image: linear-gradient(135deg, #1E3A8A, #2563EB, #D97706); }
+
+    .nm-m-header.mh-global { background: rgba(7, 28, 36, 0.98); }
+    .nm-m-header.mh-life   { background: rgba(14, 38, 26, 0.98); }
+    .nm-m-header.mh-market { background: rgba(10, 19, 41, 0.98); }
+
+    .nm-m-bottom.mb-global { background: rgba(7, 28, 36, 0.96); }
+    .nm-m-bottom.mb-life   { background: rgba(14, 38, 26, 0.96); }
+    .nm-m-bottom.mb-market { background: rgba(10, 19, 41, 0.96); }
+
+    .ent-hero.hero-global { background-image: url('./assets/hero-global.png'), linear-gradient(135deg, #0F172A 0%, #115E59 55%, #06B6D4 100%); }
+    .ent-hero.hero-global::after { background: linear-gradient(95deg, rgba(15,23,42,0.90) 0%, rgba(17,94,89,0.68) 48%, rgba(6,182,212,0.14) 100%); }
+    .ent-hero.hero-life { background-image: url('./assets/hero-life-town.png'), linear-gradient(135deg, #14532D 0%, #15803D 55%, #C2410C 100%); }
+    .ent-hero.hero-life::after { background: linear-gradient(95deg, rgba(20,83,45,0.90) 0%, rgba(21,128,61,0.66) 48%, rgba(194,65,12,0.16) 100%); }
+    .ent-hero.hero-market { background-image: url('./assets/hero-market-pro.png'), linear-gradient(135deg, #0B1120 0%, #1E3A8A 55%, #B45309 100%); }
+    .ent-hero.hero-market::after { background: linear-gradient(95deg, rgba(11,17,32,0.92) 0%, rgba(30,58,138,0.68) 48%, rgba(180,83,9,0.16) 100%); }
+
+    /* 2-Row Switcher Wrapper (Row 1: 4 cols / Row 2: 3 cols) */
+    .nm-switcher-wrap { position: relative; display: flex; flex-direction: column; gap: 5px; }
+    .nm-switcher-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1px; padding: 0 2px;
+    }
+    .nm-switcher-label { font-size: 9.5px; font-weight: 800; color: rgba(148,163,184,0.88); letter-spacing: 0.03em; }
+    .nm-switcher-swap {
+      font-size: 9.5px; font-weight: 800; color: #7DD3FC;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.34);
+      padding: 2px 7px; border-radius: 99px; cursor: pointer; transition: all .15s;
+    }
+    .nm-switcher-swap:hover { background: rgba(56,189,248,0.28); color: #fff; }
+
+    .nm-app-switcher { position: static !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .nm-app-switcher-sub { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .nm-app-switcher .nm-app-pill { height: 48px; }
+    .nm-app-switcher-sub .nm-app-pill { height: 42px; }
+    .nm-app-switcher-sub .nm-glass-face .nm-g-ko { font-size: 12px; }
+    .nm-app-switcher-sub .nm-glass-face .nm-g-en { font-size: 8px; }
+
+    /* Color Identities for 3 New Secondary/Data Hub Pills */
+    .nm-app-pill[data-key="global"] .nm-glass-face { --g-c1: rgba(6,182,212,0.72); --g-c2: rgba(15,118,110,0.65); --g-glow: rgba(6,182,212,0.52); }
+    .nm-app-pill[data-key="life"]   .nm-glass-face { --g-c1: rgba(34,197,94,0.64); --g-c2: rgba(234,88,12,0.58); --g-glow: rgba(234,88,12,0.46); }
+    .nm-app-pill[data-key="market"] .nm-glass-face { --g-c1: rgba(37,99,235,0.68); --g-c2: rgba(245,158,11,0.62); --g-glow: rgba(245,158,11,0.50); }
+
+    .nm-app-pill.is-cur-global .nm-glass-face {
+      background: linear-gradient(135deg, rgba(15,118,110,0.85), rgba(6,182,212,0.76), rgba(30,64,175,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(103,232,249,0.82);
+      box-shadow: 0 8px 20px rgba(6,182,212,0.50), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-life .nm-glass-face {
+      background: linear-gradient(135deg, rgba(21,128,61,0.85), rgba(16,185,129,0.72), rgba(194,65,12,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(253,186,116,0.82);
+      box-shadow: 0 8px 20px rgba(21,128,61,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(20,83,45,0.35);
+    }
+    .nm-app-pill.is-cur-market .nm-glass-face {
+      background: linear-gradient(135deg, rgba(30,58,138,0.88), rgba(37,99,235,0.76), rgba(217,119,6,0.82));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(252,211,77,0.82);
+      box-shadow: 0 8px 20px rgba(217,119,6,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(11,17,32,0.40);
+    }
+
+    /* Mobile 2-Row Appbar (4 + 3) */
+    .nm-m-appbar {
+      display: none;
+      flex-direction: column !important; gap: 4px !important;
+      padding: 6px 8px !important; background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 49px; z-index: 55;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    body.force-mobile .nm-m-appbar { display: flex !important; }
+    @media (max-width: 960px) { .nm-m-appbar { display: flex !important; } }
+    .nm-m-appbar-row1 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+    .nm-m-appbar-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+    .nm-m-app-btn { padding: 5px 3px !important; }
+    .nm-m-appbar-row2 .nm-m-app-btn { padding: 4px 3px !important; background: #F8FAFC; }
+    .nm-m-app-btn.is-cur-global { background: linear-gradient(135deg, #0F766E, #06B6D4); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #67E8F9; color: #fff; box-shadow: 0 4px 12px rgba(6,182,212,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-life   { background: linear-gradient(135deg, #15803D, #EA580C); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #FDBA74; color: #fff; box-shadow: 0 4px 12px rgba(21,128,61,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-market { background: linear-gradient(135deg, #1E3A8A, #D97706); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #FCD34D; color: #fff; box-shadow: 0 4px 12px rgba(30,58,138,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+
+    /* Target Priority Modal Grid */
+    .nm-prio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .nm-prio-card {
+      padding: 11px 12px; border-radius: 13px; border: 1.5px solid var(--line);
+      background: #F8FAFC; cursor: pointer; text-align: left; transition: all .14s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .nm-prio-card.is-primary { border-color: #2563EB; background: #EFF6FF; box-shadow: 0 4px 12px rgba(37,99,235,0.12); }
+    .nm-prio-card strong { display: block; font-size: 13.5px; color: #0B1736; }
+    .nm-prio-card small { display: block; font-size: 11px; color: var(--muted); }
+
+
+    /* ================= DATA HUB WORKSPACE COMPONENTS ================= */
+    .dh-content { padding: 18px 22px 48px; max-width: 1480px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+    body.force-mobile .dh-content { padding: 12px 12px 24px; gap: 12px; }
+
+    .dh-kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .dh-kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .dh-split-wide { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+    .dh-split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+    .dh-chart-box { position: relative; width: 100%; height: 270px; }
+    body.force-mobile .dh-chart-box { height: 220px; }
+
+    .dh-filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #fff; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .dh-guide-card {
+      padding: 13px 15px; border-radius: 14px; border: 1px solid var(--line-soft);
+      background: #F8FAFC; margin-bottom: 10px;
+    }
+    .dh-guide-card:last-child { margin-bottom: 0; }
+    .dh-guide-card strong { display: block; font-size: 13.5px; margin-bottom: 4px; color: #0B1736; }
+    .dh-guide-card p { font-size: 12px; color: var(--text-2); line-height: 1.55; margin: 0; }
+
+    .dh-api-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; background: #F8FAFC; border: 1px solid var(--line); color: #334155;
+    }
+    .dh-api-dot { width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; display: inline-block; }
+
+    body.force-mobile .dh-kpi-4,
+    body.force-mobile .dh-kpi-3 { grid-template-columns: repeat(2, 1fr) !important; }
+    body.force-mobile .dh-split-wide,
+    body.force-mobile .dh-split-2 { grid-template-columns: 1fr !important; }
+
+    @media (max-width: 1120px) {
+      .dh-split-wide, .dh-split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .dh-content { padding: 12px 12px 24px; gap: 12px; }
+      .dh-kpi-4, .dh-kpi-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Top Navigation -->
-  <header class="bg-slate-950 text-white sticky top-0 z-30 border-b border-teal-900/50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-2 text-sm text-slate-300 hover:text-cyan-300 transition">
-          <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs">← 메인 허브</span>
+<body class="theme-global">
+  <div class="nm-shell">
+    <aside class="nm-sidebar side-global">
+      <div class="nm-side-head">
+        <a href="./hub-global.html" class="nm-brand-row">
+          <div class="nm-brand-logo logo-global">글로벌</div>
+          <div class="nm-brand-text">
+            <strong>낭만도매 AX</strong>
+            <span style="color:#67E8F9;">GLOBAL · 외국인 · 유학</span>
+          </div>
         </a>
-        <div class="h-4 w-px bg-slate-700"></div>
-        <span class="font-bold tracking-tight text-base sm:text-lg text-white">낭만도매 AX <span class="text-cyan-400">GLOBAL</span></span>
-      </div>
-      <nav class="hidden md:flex items-center gap-2 text-sm">
-        <a href="hub-global.html" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold">1. 글로벌·외국인</a>
-        <a href="hub-life-town.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">2. 인구·주거 타깃</a>
-        <a href="hub-market-pro.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">3. 상권·시장 분석</a>
-      </nav>
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-950 text-cyan-300 border border-cyan-800">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          API 연동 대기 (샘플)
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hero Banner -->
-  <section class="relative overflow-hidden bg-slate-900 text-white">
-    <!-- 생성된 이미지를 assets/hero-global.png 로 저장하면 자동 표시됩니다 -->
-    <img src="assets/hero-global.png" alt="글로벌 외국인 허브 배경" onerror="this.style.display='none'"
-         class="absolute inset-0 w-full h-full object-cover opacity-45" />
-    <div class="hero-bg relative z-10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div class="flex flex-wrap items-center gap-2 mb-3">
-          <span class="glass-badge px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-cyan-200">DATA HUB 01 · DEEP INDIGO &amp; TEAL</span>
-          <span class="glass-badge px-3 py-1 rounded-full text-xs text-slate-200">행안부 · 법무부 · 한국관광공사 연동 예정</span>
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">글로벌·외국인 타깃 인텔리전스</h1>
-        <p class="text-slate-200 max-w-2xl text-sm sm:text-base leading-relaxed">
-          관할 구역의 국적별 외국인 밀집도, 월별 단기 체류·방한객 급증 타이밍, 대학가 유학생 유입 데이터를 통합 분석하여
-          <strong class="text-cyan-300">선불 유심 · eSIM · 다국어 POP 배치</strong> 전략을 한눈에 결정합니다.
-        </p>
-
-        <!-- Hero KPI Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8">
-          <div class="glass-badge rounded-xl p-4">
-            <div class="text-xs text-cyan-200 mb-1">관할 체류 외국인 총계</div>
-            <div class="text-2xl font-bold">48,920<span class="text-sm font-normal ml-1">명</span></div>
-            <div class="text-xs text-emerald-300 mt-1">▲ 전월 대비 +4.2%</div>
-          </div>
-          <div class="glass-badge rounded-xl p-4">
-            <div class="text-xs text-cyan-200 mb-1">외국인 최다 밀집동</div>
-            <div class="text-2xl font-bold">원곡·선부권</div>
-            <div class="text-xs text-slate-200 mt-1">비중 34.8% · 중국/베트남 우세</div>
-          </div>
-          <div class="glass-badge rounded-xl p-4">
-            <div class="text-xs text-cyan-200 mb-1">단기 방한·유심 골든타임</div>
-            <div class="text-2xl font-bold">3월 · 9월</div>
-            <div class="text-xs text-amber-300 mt-1">개강 + 봄/가을 방한 피크</div>
-          </div>
-          <div class="glass-badge rounded-xl p-4">
-            <div class="text-xs text-cyan-200 mb-1">유학생 결합 추천 대학가</div>
-            <div class="text-2xl font-bold">6개 거점</div>
-            <div class="text-xs text-cyan-200 mt-1">유심 + 원룸 인터넷 패키지</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Main Workspace -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
-    <!-- Sub-Tab Navigation (3 Modules) -->
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div class="inline-flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-teal-100">
-        <button onclick="switchTab('multicultural')" id="btn-multicultural" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-          1. 외국인·다문화 밀집도
-        </button>
-        <button onclick="switchTab('inbound')" id="btn-inbound" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 transition">
-          2. 출입국·방한객 트렌드
-        </button>
-        <button onclick="switchTab('campus')" id="btn-campus" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 transition">
-          3. 유학생·대학가 공략
+        <div class="nm-switcher-wrap" id="nmSwitcherWrap"><div class="nm-switcher-meta"><span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span><button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button></div><div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div><div class="nm-app-switcher-sub"><a href="./hub-global.html" class="nm-app-pill is-cur-global" data-key="global" aria-label="글로벌 · 외국인 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">글로벌</span><span class="nm-g-en">GLOBAL</span></span><span class="nm-tip"><b>글로벌 · 외국인 (좌측 3개)</b><span>다문화 밀집도 · 출입국 방한객 · 대학가 유학생</span></span></a><a href="./hub-life-town.html" class="nm-app-pill" data-key="life" aria-label="인구 · 주거 타깃 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">인구</span><span class="nm-g-en">LIFE</span></span><span class="nm-tip"><b>인구 · 주거 타깃 (좌측 3개)</b><span>통·반 시니어 · 2030 1인가구 · 대단지 K-APT</span></span></a><a href="./hub-market-pro.html" class="nm-app-pill" data-key="market" aria-label="상권 · 시장 분석 (좌측 4개)"><span class="nm-glass-face"><span class="nm-g-ko">시장</span><span class="nm-g-en">MARKET</span></span><span class="nm-tip"><b>상권 · 시장 분석 (좌측 4개)</b><span>통신사 MS · 신축인허가 · 생존체크 · GAP맵</span></span></a></div></div>
+        <button type="button" class="nm-base-store-btn" onclick="openBaseStoreModal()">
+          <small style="color:#67E8F9;"><span>📍 기준 매장 (시·도 검색)</span><span id="pcBaseStoreAction">변경 ▾</span></small>
+          <strong id="pcBaseStoreName">-</strong>
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
-        <input id="globalSearch" type="text" placeholder="행정동·국적·대학명 검색..." oninput="filterGlobalTable()"
-               class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 w-56" />
+      <nav class="nm-nav" id="pcSidebarNav"></nav>
+
+      <div class="nm-side-footer">
+        <button type="button" class="nm-side-profile-btn" onclick="openMyAccountModal()" title="내 계정 관리">
+          <div class="avatar-circle" id="pcUserAvatar" style="width:34px; height:34px; font-size:13px;">정</div>
+          <div style="flex:1; min-width:0;">
+            <strong id="pcUserName" style="display:block; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</strong>
+            <span id="pcUserRole" style="display:block; font-size:10.5px; color:#67E8F9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</span>
+          </div>
+        </button>
+        <button type="button" class="nm-side-logout-btn" onclick="NANGMAN.confirmLogout()">로그아웃</button>
       </div>
+    </aside>
+
+    <div class="nm-main">
+      <header class="nm-m-header mh-global">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <div class="nm-brand-logo logo-global" style="width:30px; height:30px; font-size:10px; border-radius:9px;">글로벌</div>
+          <strong style="font-size:14px; font-weight:900; white-space:nowrap;">GLOBAL 외국인</strong>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" class="nm-m-help-btn" onclick="openTargetPriorityModal()" title="주/보조 타겟 변경" style="font-size:11px;">⇄</button>
+          <button type="button" class="nm-m-help-btn" onclick="openEasyAppGuideModal()" title="메뉴 안내">?</button>
+          <button type="button" class="nm-m-pc-btn" onclick="applyViewMode(false)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> PC보기</button>
+          <button type="button" class="nm-m-logout-btn" onclick="NANGMAN.confirmLogout()">로그아웃</button>
+        </div>
+      </header>
+
+      <div class="nm-m-appbar" id="nmMobileAppbar"><div class="nm-m-appbar-row1"><a href="./index.html" class="nm-m-app-btn" data-app-tip="허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다."><strong>허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn" data-app-tip="법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>법인</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>타운</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>키즈</strong><small>초등·제휴</small></a></div><div class="nm-m-appbar-row2"><a href="./hub-global.html" class="nm-m-app-btn is-cur-global" data-app-tip="글로벌 (GLOBAL): 국적별 외국인 밀집도, 출입국 트렌드, 대학가 유학생 데이터를 봅니다."><strong>글로벌</strong><small>외국인·유학</small></a><a href="./hub-life-town.html" class="nm-m-app-btn" data-app-tip="인구·주거 (LIFE): 통·반 시니어, 2030 1인가구 원룸촌, 대단지 K-APT 약정주기를 봅니다."><strong>인구</strong><small>시니어·주거</small></a><a href="./hub-market-pro.html" class="nm-m-app-btn" data-app-tip="상권·시장 (MARKET): 통신사 MS, 신축 인허가, 사업자 생존체크, 상권 GAP맵을 봅니다."><strong>시장</strong><small>MS·GAP맵</small></a></div></div>
+
+      <header class="nm-topbar">
+        <div class="nm-topbar-left">
+          <h1 id="topbarTitle">🌏 글로벌 · 외국인 데이터 허브</h1>
+          <span class="dh-api-pill"><span class="dh-api-dot"></span> 공공 API 연동 대기 (샘플)</span>
+        </div>
+        <div class="nm-topbar-right">
+          <button type="button" class="btn-help-circle" onclick="openTargetPriorityModal()">⇄ 주/보조 변경</button>
+          <button type="button" class="btn-help-circle" onclick="openEasyAppGuideModal()">? 메뉴안내</button>
+          <div class="view-toggle-group">
+            <button type="button" id="btnDeskMode" class="view-toggle-btn is-active" onclick="applyViewMode(false)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> PC</button>
+            <button type="button" id="btnMobMode" class="view-toggle-btn" onclick="applyViewMode(true)"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> 모바일</button>
+          </div>
+          <button type="button" class="btn-logout-top" onclick="NANGMAN.confirmLogout()"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> 로그아웃</button>
+        </div>
+      </header>
+
+      <main class="dh-content" id="dhContent"></main>
     </div>
+  </div>
 
-    <!-- TAB 1: 외국인·다문화 밀집도 -->
-    <section id="tab-multicultural" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900">행정동별 국적 비중 &amp; 체류 유형</h2>
-              <p class="text-xs text-slate-500">행안부 외국인 주민 + 법무부 체류데이터(E9 근로자·F6 결혼이민·D2 유학생)</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold">다국어 POP 매칭</span>
-          </div>
-          <div class="h-64">
-            <canvas id="chartNationality"></canvas>
-          </div>
-        </div>
+  <nav class="nm-m-bottom mb-global" id="mBottomTabs"></nav>
 
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div>
-            <h3 class="text-base font-bold text-slate-900 mb-1">추천 다국어 POP 배치 가이드</h3>
-            <p class="text-xs text-slate-500 mb-4">국적 비중 15% 이상 행정동 기준 자동 추천</p>
-            <div class="space-y-3">
-              <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="font-bold text-sm text-teal-950">베트남어 · 태국어 POP</span>
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-600 text-white">최우선</span>
-                </div>
-                <p class="text-xs text-slate-600">산업단지 인접 E9 근로자 밀집 구역 — 선불 데이터 무제한 + 국제전화 결합 강조</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-cyan-50/70 border border-cyan-100">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="font-bold text-sm text-slate-900">중국어(간체) POP</span>
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-cyan-600 text-white">필수</span>
-                </div>
-                <p class="text-xs text-slate-600">F4/H2 장기체류자 중심 — 가족 결합 인터넷 + IPTV 프로모션 추천</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="font-bold text-sm text-slate-900">영어 · 우즈벡/러시아어</span>
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">권장</span>
-                </div>
-                <p class="text-xs text-slate-600">다문화 가족(F6) 및 대학가 인근 — eSIM 즉시 개통 안내 배너</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div id="modalHost" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox" style="max-width:620px;"></div>
+  </div>
 
-      <!-- Ranking Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="font-bold text-slate-900">외국인 밀집 행정동 TOP 5 (샘플)</h3>
-          <span class="text-xs text-slate-500">기준: 최근 분기 집계</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left" id="tableMulticultural">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th class="px-6 py-3">순위</th>
-                <th class="px-6 py-3">행정동</th>
-                <th class="px-6 py-3">외국인 수</th>
-                <th class="px-6 py-3">주요 국적 1·2위</th>
-                <th class="px-6 py-3">핵심 체류유형</th>
-                <th class="px-6 py-3">추천 매장 액션</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-bold text-teal-700">1</td>
-                <td class="px-6 py-3.5 font-semibold">안산시 원곡동</td>
-                <td class="px-6 py-3.5 font-mono">14,280명</td>
-                <td class="px-6 py-3.5">중국(42%) · 우즈벡(18%)</td>
-                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs">H2/F4 근로·동포</span></td>
-                <td class="px-6 py-3.5 text-teal-700 font-medium">중/러 다국어 POP + 가족결합</td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-bold text-teal-700">2</td>
-                <td class="px-6 py-3.5 font-semibold">화성시 향남읍</td>
-                <td class="px-6 py-3.5 font-mono">11,450명</td>
-                <td class="px-6 py-3.5">베트남(31%) · 태국(22%)</td>
-                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs">E9 비전문취업</span></td>
-                <td class="px-6 py-3.5 text-teal-700 font-medium">선불 무제한 유심 주말 집중판촉</td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-bold text-teal-700">3</td>
-                <td class="px-6 py-3.5 font-semibold">파주시 월롱면</td>
-                <td class="px-6 py-3.5 font-mono">6,840명</td>
-                <td class="px-6 py-3.5">베트남(38%) · 네팔(16%)</td>
-                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs">E9 산단 근로자</span></td>
-                <td class="px-6 py-3.5 text-teal-700 font-medium">기숙사 와이파이 + 외국인 요금제</td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-bold text-teal-700">4</td>
-                <td class="px-6 py-3.5 font-semibold">서울 구로구 가리봉동</td>
-                <td class="px-6 py-3.5 font-mono">8,910명</td>
-                <td class="px-6 py-3.5">중국(68%) · 베트남(11%)</td>
-                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-xs">F4/F6 장기체류</span></td>
-                <td class="px-6 py-3.5 text-teal-700 font-medium">인터넷 재약정 + 자급제 유심</td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-bold text-teal-700">5</td>
-                <td class="px-6 py-3.5 font-semibold">수원시 매산동</td>
-                <td class="px-6 py-3.5 font-mono">7,440명</td>
-                <td class="px-6 py-3.5">중국(35%) · 베트남(24%)</td>
-                <td class="px-6 py-3.5"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs">F6 결혼이민·혼합</span></td>
-                <td class="px-6 py-3.5 text-teal-700 font-medium">다문화 가족 키즈폰+인터넷 결합</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: 출입국·방한객 트렌드 -->
-    <section id="tab-inbound" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 lg:col-span-2">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900">월별 단기 체류자 · 방한 외래관광객 추이</h2>
-              <p class="text-xs text-slate-500">법무부 장단기체류외국인 + 한국관광공사 목적별 집계 (유심/eSIM 프로모션 타이밍)</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-semibold">최근 6개월 트렌드</span>
-          </div>
-          <div class="h-64">
-            <canvas id="chartInbound"></canvas>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
-          <h3 class="font-bold text-slate-900">유심/eSIM 프로모션 알림</h3>
-          <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-teal-900 text-white">
-            <div class="text-xs text-cyan-300 font-semibold mb-1">NEXT PEAK ALERT</div>
-            <div class="text-lg font-bold mb-1">단기 방한객 +18.4% 급증 구간</div>
-            <p class="text-xs text-slate-300 leading-relaxed">공항철도·명동·홍대·성수 인근 매장에 5일/10일/30일 선불 eSIM QR 스탠드 전면 배치 권장</p>
-          </div>
-          <ul class="space-y-2.5 text-sm">
-            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
-              <span class="text-slate-700">관광·단기방문(B1/B2/C3)</span>
-              <span class="font-bold text-teal-700">68.2%</span>
-            </li>
-            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
-              <span class="text-slate-700">단기취업·상용(C4)</span>
-              <span class="font-bold text-cyan-700">19.5%</span>
-            </li>
-            <li class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50">
-              <span class="text-slate-700">기타·환승 체류</span>
-              <span class="font-bold text-indigo-700">12.3%</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: 유학생·대학가 -->
-    <section id="tab-campus" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-          <div class="text-xs text-slate-500 mb-1">신규 유학생 입국 피크</div>
-          <div class="text-2xl font-extrabold text-teal-700">2~3월 / 8~9월</div>
-          <p class="text-xs text-slate-500 mt-1">개강 2주 전 원룸 입주 동시 발생</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-          <div class="text-xs text-slate-500 mb-1">유학생 상위 국적</div>
-          <div class="text-2xl font-extrabold text-slate-900">베트남 · 중국 · 우즈벡</div>
-          <p class="text-xs text-slate-500 mt-1">어학연수(D4) → 학부(D2) 전환 수요</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-          <div class="text-xs text-slate-500 mb-1">핵심 결합 상품</div>
-          <div class="text-2xl font-extrabold text-cyan-700">유심 + 원룸 인터넷</div>
-          <p class="text-xs text-slate-500 mt-1">외국인등록증 발급 전/후 2단계 케어</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100">
-          <h3 class="font-bold text-slate-900">대학가별 유학생 집중 공략 리스트 (샘플)</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th class="px-6 py-3">대학가 거점</th>
-                <th class="px-6 py-3">추정 유학생 수</th>
-                <th class="px-6 py-3">주력 국적</th>
-                <th class="px-6 py-3">캠페인 상태</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-semibold">경희대·외대(회기/이문)</td>
-                <td class="px-6 py-3.5 font-mono">6,420명</td>
-                <td class="px-6 py-3.5">중국 · 베트남 · 일본</td>
-                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold">개강 D-14 준비</span></td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-semibold">연세대·서강대(신촌)</td>
-                <td class="px-6 py-3.5 font-mono">5,890명</td>
-                <td class="px-6 py-3.5">미국 · 중국 · 유럽</td>
-                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-semibold">eSIM 즉시개통</span></td>
-              </tr>
-              <tr class="hover:bg-teal-50/40">
-                <td class="px-6 py-3.5 font-semibold">한양대 ERICA(안산)</td>
-                <td class="px-6 py-3.5 font-mono">3,210명</td>
-                <td class="px-6 py-3.5">베트남 · 우즈벡</td>
-                <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-semibold">원룸 인터넷 결합</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
-    낭만도매 AX 데이터 허브 · GLOBAL MODULE · 추후 Supabase API 자동 연동 예정
-  </footer>
-
-  <!-- SUPABASE_API_HOOK: 추후 Supabase client 연동 시 아래 샘플 데이터를 DB 응답으로 교체하세요 -->
+  <script src="./js/common.js"></script>
+  <!-- SUPABASE_API_HOOK: 추후 Supabase API 자동 연동 시 각 모듈의 SAMPLE_DATA를 DB 응답으로 교체합니다 -->
   <script>
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.classList.add('text-slate-600');
-      });
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
-      const activeBtn = document.getElementById('btn-' + tabId);
-      activeBtn.classList.add('active');
-      activeBtn.classList.remove('text-slate-600');
-    }
 
-    function filterGlobalTable() {
-      const q = document.getElementById('globalSearch').value.toLowerCase();
-      document.querySelectorAll('tbody tr').forEach(tr => {
-        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
-      });
-    }
+    /* ================= v5.5 UNIFIED 7-APP (4+3) TARGET PRIORITY ENGINE ================= */
+    const NM_TARGET_KEY = 'nangman_target_priority_v1';
+    const NM_CUR_PAGE = 'global';
+    const NM_APP_META = {
+      hub:    { key: 'hub',    ko: '허브',   en: 'HUB',    shortSub: '오늘할일',   href: './index.html',          tipTitle: '포털 허브 (통합 홈)',       tipDesc: '오늘 할 일 · 승인/요청함 · 자료실',          mTip: '허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다.' },
+      biz:    { key: 'biz',    ko: '법인',   en: 'BIZ',    shortSub: '소규모법인', href: './biz.html',            tipTitle: '법인 BIZ (소규모법인)',     tipDesc: '주변 법인 · 지식산업센터 · 영업관리',        mTip: '법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다.' },
+      town:   { key: 'town',   ko: '타운',   en: 'TOWN',   shortSub: '소호·입주',  href: './town.html',           tipTitle: '타운 TOWN (소호 · 입주)',   tipDesc: '새로 연 가게 · 곧 입주할 아파트',           mTip: '타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다.' },
+      kids:   { key: 'kids',   ko: '키즈',   en: 'KIDS',   shortSub: '초등·제휴',  href: './kids.html',           tipTitle: '키즈 KIDS (초등 · 제휴)',   tipDesc: '2027 예비소집일 · 학원제휴 · 블로그',       mTip: '키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 블로그 순위를 봅니다.' },
+      global: { key: 'global', ko: '글로벌', en: 'GLOBAL', shortSub: '외국인·유학', href: './hub-global.html',     tipTitle: '글로벌 · 외국인 (좌측 3개)', tipDesc: '다문화 밀집도 · 출입국 방한객 · 대학가 유학생', mTip: '글로벌 (GLOBAL): 국적별 외국인 밀집도, 출입국 트렌드, 대학가 유학생 데이터를 봅니다.' },
+      life:   { key: 'life',   ko: '인구',   en: 'LIFE',   shortSub: '시니어·주거', href: './hub-life-town.html',  tipTitle: '인구 · 주거 타깃 (좌측 3개)', tipDesc: '통·반 시니어 · 2030 1인가구 · 대단지 K-APT', mTip: '인구·주거 (LIFE): 통·반 시니어, 2030 1인가구 원룸촌, 대단지 K-APT 약정주기를 봅니다.' },
+      market: { key: 'market', ko: '시장',   en: 'MARKET', shortSub: 'MS·GAP맵',   href: './hub-market-pro.html', tipTitle: '상권 · 시장 분석 (좌측 4개)', tipDesc: '통신사 MS · 신축인허가 · 생존체크 · GAP맵',  mTip: '상권·시장 (MARKET): 통신사 MS, 신축 인허가, 사업자 생존체크, 상권 GAP맵을 봅니다.' }
+    };
+    const NM_ALL_TARGETS = ['biz', 'town', 'kids', 'global', 'life', 'market'];
 
-    // Chart 1: Nationality Breakdown
-    new Chart(document.getElementById('chartNationality'), {
-      type: 'bar',
-      data: {
-        labels: ['원곡동', '향남읍', '가리봉동', '매산동', '월롱면'],
-        datasets: [
-          { label: '중국', data: [6000, 2100, 6050, 2600, 950], backgroundColor: '#0F766E', borderRadius: 6 },
-          { label: '베트남', data: [1800, 3550, 980, 1780, 2600], backgroundColor: '#06B6D4', borderRadius: 6 },
-          { label: '태국·우즈벡·기타', data: [6480, 5800, 1880, 3060, 3290], backgroundColor: '#6366F1', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } },
-        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } }
-      }
-    });
-
-    // Chart 2: Inbound Trend
-    new Chart(document.getElementById('chartInbound'), {
-      type: 'line',
-      data: {
-        labels: ['7월', '8월', '9월', '10월', '11월', '12월'],
-        datasets: [
-          {
-            label: '단기 방한객 (천명)',
-            data: [1180, 1340, 1490, 1520, 1310, 1420],
-            borderColor: '#0D9488', backgroundColor: 'rgba(13, 148, 136, 0.12)',
-            fill: true, tension: 0.35, borderWidth: 3
-          },
-          {
-            label: '단기 체류 유심 수요지수',
-            data: [820, 960, 1140, 1110, 940, 1080],
-            borderColor: '#06B6D4', borderDash: [6, 4],
-            tension: 0.35, borderWidth: 2
+    function getTargetPriority() {
+      try {
+        const raw = localStorage.getItem(NM_TARGET_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.primary) && parsed.primary.length === 3) {
+            const validP = parsed.primary.filter(k => NM_ALL_TARGETS.includes(k));
+            if (validP.length === 3) {
+              const sec = NM_ALL_TARGETS.filter(k => !validP.includes(k));
+              return { primary: validP, secondary: sec };
+            }
           }
-        ]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-    });
+        }
+      } catch (e) {}
+      return { primary: ['biz', 'town', 'kids'], secondary: ['global', 'life', 'market'] };
+    }
+
+    function saveTargetPriority(primaryArr) {
+      const validP = primaryArr.filter(k => NM_ALL_TARGETS.includes(k)).slice(0, 3);
+      if (validP.length !== 3) return;
+      const secondary = NM_ALL_TARGETS.filter(k => !validP.includes(k));
+      localStorage.setItem(NM_TARGET_KEY, JSON.stringify({ primary: validP, secondary }));
+      renderUnifiedSwitchers();
+      if (typeof renderHub === 'function') renderHub();
+      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟(위 3개) · 보조타겟(아래 3개) 배치가 전 페이지에 반영되었습니다!');
+    }
+
+    function buildDesktopPillHTML(key) {
+      const m = NM_APP_META[key];
+      const curCls = NM_CUR_PAGE === key ? ` is-cur-${key}` : '';
+      return `<a href="${m.href}" class="nm-app-pill${curCls}" data-key="${m.key}" aria-label="${m.tipTitle}"><span class="nm-glass-face"><span class="nm-g-ko">${m.ko}</span><span class="nm-g-en">${m.en}</span></span><span class="nm-tip"><b>${m.tipTitle}</b><span>${m.tipDesc}</span></span></a>`;
+    }
+
+    function buildMobilePillHTML(key) {
+      const m = NM_APP_META[key];
+      const curCls = NM_CUR_PAGE === key ? ` is-cur-${key}` : '';
+      return `<a href="${m.href}" class="nm-m-app-btn${curCls}" data-app-tip="${m.mTip}"><strong>${m.ko}</strong><small>${m.shortSub}</small></a>`;
+    }
+
+    function renderUnifiedSwitchers() {
+      const prio = getTargetPriority();
+      const row1Keys = ['hub', ...prio.primary];
+      const row2Keys = prio.secondary;
+
+      const wrap = document.getElementById('nmSwitcherWrap');
+      if (wrap) {
+        wrap.innerHTML = `
+          <div class="nm-switcher-meta">
+            <span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span>
+            <button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button>
+          </div>
+          <div class="nm-app-switcher">${row1Keys.map(buildDesktopPillHTML).join('')}</div>
+          <div class="nm-app-switcher-sub">${row2Keys.map(buildDesktopPillHTML).join('')}</div>
+        `;
+      }
+
+      const mBar = document.getElementById('nmMobileAppbar');
+      if (mBar) {
+        mBar.innerHTML = `
+          <div class="nm-m-appbar-row1">${row1Keys.map(buildMobilePillHTML).join('')}</div>
+          <div class="nm-m-appbar-row2">${row2Keys.map(buildMobilePillHTML).join('')}</div>
+        `;
+        if (typeof bindMobileAppbarTips === 'function') bindMobileAppbarTips();
+      }
+    }
+
+    let _draftPrimaryTargets = [];
+    function openTargetPriorityModal() {
+      const prio = getTargetPriority();
+      _draftPrimaryTargets = [...prio.primary];
+      renderTargetPriorityModalBody();
+      document.getElementById('modalHost')?.classList.remove('hidden');
+    }
+
+    function toggleDraftPrimary(key) {
+      const idx = _draftPrimaryTargets.indexOf(key);
+      if (idx >= 0) {
+        _draftPrimaryTargets.splice(idx, 1);
+      } else {
+        if (_draftPrimaryTargets.length >= 3) {
+          if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟은 3개까지 선택됩니다. 먼저 1개를 해제해 주세요.');
+          return;
+        }
+        _draftPrimaryTargets.push(key);
+      }
+      renderTargetPriorityModalBody();
+    }
+
+    function swapAllPrimarySecondary() {
+      const prio = getTargetPriority();
+      _draftPrimaryTargets = [...prio.secondary];
+      renderTargetPriorityModalBody();
+    }
+
+    function resetDefaultPriority() {
+      _draftPrimaryTargets = ['biz', 'town', 'kids'];
+      renderTargetPriorityModalBody();
+    }
+
+    function applyDraftPriority() {
+      if (_draftPrimaryTargets.length !== 3) {
+        if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟 3개를 정확히 선택해 주세요!');
+        return;
+      }
+      saveTargetPriority(_draftPrimaryTargets);
+      if (typeof closeModal === 'function') closeModal();
+    }
+
+    function renderTargetPriorityModalBody() {
+      const box = document.getElementById('modalBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">상황별 유연 편성</span>
+            <h3>⇄ 주타겟(위 3개) · 보조타겟(아래 3개) 설정</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.55;">
+          시즌·상권 상황에 따라 <strong>주타겟 3개</strong>를 고르세요. 선택한 3개가 왼쪽 상단 1열과 허브 메인 위쪽에 배치되고, 나머지 3개는 보조타겟(아래 2열)으로 자동 정리됩니다.
+        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">
+          <span class="badge ${_draftPrimaryTargets.length===3?'badge-emerald':'badge-amber'}">주타겟 선택: ${_draftPrimaryTargets.length} / 3</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-soft btn-xs" onclick="swapAllPrimarySecondary()">⇅ 주↔보조 전체 교체</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="resetDefaultPriority()">기본값</button>
+          </div>
+        </div>
+        <div class="nm-prio-grid">
+          ${NM_ALL_TARGETS.map(k => {
+            const m = NM_APP_META[k];
+            const isP = _draftPrimaryTargets.includes(k);
+            return `
+              <button type="button" class="nm-prio-card ${isP?'is-primary':''}" onclick="toggleDraftPrimary('${k}')">
+                <div>
+                  <strong>${m.ko} (${m.en})</strong>
+                  <small>${m.shortSub}</small>
+                </div>
+                <span class="badge ${isP?'badge-blue':'badge-slate'}">${isP?'주타겟':'보조'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="applyDraftPriority()" ${_draftPrimaryTargets.length!==3?'disabled':''}>저장하고 전 페이지에 적용하기</button>
+      `;
+    }
+
+    function bindMobileAppbarTips() {
+      document.querySelectorAll('.nm-m-app-btn[data-app-tip]').forEach(el => {
+        let timer = null;
+        let held = false;
+        const start = () => {
+          held = false;
+          timer = setTimeout(() => {
+            held = true;
+            if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast(el.getAttribute('data-app-tip'));
+          }, 450);
+        };
+        const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+        el.addEventListener('touchstart', start, { passive: true });
+        el.addEventListener('touchend', cancel);
+        el.addEventListener('touchmove', cancel);
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', cancel);
+        el.addEventListener('mouseleave', cancel);
+        el.addEventListener('click', (e) => { if (held) { e.preventDefault(); held = false; } });
+      });
+    }
+
+    function openEasyAppGuideModal() {
+      const prio = typeof getTargetPriority === 'function' ? getTargetPriority() : { primary: ['biz','town','kids'], secondary: ['global','life','market'] };
+      const labelOf = (k) => (typeof NM_APP_META !== 'undefined' && NM_APP_META[k]) ? `${NM_APP_META[k].ko}(${NM_APP_META[k].en})` : k;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">10초 초간단 안내</span>
+            <h3>낭만도매 7개 메뉴 (허브 + 주타겟 3 + 보조타겟 3)</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB;">
+            <strong style="display:block; font-size:13.5px; color:#1D4ED8; margin-bottom:2px;">🏠 허브 (HUB) — 통합 관제 · 오늘 할 일</strong>
+            <span style="font-size:12px; color:var(--text-2);">오늘 돈 되는 소식, 사장님 초대·승인, 도움 요청함, 6개 타겟 허브 진입을 한곳에서 관리합니다.</span>
+          </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5;">
+            <strong style="display:block; font-size:13.5px; color:#3730A3; margin-bottom:2px;">⭐ 주타겟 3개 (상단 1열): ${prio.primary.map(labelOf).join(' · ')}</strong>
+            <span style="font-size:12px; color:var(--text-2);">• <strong>법인(BIZ)</strong>: 주변 회사·지산센터 · <strong>타운(TOWN)</strong>: 신규개업·신축입주 · <strong>키즈(KIDS)</strong>: 예비소집·제휴·블로그</span>
+          </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #0F766E;">
+            <strong style="display:block; font-size:13.5px; color:#0F766E; margin-bottom:2px;">📊 보조타겟 3개 (하단 2열): ${prio.secondary.map(labelOf).join(' · ')}</strong>
+            <span style="font-size:12px; color:var(--text-2);">• <strong>글로벌</strong>: 외국인·출입국·유학생 · <strong>인구</strong>: 시니어·1인가구·K-APT · <strong>시장</strong>: 통신사 MS·인허가·생존체크·GAP맵</span>
+          </div>
+          <div class="m-card-item" style="margin:0; background:#F8FAFC;">
+            <strong style="display:block; font-size:12.5px; color:#0F172A; margin-bottom:2px;">💡 주/보조 타겟 전환 팁</strong>
+            <span style="font-size:12px; color:var(--muted);">• 왼쪽 상단 <strong>[⇄ 타겟변경]</strong> 버튼을 누르면 상황에 맞게 주타겟 3개와 보조타겟 3개를 언제든 바꿀 수 있습니다.<br/>• 각 신규 허브에 들어가면 왼쪽 사이드바에 내부 3~4개 메뉴가 바로 표시됩니다.</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openTargetPriorityModal()">⇄ 주/보조 타겟 설정</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="closeModal()">확인했어요!</button>
+        </div>
+      `);
+    }
+
+    /* ================= SHARED SESSION, VIEW MODE, BASE STORE & SOS ================= */
+    const FALLBACK_USER = { id: 'demo', name: '관리자', role: 'ADMIN', channel: '전국도매', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일' };
+    let CUR_USER = FALLBACK_USER;
+    let BASE_STORE_CODE = 'DM-10421';
+    let PICKER = { sido: '전체', sigungu: '전체', search: '' };
+    let ACTIVE_CHARTS = [];
+
+    function destroyCharts() {
+      ACTIVE_CHARTS.forEach(c => { try { c.destroy(); } catch (e) {} });
+      ACTIVE_CHARTS = [];
+    }
+
+    function safeInitSession() {
+      if (window.NANGMAN && typeof NANGMAN.getSession === 'function') {
+        const s = NANGMAN.getSession();
+        if (!s) {
+          window.location.href = './index.html';
+          return false;
+        }
+        CUR_USER = s;
+        const db = NANGMAN.getDB ? NANGMAN.getDB() : { stores: [] };
+        const resolved = NANGMAN.resolveBaseStore ? NANGMAN.resolveBaseStore(CUR_USER, db.stores || []) : null;
+        if (resolved && resolved.code) BASE_STORE_CODE = resolved.code;
+      }
+      document.getElementById('pcUserAvatar').textContent = (CUR_USER.name || '정').slice(0, 1);
+      document.getElementById('pcUserName').textContent = `${CUR_USER.name}${CUR_USER.role === 'OWNER' ? ' 사장님' : '님'}`;
+      document.getElementById('pcUserRole').textContent = `${window.NANGMAN ? NANGMAN.roleLabel(CUR_USER.role) : '관리자'} · ${CUR_USER.channel || '전국도매'}`;
+      return true;
+    }
+
+    function getCurrentBaseStore() {
+      if (window.NANGMAN && NANGMAN.getDB) {
+        const stores = NANGMAN.getDB().stores || [];
+        const found = stores.find(s => s.code === BASE_STORE_CODE) || stores[0];
+        if (found) return NANGMAN.normalizeStore(found);
+      }
+      return { code: 'DM-10421', name: '운정 하이퍼모바일', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, channel: '수도권 판매점', marketer: '김도현' };
+    }
+
+    function updateBaseStoreDisplay() {
+      const base = getCurrentBaseStore();
+      const el = document.getElementById('pcBaseStoreName');
+      const actEl = document.getElementById('pcBaseStoreAction');
+      if (el) el.textContent = `🏬 ${base.name} (${base.sido || '경기도'})`;
+      if (actEl) actEl.textContent = CUR_USER.role === 'OWNER' ? '내 매장 고정' : '변경 ▾';
+    }
+
+    function initViewModeAndMobileGuides() {
+      const viewKey = (window.NANGMAN && NANGMAN.CONFIG) ? NANGMAN.CONFIG.VIEW_KEY : 'nangman_view_mode';
+      const savedView = localStorage.getItem(viewKey);
+      if (savedView === 'mobile') applyViewMode(true, false);
+      renderUnifiedSwitchers();
+    }
+
+    function applyViewMode(isMob, save = true) {
+      document.body.classList.toggle('force-mobile', isMob);
+      document.getElementById('btnDeskMode')?.classList.toggle('is-active', !isMob);
+      document.getElementById('btnMobMode')?.classList.toggle('is-active', isMob);
+      if (save) {
+        const viewKey = (window.NANGMAN && NANGMAN.CONFIG) ? NANGMAN.CONFIG.VIEW_KEY : 'nangman_view_mode';
+        localStorage.setItem(viewKey, isMob ? 'mobile' : 'desktop');
+      }
+      setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 120);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalHost').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalHost').classList.add('hidden');
+    }
+
+    function openMyAccountModal() {
+      const u = (window.NANGMAN && NANGMAN.getSession) ? NANGMAN.getSession() : CUR_USER;
+      if (!u) return window.NANGMAN ? NANGMAN.logout() : null;
+      const recents = (window.NANGMAN && NANGMAN.getRecentAccounts) ? NANGMAN.getRecentAccounts() : [];
+      const stayLabel = u.rememberMe !== false ? '✅ 이 기기 자동 로그인 유지 중' : '🔒 일회성 로그인 (창 닫으면 해제)';
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">${window.NANGMAN ? NANGMAN.roleLabel(u.role) : u.role}</span>
+            <h3>👤 ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;">🏬 ${u.storeName || u.channel || '전국 도매'}</div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+            채널/소속: ${u.channel || '전국도매'}<br/>
+            기기 상태: <strong style="color:#059669;">${stayLabel}</strong><br/>
+            이 기기 저장 계정: ${recents.length}개
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()">🚪 로그아웃 (다른 계정으로 로그인)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }">🗑️ 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
+        </div>
+      `);
+    }
+
+    function openBaseStoreModal() {
+      if (CUR_USER.role === 'OWNER') return window.NANGMAN && NANGMAN.toast('판매점 사장님은 본인 소속 매장으로 고정됩니다.');
+      renderBaseStorePickerBody();
+      document.getElementById('modalHost').classList.remove('hidden');
+    }
+
+    function renderBaseStorePickerBody() {
+      const stores = (window.NANGMAN && NANGMAN.getDB ? NANGMAN.getDB().stores : [getCurrentBaseStore()]).map(s => window.NANGMAN ? NANGMAN.normalizeStore(s) : s);
+      const sidos = [...new Set(stores.map(s => s.sido).filter(Boolean))].sort();
+      const sigungus = PICKER.sido === '전체' ? [] : [...new Set(stores.filter(s => s.sido === PICKER.sido).map(s => s.sigungu).filter(Boolean))].sort();
+      const q = PICKER.search.trim().toLowerCase();
+      const filtered = stores.filter(s =>
+        (PICKER.sido === '전체' || s.sido === PICKER.sido) &&
+        (PICKER.sigungu === '전체' || s.sigungu === PICKER.sigungu) &&
+        (!q || (s.name || '').toLowerCase().includes(q) || (s.code || '').toLowerCase().includes(q) || (s.addr || '').toLowerCase().includes(q))
+      );
+
+      document.getElementById('modalBox').innerHTML = `
+        <div class="modal-head"><h3>📍 기준 도매 거래선 선택 (전 7개 페이지 공통)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
+          <select class="input input-sm" style="width:auto;" onchange="PICKER.sido=this.value; PICKER.sigungu='전체'; renderBaseStorePickerBody();">
+            <option value="전체">전체 시·도 (${sidos.length})</option>
+            ${sidos.map(s => `<option value="${s}" ${PICKER.sido===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <select class="input input-sm" style="width:auto;" ${PICKER.sido==='전체'?'disabled':''} onchange="PICKER.sigungu=this.value; renderBaseStorePickerBody();">
+            <option value="전체">전체 시·군·구</option>
+            ${sigungus.map(g => `<option value="${g}" ${PICKER.sigungu===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+          <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${PICKER.search}" oninput="PICKER.search=this.value; renderBaseStorePickerBody();" />
+        </div>
+        <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
+          ${filtered.slice(0, 60).map(s => `
+            <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===BASE_STORE_CODE?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
+              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr || ''}</span></div>
+              <span class="badge ${s.code===BASE_STORE_CODE?'badge-blue':'badge-slate'}">${s.code===BASE_STORE_CODE?'현재 기준':(s.marketer || '-')}</span>
+            </button>
+          `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
+        </div>
+      `;
+    }
+
+    function switchBaseStore(code) {
+      BASE_STORE_CODE = code;
+      if (window.NANGMAN && NANGMAN.saveBaseStoreCode) NANGMAN.saveBaseStoreCode(code);
+      closeModal();
+      updateBaseStoreDisplay();
+      if (typeof renderPage === 'function') renderPage();
+      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('기준 거래선을 변경했습니다. 전 7개 페이지에 연동됩니다!');
+    }
+
+    function openQuickSosModal(targetName, reqType) {
+      openModal(`
+        <div class="modal-head"><h3>🎧 1클릭 마케터 SOS 지원 요청</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitHubSos(event, '${targetName.replace(/'/g, '')}')">
+          <div class="field"><label>공략 대상 / 지역</label><input class="input input-sm" value="${targetName}" readonly /></div>
+          <div class="field"><label>지원 요청 유형</label><select class="input input-sm" id="dhSosType"><option ${reqType==='다국어 POP·유심'?'selected':''}>다국어 POP·유심</option><option ${reqType==='이동판매·전단'?'selected':''}>이동판매·전단</option><option ${reqType==='신축상가·SOHO 선점'?'selected':''}>신축상가·SOHO 선점</option><option>현장 동행·견적 지원</option></select></div>
+          <div class="field"><label>요청 상세 *</label><textarea class="input" id="dhSosNote" rows="3" required placeholder="예: 해당 구역 타깃 프로모션 자료 및 현장 지원 요청드립니다."></textarea></div>
+          <button type="submit" class="btn btn-primary btn-full">☁️ 담당 마케터에게 즉시 전송</button>
+        </form>
+      `);
+    }
+
+    async function submitHubSos(e, targetName) {
+      e.preventDefault();
+      const base = getCurrentBaseStore();
+      if (window.NANGMAN && NANGMAN.getDB) {
+        const db = NANGMAN.getDB();
+        const tk = {
+          id: 'tk_' + Date.now(), ownerId: CUR_USER.id, ownerName: CUR_USER.name,
+          storeName: CUR_USER.storeName || base.name, channel: CUR_USER.channel || base.channel,
+          marketerId: CUR_USER.marketerId || 'mk01', marketerName: base.marketer || '김도현',
+          bizName: targetName, type: document.getElementById('dhSosType').value,
+          note: document.getElementById('dhSosNote').value.trim(), status: '접수', createdAt: NANGMAN.nowStr()
+        };
+        db.tickets = db.tickets || [];
+        db.tickets.unshift(tk);
+        NANGMAN.saveDB(db);
+        if (NANGMAN.cloudAddTicket) await NANGMAN.cloudAddTicket(tk).catch(() => {});
+      }
+      closeModal();
+      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('SOS 요청이 담당 마케터에게 전송되었습니다!');
+    }
+
+
+    const STATE = {
+      menu: 'multicultural', // multicultural | inbound | campus
+      search: ''
+    };
+
+    const MENUS = [
+      { key: 'multicultural', icon: '🌏', label: '외국인·다문화 밀집도', mLabel: '다문화', badge: 'TOP 5' },
+      { key: 'inbound',       icon: '✈️', label: '출입국·방한객 트렌드', mLabel: '출입국', badge: '6개월' },
+      { key: 'campus',        icon: '🎓', label: '유학생·대학가 공략',   mLabel: '유학생', badge: '6거점' }
+    ];
+
+    const SAMPLE_GLOBAL = {
+      multicultural: [
+        { rank: 1, dong: '안산시 원곡동',       cnt: 14280, nat: '중국(42%) · 우즈벡(18%)', visa: 'H2/F4 근로·동포', action: '중/러 다국어 POP + 가족결합', lat: 37.3302, lng: 126.7885 },
+        { rank: 2, dong: '화성시 향남읍',       cnt: 11450, nat: '베트남(31%) · 태국(22%)', visa: 'E9 비전문취업',   action: '선불 무제한 유심 주말 집중판촉', lat: 37.1319, lng: 126.9212 },
+        { rank: 3, dong: '서울 구로구 가리봉동', cnt: 8910,  nat: '중국(68%) · 베트남(11%)', visa: 'F4/F6 장기체류',  action: '인터넷 재약정 + 자급제 유심', lat: 37.4828, lng: 126.8891 },
+        { rank: 4, dong: '수원시 매산동',       cnt: 7440,  nat: '중국(35%) · 베트남(24%)', visa: 'F6 결혼이민·혼합', action: '다문화 가족 키즈폰+인터넷 결합', lat: 37.2665, lng: 127.0018 },
+        { rank: 5, dong: '파주시 월롱면',       cnt: 6840,  nat: '베트남(38%) · 네팔(16%)', visa: 'E9 산단 근로자',  action: '기숙사 와이파이 + 외국인 요금제', lat: 37.7955, lng: 126.7852 }
+      ],
+      campus: [
+        { name: '경희대·한국외대 (회기/이문)', cnt: 6420, nat: '중국 · 베트남 · 일본', status: '개강 D-14 준비', offer: '선불 유심 + 원룸 기가인터넷', lat: 37.5968, lng: 127.0526 },
+        { name: '연세대·서강대 (신촌권)',      cnt: 5890, nat: '미국 · 중국 · 유럽',   status: 'eSIM 즉시개통',   offer: '외국인등록증 전/후 2단계 케어', lat: 37.5597, lng: 126.9423 },
+        { name: '한양대 ERICA (안산권)',       cnt: 3210, nat: '베트남 · 우즈벡',      status: '원룸 인터넷 결합', offer: '기숙사·원룸 1년 단기 결합', lat: 37.2975, lng: 126.8347 },
+        { name: '고려대·성신여대 (안암권)',    cnt: 4180, nat: '중국 · 동남아 · 유럽', status: '개강 D-14 준비', offer: '유학생 후불 전환 프로모션', lat: 37.5894, lng: 127.0323 }
+      ]
+    };
+
+    function setMenu(k) {
+      STATE.menu = k;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavs() {
+      document.getElementById('pcSidebarNav').innerHTML = MENUS.map(m => `
+        <button type="button" class="nm-nav-btn ${STATE.menu === m.key ? 'is-active' : ''}" onclick="setMenu('${m.key}')">
+          <span style="width:20px; display:inline-flex; justify-content:center;">${m.icon}</span>
+          <span>${m.label}</span>
+          <span class="nm-nav-badge">${m.badge}</span>
+        </button>
+      `).join('');
+
+      const mb = document.getElementById('mBottomTabs');
+      mb.style.gridTemplateColumns = `repeat(${MENUS.length}, 1fr)`;
+      mb.innerHTML = MENUS.map(m => `
+        <button type="button" class="m-tab-btn ${STATE.menu === m.key ? 'is-active' : ''}" onclick="setMenu('${m.key}')">
+          <span style="font-size:15px;">${m.icon}</span>
+          <span>${m.mLabel}</span>
+        </button>
+      `).join('');
+    }
+
+    function exportCurrentCSV() {
+      if (!window.NANGMAN || !NANGMAN.exportCSV) return;
+      if (STATE.menu === 'campus') {
+        NANGMAN.exportCSV('낭만도매_글로벌_유학생대학가.csv', ['대학가거점','추정유학생','주력국적','상태','추천결합'], SAMPLE_GLOBAL.campus.map(c => [c.name, c.cnt, c.nat, c.status, c.offer]));
+      } else {
+        NANGMAN.exportCSV('낭만도매_글로벌_외국인밀집동.csv', ['순위','행정동','외국인수','주요국적','체류유형','추천액션'], SAMPLE_GLOBAL.multicultural.map(r => [r.rank, r.dong, r.cnt, r.nat, r.visa, r.action]));
+      }
+    }
+
+    function renderPage() {
+      destroyCharts();
+      renderNavs();
+      const base = getCurrentBaseStore();
+      const curMeta = MENUS.find(m => m.key === STATE.menu) || MENUS[0];
+      document.getElementById('topbarTitle').textContent = `🌏 글로벌 · 외국인 — ${curMeta.label}`;
+
+      const heroHTML = `
+        <div class="ent-hero hero-global">
+          <div class="ent-hero-top">
+            <div>
+              <span class="ent-hero-eyebrow">DATA HUB 01 · GLOBAL INTELLIGENCE</span>
+              <h2>글로벌 · 외국인 타깃 인텔리전스</h2>
+              <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 연계 — 국적별 다문화 밀집도, 방한객 유심 피크, 대학가 유학생 유입 데이터를 통합 분석합니다.</p>
+            </div>
+            <div class="ent-hero-metrics">
+              <div class="ent-hero-stat"><small>관할 체류 외국인</small><strong>48,920명</strong></div>
+              <div class="ent-hero-stat"><small>최다 밀집 권역</small><strong>원곡·선부권</strong></div>
+              <div class="ent-hero-stat"><small>유심 골든타임</small><strong>3월 · 9월</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="easy-guide-strip" style="border-color:#99F6E4;">
+          <div><strong style="color:#0F766E;">💡 글로벌 허브 사용법:</strong> 왼쪽 사이드바 <strong>3개 메뉴(외국인·다문화 / 출입국·방한객 / 유학생·대학가)</strong>를 눌러 국적별 POP 배치와 유심 프로모션 타깃을 확인하세요!</div>
+          <div style="display:flex; gap:6px;">
+            <a href="./index.html" class="btn btn-soft btn-xs">← 허브 홈</a>
+            <button type="button" class="btn btn-outline btn-xs" onclick="exportCurrentCSV()">📥 CSV</button>
+          </div>
+        </div>
+      `;
+
+      let bodyHTML = '';
+      const q = STATE.search.trim().toLowerCase();
+
+      if (STATE.menu === 'multicultural') {
+        const rows = SAMPLE_GLOBAL.multicultural.filter(r => !q || r.dong.toLowerCase().includes(q) || r.nat.toLowerCase().includes(q) || r.visa.toLowerCase().includes(q));
+        bodyHTML = `
+          <div class="dh-split-wide">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>📊 행정동별 국적 비중 &amp; 체류 유형</h3><p>행안부 외국인 주민 + 법무부 체류데이터(E9 근로자 · F6 결혼이민 · D2 유학생)</p></div>
+                <span class="badge badge-cyan">다국어 POP 매칭</span>
+              </div>
+              <div class="panel-body"><div class="dh-chart-box"><canvas id="chartGlobalNat"></canvas></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>🪧 추천 다국어 POP 배치 가이드</h3><p>국적 비중 15% 이상 구역 기준 자동 처방</p></div></div>
+              <div class="panel-body">
+                <div class="dh-guide-card" style="border-left:4px solid #0F766E;">
+                  <strong>베트남어 · 태국어 POP <span class="badge badge-emerald" style="margin-left:4px;">최우선</span></strong>
+                  <p>산업단지 인접 E9 근로자 밀집 구역 — 선불 데이터 무제한 + 국제전화 결합 강조</p>
+                </div>
+                <div class="dh-guide-card" style="border-left:4px solid #06B6D4;">
+                  <strong>중국어(간체) POP <span class="badge badge-cyan" style="margin-left:4px;">필수</span></strong>
+                  <p>F4/H2 장기체류자 중심 — 가족 결합 인터넷 + IPTV 프로모션 추천</p>
+                </div>
+                <div class="dh-guide-card" style="border-left:4px solid #4F46E5;">
+                  <strong>영어 · 우즈벡/러시아어 <span class="badge badge-blue" style="margin-left:4px;">권장</span></strong>
+                  <p>다문화 가족(F6) 및 대학가 인근 — eSIM 즉시 개통 안내 배너</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>📍 외국인 밀집 행정동 TOP ${rows.length} (샘플)</h3><p>행정동·국적·비자 검색 후 바로 길찾기 및 POP 지원 SOS를 요청할 수 있습니다.</p></div>
+              <input class="input input-sm" style="width:210px;" placeholder="행정동·국적·비자 검색..." value="${STATE.search}" oninput="STATE.search=this.value; renderPage();" />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>순위</th><th>행정동</th><th>외국인 수</th><th>주요 국적 1·2위</th><th>핵심 체류유형</th><th>추천 매장 액션</th><th>실행</th></tr></thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr>
+                      <td><strong style="color:#0F766E;">${r.rank}</strong></td>
+                      <td><strong>${r.dong}</strong></td>
+                      <td><strong>${r.cnt.toLocaleString()}명</strong></td>
+                      <td>${r.nat}</td>
+                      <td><span class="badge badge-slate">${r.visa}</span></td>
+                      <td style="color:#0F766E; font-weight:700;">${r.action}</td>
+                      <td style="white-space:nowrap;">
+                        <a href="${window.NANGMAN ? NANGMAN.buildNavUrl(r.dong, r.lat, r.lng, r.dong) : '#'}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">🗺️ 지도</a>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="openQuickSosModal('${r.dong} 다국어 공략', '다국어 POP·유심')">🎧 SOS</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (STATE.menu === 'inbound') {
+        bodyHTML = `
+          <div class="dh-kpi-3">
+            <div class="kpi-card"><small>관광·단기방문 (B1/B2/C3)</small><strong style="color:#0F766E;">68.2%</strong><div class="kpi-sub">5일·10일·30일 선불 eSIM 주력</div></div>
+            <div class="kpi-card"><small>단기취업·상용 (C4)</small><strong style="color:#0284C7;">19.5%</strong><div class="kpi-sub">음성+데이터 혼합 요금제 수요</div></div>
+            <div class="kpi-card"><small>전월 대비 단기 입국 추이</small><strong style="color:#059669;">+18.4%</strong><div class="kpi-sub">봄·가을 방한 급증 타이밍</div></div>
+          </div>
+
+          <div class="dh-split-wide">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>✈️ 월별 단기 체류자 · 방한 외래관광객 추이</h3><p>법무부 장단기체류외국인 + 한국관광공사 목적별 집계 (유심/eSIM 프로모션 타이밍)</p></div>
+                <span class="badge badge-cyan">최근 6개월</span>
+              </div>
+              <div class="panel-body"><div class="dh-chart-box"><canvas id="chartInboundTrend"></canvas></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>⚡ 유심/eSIM 프로모션 타이밍 알림</h3></div></div>
+              <div class="panel-body">
+                <div class="m-card-item" style="background:linear-gradient(135deg,#0F172A,#115E59); color:#fff; border:none;">
+                  <span class="badge" style="background:rgba(6,182,212,0.3); color:#A5F3FC; margin-bottom:6px;">NEXT PEAK ALERT</span>
+                  <strong style="display:block; font-size:16px; margin-bottom:6px;">단기 방한객 급증 구간 돌입</strong>
+                  <p style="font-size:12px; color:#CBD5E1; line-height:1.6;">공항철도·명동·홍대·성수·관광 거점 인접 매장에 5일/10일/30일 선불 eSIM QR 스탠드 전면 배치를 권장합니다.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSosModal('방한객 eSIM 프로모션 거점', '다국어 POP·유심')">🎧 eSIM 홍보물·QR 스탠드 요청</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const campuses = SAMPLE_GLOBAL.campus.filter(c => !q || c.name.toLowerCase().includes(q) || c.nat.toLowerCase().includes(q));
+        bodyHTML = `
+          <div class="dh-kpi-3">
+            <div class="kpi-card"><small>신규 유학생 입국 피크</small><strong style="color:#0F766E;">2~3월 / 8~9월</strong><div class="kpi-sub">개강 2주 전 원룸 입주 동시 발생</div></div>
+            <div class="kpi-card"><small>유학생 상위 국적</small><strong>베트남 · 중국 · 우즈벡</strong><div class="kpi-sub">어학연수(D4) → 학부(D2) 전환</div></div>
+            <div class="kpi-card"><small>핵심 결합 패키지</small><strong style="color:#0284C7;">유심 + 원룸 인터넷</strong><div class="kpi-sub">외국인등록증 발급 전/후 2단계 케어</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>🎓 대학가별 유학생 집중 공략 리스트 (샘플)</h3><p>법무부 월별 외국인 유학생 국적별 현황 기반</p></div>
+              <input class="input input-sm" style="width:200px;" placeholder="대학명·국적 검색..." value="${STATE.search}" oninput="STATE.search=this.value; renderPage();" />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>대학가 거점</th><th>추정 유학생</th><th>주력 국적</th><th>추천 결합</th><th>캠페인 상태</th><th>실행</th></tr></thead>
+                <tbody>
+                  ${campuses.map(c => `
+                    <tr>
+                      <td><strong>${c.name}</strong></td>
+                      <td><strong>${c.cnt.toLocaleString()}명</strong></td>
+                      <td>${c.nat}</td>
+                      <td style="color:#0F766E; font-weight:700;">${c.offer}</td>
+                      <td><span class="badge badge-cyan">${c.status}</span></td>
+                      <td style="white-space:nowrap;">
+                        <a href="${window.NANGMAN ? NANGMAN.buildNavUrl(c.name, c.lat, c.lng, c.name) : '#'}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">🗺️ 지도</a>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="openQuickSosModal('${c.name}', '다국어 POP·유심')">🎧 SOS</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('dhContent').innerHTML = heroHTML + bodyHTML;
+
+      // Mount charts
+      if (STATE.menu === 'multicultural' && document.getElementById('chartGlobalNat')) {
+        ACTIVE_CHARTS.push(new Chart(document.getElementById('chartGlobalNat'), {
+          type: 'bar',
+          data: {
+            labels: ['원곡동', '향남읍', '가리봉동', '매산동', '월롱면'],
+            datasets: [
+              { label: '중국', data: [6000, 2100, 6050, 2600, 950], backgroundColor: '#0F766E', borderRadius: 6 },
+              { label: '베트남', data: [1800, 3550, 980, 1780, 2600], backgroundColor: '#06B6D4', borderRadius: 6 },
+              { label: '태국·우즈벡·기타', data: [6480, 5800, 1880, 3060, 3290], backgroundColor: '#6366F1', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } } }
+        }));
+      }
+      if (STATE.menu === 'inbound' && document.getElementById('chartInboundTrend')) {
+        ACTIVE_CHARTS.push(new Chart(document.getElementById('chartInboundTrend'), {
+          type: 'line',
+          data: {
+            labels: ['7월', '8월', '9월', '10월', '11월', '12월'],
+            datasets: [
+              { label: '단기 방한객 (천명)', data: [1180, 1340, 1490, 1520, 1310, 1420], borderColor: '#0D9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.35, borderWidth: 3 },
+              { label: '유심/eSIM 수요지수', data: [820, 960, 1140, 1110, 940, 1080], borderColor: '#06B6D4', borderDash: [6, 4], tension: 0.35, borderWidth: 2 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        }));
+      }
+    }
+
+    (function boot() {
+      if (!safeInitSession()) return;
+      initViewModeAndMobileGuides();
+      updateBaseStoreDisplay();
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (MENUS.some(m => m.key === tab)) STATE.menu = tab;
+      renderPage();
+    })();
+
   </script>
 </body>
 </html>

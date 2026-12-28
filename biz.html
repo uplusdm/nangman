@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 BIZ v5.5 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
+  <title>낭만도매 BIZ v5.4 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
     /* ========================================================================
-       v5.5 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -283,7 +283,7 @@
 
 
     
-    /* ================= v5.5 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -390,7 +390,7 @@
       .mgmt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
   
-    /* ================= v5.5 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -586,6 +586,110 @@
     .view-toggle-btn { display: inline-flex; align-items: center; gap: 5px; }
     .admin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
+  
+    /* ================= v5.5 UNIFIED 7-APP (4+3) LIQUID GLASS SWITCHER ================= */
+    body.theme-global { background: radial-gradient(circle at 86% 0%, rgba(6,182,212,0.12) 0%, transparent 42%), #EEF7F7; }
+    body.theme-life   { background: radial-gradient(circle at 86% 0%, rgba(234,88,12,0.09) 0%, transparent 42%), #F9F7F3; }
+    body.theme-market { background: radial-gradient(circle at 86% 0%, rgba(217,119,6,0.10) 0%, transparent 42%), #F1F4FA; }
+
+    .nm-sidebar.side-global { background: linear-gradient(180deg, #071C24 0%, #041117 100%); --side-accent: #0F766E; }
+    .nm-sidebar.side-life   { background: linear-gradient(180deg, #0E261A 0%, #07160F 100%); --side-accent: #15803D; }
+    .nm-sidebar.side-market { background: linear-gradient(180deg, #0A1329 0%, #050914 100%); --side-accent: #1E3A8A; }
+
+    .nm-brand-logo.logo-global { background-image: linear-gradient(135deg, #0F766E, #06B6D4, #4F46E5); }
+    .nm-brand-logo.logo-life   { background-image: linear-gradient(135deg, #15803D, #22C55E, #C2410C); }
+    .nm-brand-logo.logo-market { background-image: linear-gradient(135deg, #1E3A8A, #2563EB, #D97706); }
+
+    .nm-m-header.mh-global { background: rgba(7, 28, 36, 0.98); }
+    .nm-m-header.mh-life   { background: rgba(14, 38, 26, 0.98); }
+    .nm-m-header.mh-market { background: rgba(10, 19, 41, 0.98); }
+
+    .nm-m-bottom.mb-global { background: rgba(7, 28, 36, 0.96); }
+    .nm-m-bottom.mb-life   { background: rgba(14, 38, 26, 0.96); }
+    .nm-m-bottom.mb-market { background: rgba(10, 19, 41, 0.96); }
+
+    .ent-hero.hero-global { background-image: url('./assets/hero-global.png'), linear-gradient(135deg, #0F172A 0%, #115E59 55%, #06B6D4 100%); }
+    .ent-hero.hero-global::after { background: linear-gradient(95deg, rgba(15,23,42,0.90) 0%, rgba(17,94,89,0.68) 48%, rgba(6,182,212,0.14) 100%); }
+    .ent-hero.hero-life { background-image: url('./assets/hero-life-town.png'), linear-gradient(135deg, #14532D 0%, #15803D 55%, #C2410C 100%); }
+    .ent-hero.hero-life::after { background: linear-gradient(95deg, rgba(20,83,45,0.90) 0%, rgba(21,128,61,0.66) 48%, rgba(194,65,12,0.16) 100%); }
+    .ent-hero.hero-market { background-image: url('./assets/hero-market-pro.png'), linear-gradient(135deg, #0B1120 0%, #1E3A8A 55%, #B45309 100%); }
+    .ent-hero.hero-market::after { background: linear-gradient(95deg, rgba(11,17,32,0.92) 0%, rgba(30,58,138,0.68) 48%, rgba(180,83,9,0.16) 100%); }
+
+    /* 2-Row Switcher Wrapper (Row 1: 4 cols / Row 2: 3 cols) */
+    .nm-switcher-wrap { position: relative; display: flex; flex-direction: column; gap: 5px; }
+    .nm-switcher-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1px; padding: 0 2px;
+    }
+    .nm-switcher-label { font-size: 9.5px; font-weight: 800; color: rgba(148,163,184,0.88); letter-spacing: 0.03em; }
+    .nm-switcher-swap {
+      font-size: 9.5px; font-weight: 800; color: #7DD3FC;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.34);
+      padding: 2px 7px; border-radius: 99px; cursor: pointer; transition: all .15s;
+    }
+    .nm-switcher-swap:hover { background: rgba(56,189,248,0.28); color: #fff; }
+
+    .nm-app-switcher { position: static !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .nm-app-switcher-sub { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .nm-app-switcher .nm-app-pill { height: 48px; }
+    .nm-app-switcher-sub .nm-app-pill { height: 42px; }
+    .nm-app-switcher-sub .nm-glass-face .nm-g-ko { font-size: 12px; }
+    .nm-app-switcher-sub .nm-glass-face .nm-g-en { font-size: 8px; }
+
+    /* Color Identities for 3 New Secondary/Data Hub Pills */
+    .nm-app-pill[data-key="global"] .nm-glass-face { --g-c1: rgba(6,182,212,0.72); --g-c2: rgba(15,118,110,0.65); --g-glow: rgba(6,182,212,0.52); }
+    .nm-app-pill[data-key="life"]   .nm-glass-face { --g-c1: rgba(34,197,94,0.64); --g-c2: rgba(234,88,12,0.58); --g-glow: rgba(234,88,12,0.46); }
+    .nm-app-pill[data-key="market"] .nm-glass-face { --g-c1: rgba(37,99,235,0.68); --g-c2: rgba(245,158,11,0.62); --g-glow: rgba(245,158,11,0.50); }
+
+    .nm-app-pill.is-cur-global .nm-glass-face {
+      background: linear-gradient(135deg, rgba(15,118,110,0.85), rgba(6,182,212,0.76), rgba(30,64,175,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(103,232,249,0.82);
+      box-shadow: 0 8px 20px rgba(6,182,212,0.50), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(15,23,42,0.35);
+    }
+    .nm-app-pill.is-cur-life .nm-glass-face {
+      background: linear-gradient(135deg, rgba(21,128,61,0.85), rgba(16,185,129,0.72), rgba(194,65,12,0.80));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(253,186,116,0.82);
+      box-shadow: 0 8px 20px rgba(21,128,61,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(20,83,45,0.35);
+    }
+    .nm-app-pill.is-cur-market .nm-glass-face {
+      background: linear-gradient(135deg, rgba(30,58,138,0.88), rgba(37,99,235,0.76), rgba(217,119,6,0.82));
+      background-size: 220% 220%; animation: nmLiquidFlow 6s ease-in-out infinite;
+      border-color: rgba(252,211,77,0.82);
+      box-shadow: 0 8px 20px rgba(217,119,6,0.48), inset 0 1.5px 2px rgba(255,255,255,0.65), inset 0 -2px 6px rgba(11,17,32,0.40);
+    }
+
+    /* Mobile 2-Row Appbar (4 + 3) */
+    .nm-m-appbar {
+      display: none;
+      flex-direction: column !important; gap: 4px !important;
+      padding: 6px 8px !important; background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 49px; z-index: 55;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    body.force-mobile .nm-m-appbar { display: flex !important; }
+    @media (max-width: 960px) { .nm-m-appbar { display: flex !important; } }
+    .nm-m-appbar-row1 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+    .nm-m-appbar-row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+    .nm-m-app-btn { padding: 5px 3px !important; }
+    .nm-m-appbar-row2 .nm-m-app-btn { padding: 4px 3px !important; background: #F8FAFC; }
+    .nm-m-app-btn.is-cur-global { background: linear-gradient(135deg, #0F766E, #06B6D4); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #67E8F9; color: #fff; box-shadow: 0 4px 12px rgba(6,182,212,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-life   { background: linear-gradient(135deg, #15803D, #EA580C); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #FDBA74; color: #fff; box-shadow: 0 4px 12px rgba(21,128,61,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+    .nm-m-app-btn.is-cur-market { background: linear-gradient(135deg, #1E3A8A, #D97706); background-size: 200% 200%; animation: nmLiquidFlow 6s ease infinite; border-color: #FCD34D; color: #fff; box-shadow: 0 4px 12px rgba(30,58,138,0.35), inset 0 1px 1.5px rgba(255,255,255,0.5); }
+
+    /* Target Priority Modal Grid */
+    .nm-prio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .nm-prio-card {
+      padding: 11px 12px; border-radius: 13px; border: 1.5px solid var(--line);
+      background: #F8FAFC; cursor: pointer; text-align: left; transition: all .14s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .nm-prio-card.is-primary { border-color: #2563EB; background: #EFF6FF; box-shadow: 0 4px 12px rgba(37,99,235,0.12); }
+    .nm-prio-card strong { display: block; font-size: 13.5px; color: #0B1736; }
+    .nm-prio-card small { display: block; font-size: 11px; color: var(--muted); }
+
   </style>
 </head>
 <body class="theme-biz">
@@ -599,9 +703,9 @@
             <span>BIZ · 소규모법인 전용</span>
           </div>
         </a>
-        <div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill is-cur-biz" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div>
+        <div class="nm-switcher-wrap" id="nmSwitcherWrap"><div class="nm-switcher-meta"><span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span><button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button></div><div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill is-cur-biz" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div><div class="nm-app-switcher-sub"><a href="./hub-global.html" class="nm-app-pill" data-key="global" aria-label="글로벌 · 외국인 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">글로벌</span><span class="nm-g-en">GLOBAL</span></span><span class="nm-tip"><b>글로벌 · 외국인 (좌측 3개)</b><span>다문화 밀집도 · 출입국 방한객 · 대학가 유학생</span></span></a><a href="./hub-life-town.html" class="nm-app-pill" data-key="life" aria-label="인구 · 주거 타깃 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">인구</span><span class="nm-g-en">LIFE</span></span><span class="nm-tip"><b>인구 · 주거 타깃 (좌측 3개)</b><span>통·반 시니어 · 2030 1인가구 · 대단지 K-APT</span></span></a><a href="./hub-market-pro.html" class="nm-app-pill" data-key="market" aria-label="상권 · 시장 분석 (좌측 4개)"><span class="nm-glass-face"><span class="nm-g-ko">시장</span><span class="nm-g-en">MARKET</span></span><span class="nm-tip"><b>상권 · 시장 분석 (좌측 4개)</b><span>통신사 MS · 신축인허가 · 생존체크 · GAP맵</span></span></a></div></div>
         <button type="button" class="nm-base-store-btn" onclick="openBaseStoreModal()">
-          <small><span><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> 기준 매장 (시·도 검색)</span><span>변경 ▾</span></small>
+          <small><span>📍 기준 매장 (시·도 검색)</span><span>변경 ▾</span></small>
           <strong id="pcBaseStoreName">-</strong>
         </button>
       </div>
@@ -633,7 +737,7 @@
         </div>
       </header>
 
-      <div class="nm-m-appbar" id="nmMobileAppbar"><a href="./index.html" class="nm-m-app-btn" data-app-tip="허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다."><strong>허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn is-cur-biz" data-app-tip="법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>법인</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>타운</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>키즈</strong><small>초등·제휴</small></a></div>
+      <div class="nm-m-appbar" id="nmMobileAppbar"><div class="nm-m-appbar-row1"><a href="./index.html" class="nm-m-app-btn" data-app-tip="허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다."><strong>허브</strong><small>오늘할일</small></a><a href="./biz.html" class="nm-m-app-btn is-cur-biz" data-app-tip="법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다."><strong>법인</strong><small>소규모법인</small></a><a href="./town.html" class="nm-m-app-btn" data-app-tip="타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다."><strong>타운</strong><small>소호·입주</small></a><a href="./kids.html" class="nm-m-app-btn" data-app-tip="키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 블로그 순위를 봅니다."><strong>키즈</strong><small>초등·제휴</small></a></div><div class="nm-m-appbar-row2"><a href="./hub-global.html" class="nm-m-app-btn" data-app-tip="글로벌 (GLOBAL): 국적별 외국인 밀집도, 출입국 트렌드, 대학가 유학생 데이터를 봅니다."><strong>글로벌</strong><small>외국인·유학</small></a><a href="./hub-life-town.html" class="nm-m-app-btn" data-app-tip="인구·주거 (LIFE): 통·반 시니어, 2030 1인가구 원룸촌, 대단지 K-APT 약정주기를 봅니다."><strong>인구</strong><small>시니어·주거</small></a><a href="./hub-market-pro.html" class="nm-m-app-btn" data-app-tip="상권·시장 (MARKET): 통신사 MS, 신축 인허가, 사업자 생존체크, 상권 GAP맵을 봅니다."><strong>시장</strong><small>MS·GAP맵</small></a></div></div>
 
       <header class="nm-topbar">
         <div class="nm-topbar-left">
@@ -665,10 +769,11 @@
   <script src="./js/common.js"></script>
   <script>
 
-    /* ================= SHARED v5.5 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
+      if (typeof renderUnifiedSwitchers === 'function') renderUnifiedSwitchers();
 
       document.querySelectorAll('.nm-m-app-btn[data-app-tip]').forEach(el => {
         let timer = null;
@@ -704,17 +809,17 @@
       const u = NANGMAN.getSession();
       if (!u) return NANGMAN.logout();
       const recents = NANGMAN.getRecentAccounts ? NANGMAN.getRecentAccounts() : [];
-      const stayLabel = u.rememberMe !== false ? '<svg class="ni t-emerald" aria-hidden="true"><use href="#ni-check"/></svg> 이 기기 자동 로그인 유지 중' : '<svg class="ni t-slate" aria-hidden="true"><use href="#ni-lock"/></svg> 일회성 로그인 (창 닫으면 해제)';
+      const stayLabel = u.rememberMe !== false ? '✅ 이 기기 자동 로그인 유지 중' : '🔒 일회성 로그인 (창 닫으면 해제)';
       openModal(`
         <div class="modal-head">
           <div>
             <span class="badge badge-blue" style="margin-bottom:4px;">${NANGMAN.roleLabel(u.role)}</span>
-            <h3><svg class="ni" aria-hidden="true"><use href="#ni-user"/></svg> ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
+            <h3>👤 ${u.name}${u.role === 'OWNER' ? ' 사장님' : '님'} 계정 관리</h3>
           </div>
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
         <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
-          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;"><svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${u.storeName || u.channel || '전국 도매'}</div>
+          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:4px;">🏬 ${u.storeName || u.channel || '전국 도매'}</div>
           <div style="font-size:12px; color:var(--muted); line-height:1.6;">
             채널/소속: ${u.channel || '전국도매'}<br/>
             기기 상태: <strong style="color:#059669;">${stayLabel}</strong><br/>
@@ -722,59 +827,230 @@
           </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()"><svg class="ni" aria-hidden="true"><use href="#ni-logout"/></svg> 로그아웃 (다른 계정으로 로그인)</button>
-          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }"><svg class="ni" aria-hidden="true"><use href="#ni-trash"/></svg> 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
+          <button type="button" class="btn btn-full" style="background:#DC2626; color:#fff; font-weight:900;" onclick="NANGMAN.logout()">🚪 로그아웃 (다른 계정으로 로그인)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="if(confirm('이 기기에 저장된 이전 로그인 기록을 모두 지울까요?')){ NANGMAN.clearAllLoginHistory(); closeModal(); }">🗑️ 이 기기 로그인 기록 모두 지우기 (공용 PC용)</button>
         </div>
       `);
     }
 
+
+    /* ================= v5.5 UNIFIED 7-APP (4+3) TARGET PRIORITY ENGINE ================= */
+    const NM_TARGET_KEY = 'nangman_target_priority_v1';
+    const NM_CUR_PAGE = 'biz';
+    const NM_APP_META = {
+      hub:    { key: 'hub',    ko: '허브',   en: 'HUB',    shortSub: '오늘할일',   href: './index.html',          tipTitle: '포털 허브 (통합 홈)',       tipDesc: '오늘 할 일 · 승인/요청함 · 자료실',          mTip: '허브 (통합 홈): 오늘 할 일, 사장님 초대·승인, 도움 요청함을 봅니다.' },
+      biz:    { key: 'biz',    ko: '법인',   en: 'BIZ',    shortSub: '소규모법인', href: './biz.html',            tipTitle: '법인 BIZ (소규모법인)',     tipDesc: '주변 법인 · 지식산업센터 · 영업관리',        mTip: '법인 (BIZ): 매장 주변 법인 회사와 지식산업센터를 지도에서 찾습니다.' },
+      town:   { key: 'town',   ko: '타운',   en: 'TOWN',   shortSub: '소호·입주',  href: './town.html',           tipTitle: '타운 TOWN (소호 · 입주)',   tipDesc: '새로 연 가게 · 곧 입주할 아파트',           mTip: '타운 (TOWN): 어제 문 연 가게(우리가게패키지)와 곧 입주할 아파트를 봅니다.' },
+      kids:   { key: 'kids',   ko: '키즈',   en: 'KIDS',   shortSub: '초등·제휴',  href: './kids.html',           tipTitle: '키즈 KIDS (초등 · 제휴)',   tipDesc: '2027 예비소집일 · 학원제휴 · 블로그',       mTip: '키즈 (KIDS): 2027 초등 예비소집일, 태권도·소아과 제휴, 블로그 순위를 봅니다.' },
+      global: { key: 'global', ko: '글로벌', en: 'GLOBAL', shortSub: '외국인·유학', href: './hub-global.html',     tipTitle: '글로벌 · 외국인 (좌측 3개)', tipDesc: '다문화 밀집도 · 출입국 방한객 · 대학가 유학생', mTip: '글로벌 (GLOBAL): 국적별 외국인 밀집도, 출입국 트렌드, 대학가 유학생 데이터를 봅니다.' },
+      life:   { key: 'life',   ko: '인구',   en: 'LIFE',   shortSub: '시니어·주거', href: './hub-life-town.html',  tipTitle: '인구 · 주거 타깃 (좌측 3개)', tipDesc: '통·반 시니어 · 2030 1인가구 · 대단지 K-APT', mTip: '인구·주거 (LIFE): 통·반 시니어, 2030 1인가구 원룸촌, 대단지 K-APT 약정주기를 봅니다.' },
+      market: { key: 'market', ko: '시장',   en: 'MARKET', shortSub: 'MS·GAP맵',   href: './hub-market-pro.html', tipTitle: '상권 · 시장 분석 (좌측 4개)', tipDesc: '통신사 MS · 신축인허가 · 생존체크 · GAP맵',  mTip: '상권·시장 (MARKET): 통신사 MS, 신축 인허가, 사업자 생존체크, 상권 GAP맵을 봅니다.' }
+    };
+    const NM_ALL_TARGETS = ['biz', 'town', 'kids', 'global', 'life', 'market'];
+
+    function getTargetPriority() {
+      try {
+        const raw = localStorage.getItem(NM_TARGET_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.primary) && parsed.primary.length === 3) {
+            const validP = parsed.primary.filter(k => NM_ALL_TARGETS.includes(k));
+            if (validP.length === 3) {
+              const sec = NM_ALL_TARGETS.filter(k => !validP.includes(k));
+              return { primary: validP, secondary: sec };
+            }
+          }
+        }
+      } catch (e) {}
+      return { primary: ['biz', 'town', 'kids'], secondary: ['global', 'life', 'market'] };
+    }
+
+    function saveTargetPriority(primaryArr) {
+      const validP = primaryArr.filter(k => NM_ALL_TARGETS.includes(k)).slice(0, 3);
+      if (validP.length !== 3) return;
+      const secondary = NM_ALL_TARGETS.filter(k => !validP.includes(k));
+      localStorage.setItem(NM_TARGET_KEY, JSON.stringify({ primary: validP, secondary }));
+      renderUnifiedSwitchers();
+      if (typeof renderHub === 'function') renderHub();
+      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟(위 3개) · 보조타겟(아래 3개) 배치가 전 페이지에 반영되었습니다!');
+    }
+
+    function buildDesktopPillHTML(key) {
+      const m = NM_APP_META[key];
+      const curCls = NM_CUR_PAGE === key ? ` is-cur-${key}` : '';
+      return `<a href="${m.href}" class="nm-app-pill${curCls}" data-key="${m.key}" aria-label="${m.tipTitle}"><span class="nm-glass-face"><span class="nm-g-ko">${m.ko}</span><span class="nm-g-en">${m.en}</span></span><span class="nm-tip"><b>${m.tipTitle}</b><span>${m.tipDesc}</span></span></a>`;
+    }
+
+    function buildMobilePillHTML(key) {
+      const m = NM_APP_META[key];
+      const curCls = NM_CUR_PAGE === key ? ` is-cur-${key}` : '';
+      return `<a href="${m.href}" class="nm-m-app-btn${curCls}" data-app-tip="${m.mTip}"><strong>${m.ko}</strong><small>${m.shortSub}</small></a>`;
+    }
+
+    function renderUnifiedSwitchers() {
+      const prio = getTargetPriority();
+      const row1Keys = ['hub', ...prio.primary];
+      const row2Keys = prio.secondary;
+
+      const wrap = document.getElementById('nmSwitcherWrap');
+      if (wrap) {
+        wrap.innerHTML = `
+          <div class="nm-switcher-meta">
+            <span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span>
+            <button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button>
+          </div>
+          <div class="nm-app-switcher">${row1Keys.map(buildDesktopPillHTML).join('')}</div>
+          <div class="nm-app-switcher-sub">${row2Keys.map(buildDesktopPillHTML).join('')}</div>
+        `;
+      }
+
+      const mBar = document.getElementById('nmMobileAppbar');
+      if (mBar) {
+        mBar.innerHTML = `
+          <div class="nm-m-appbar-row1">${row1Keys.map(buildMobilePillHTML).join('')}</div>
+          <div class="nm-m-appbar-row2">${row2Keys.map(buildMobilePillHTML).join('')}</div>
+        `;
+        if (typeof bindMobileAppbarTips === 'function') bindMobileAppbarTips();
+      }
+    }
+
+    let _draftPrimaryTargets = [];
+    function openTargetPriorityModal() {
+      const prio = getTargetPriority();
+      _draftPrimaryTargets = [...prio.primary];
+      renderTargetPriorityModalBody();
+      document.getElementById('modalHost')?.classList.remove('hidden');
+    }
+
+    function toggleDraftPrimary(key) {
+      const idx = _draftPrimaryTargets.indexOf(key);
+      if (idx >= 0) {
+        _draftPrimaryTargets.splice(idx, 1);
+      } else {
+        if (_draftPrimaryTargets.length >= 3) {
+          if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟은 3개까지 선택됩니다. 먼저 1개를 해제해 주세요.');
+          return;
+        }
+        _draftPrimaryTargets.push(key);
+      }
+      renderTargetPriorityModalBody();
+    }
+
+    function swapAllPrimarySecondary() {
+      const prio = getTargetPriority();
+      _draftPrimaryTargets = [...prio.secondary];
+      renderTargetPriorityModalBody();
+    }
+
+    function resetDefaultPriority() {
+      _draftPrimaryTargets = ['biz', 'town', 'kids'];
+      renderTargetPriorityModalBody();
+    }
+
+    function applyDraftPriority() {
+      if (_draftPrimaryTargets.length !== 3) {
+        if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('주타겟 3개를 정확히 선택해 주세요!');
+        return;
+      }
+      saveTargetPriority(_draftPrimaryTargets);
+      if (typeof closeModal === 'function') closeModal();
+    }
+
+    function renderTargetPriorityModalBody() {
+      const box = document.getElementById('modalBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">상황별 유연 편성</span>
+            <h3>⇄ 주타겟(위 3개) · 보조타겟(아래 3개) 설정</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.55;">
+          시즌·상권 상황에 따라 <strong>주타겟 3개</strong>를 고르세요. 선택한 3개가 왼쪽 상단 1열과 허브 메인 위쪽에 배치되고, 나머지 3개는 보조타겟(아래 2열)으로 자동 정리됩니다.
+        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">
+          <span class="badge ${_draftPrimaryTargets.length===3?'badge-emerald':'badge-amber'}">주타겟 선택: ${_draftPrimaryTargets.length} / 3</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-soft btn-xs" onclick="swapAllPrimarySecondary()">⇅ 주↔보조 전체 교체</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="resetDefaultPriority()">기본값</button>
+          </div>
+        </div>
+        <div class="nm-prio-grid">
+          ${NM_ALL_TARGETS.map(k => {
+            const m = NM_APP_META[k];
+            const isP = _draftPrimaryTargets.includes(k);
+            return `
+              <button type="button" class="nm-prio-card ${isP?'is-primary':''}" onclick="toggleDraftPrimary('${k}')">
+                <div>
+                  <strong>${m.ko} (${m.en})</strong>
+                  <small>${m.shortSub}</small>
+                </div>
+                <span class="badge ${isP?'badge-blue':'badge-slate'}">${isP?'주타겟':'보조'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="applyDraftPriority()" ${_draftPrimaryTargets.length!==3?'disabled':''}>저장하고 전 페이지에 적용하기</button>
+      `;
+    }
+
+    function bindMobileAppbarTips() {
+      document.querySelectorAll('.nm-m-app-btn[data-app-tip]').forEach(el => {
+        let timer = null;
+        let held = false;
+        const start = () => {
+          held = false;
+          timer = setTimeout(() => {
+            held = true;
+            if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast(el.getAttribute('data-app-tip'));
+          }, 450);
+        };
+        const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+        el.addEventListener('touchstart', start, { passive: true });
+        el.addEventListener('touchend', cancel);
+        el.addEventListener('touchmove', cancel);
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', cancel);
+        el.addEventListener('mouseleave', cancel);
+        el.addEventListener('click', (e) => { if (held) { e.preventDefault(); held = false; } });
+      });
+    }
+
     function openEasyAppGuideModal() {
+      const prio = typeof getTargetPriority === 'function' ? getTargetPriority() : { primary: ['biz','town','kids'], secondary: ['global','life','market'] };
+      const labelOf = (k) => (typeof NM_APP_META !== 'undefined' && NM_APP_META[k]) ? `${NM_APP_META[k].ko}(${NM_APP_META[k].en})` : k;
       openModal(`
         <div class="modal-head">
           <div>
             <span class="badge badge-blue" style="margin-bottom:4px;">10초 초간단 안내</span>
-            <h3>낭만도매 4개 메뉴, 이렇게 쓰세요!</h3>
+            <h3>낭만도매 7개 메뉴 (허브 + 주타겟 3 + 보조타겟 3)</h3>
           </div>
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
-        <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;">
-          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB; display:flex; gap:11px; align-items:flex-start;">
-            <span class="ni-box t-blue" aria-hidden="true"><svg class="ni"><use href="#ni-hub"/></svg></span>
-            <div>
-              <strong style="display:block; font-size:14.5px; color:#1D4ED8; margin-bottom:3px;">허브 — 오늘 할 일 · 도움 요청함</strong>
-              <span style="font-size:12.5px; color:var(--text-2);">아침에 켜서 오늘 돈 되는 소식을 보고, 마케터에게 견적·도움을 요청하거나(사장님) 가입 승인(마케터)을 합니다.</span>
-            </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <div class="m-card-item" style="margin:0; border-left:4px solid #2563EB;">
+            <strong style="display:block; font-size:13.5px; color:#1D4ED8; margin-bottom:2px;">🏠 허브 (HUB) — 통합 관제 · 오늘 할 일</strong>
+            <span style="font-size:12px; color:var(--text-2);">오늘 돈 되는 소식, 사장님 초대·승인, 도움 요청함, 6개 타겟 허브 진입을 한곳에서 관리합니다.</span>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5; display:flex; gap:11px; align-items:flex-start;">
-            <span class="ni-box t-indigo" aria-hidden="true"><svg class="ni"><use href="#ni-biz"/></svg></span>
-            <div>
-              <strong style="display:block; font-size:14.5px; color:#3730A3; margin-bottom:3px;">법인 (BIZ) — 소규모법인 · 회사 전용</strong>
-              <span style="font-size:12.5px; color:var(--text-2);">매장 주변 법인 회사와 지식산업센터를 지도에서 찾아 법인폰·기업인터넷을 제안합니다.</span>
-            </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #4F46E5;">
+            <strong style="display:block; font-size:13.5px; color:#3730A3; margin-bottom:2px;">⭐ 주타겟 3개 (상단 1열): ${prio.primary.map(labelOf).join(' · ')}</strong>
+            <span style="font-size:12px; color:var(--text-2);">• <strong>법인(BIZ)</strong>: 주변 회사·지산센터 · <strong>타운(TOWN)</strong>: 신규개업·신축입주 · <strong>키즈(KIDS)</strong>: 예비소집·제휴·블로그</span>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #059669; display:flex; gap:11px; align-items:flex-start;">
-            <span class="ni-box t-emerald" aria-hidden="true"><svg class="ni"><use href="#ni-town"/></svg></span>
-            <div>
-              <strong style="display:block; font-size:14.5px; color:#065F46; margin-bottom:3px;">타운 (TOWN) — 새로 연 가게 · 입주 아파트</strong>
-              <span style="font-size:12.5px; color:var(--text-2);">어제 영업신고 뜬 가게(우리가게패키지)와 곧 이사 올 신축 아파트를 가장 먼저 선점합니다.</span>
-            </div>
+          <div class="m-card-item" style="margin:0; border-left:4px solid #0F766E;">
+            <strong style="display:block; font-size:13.5px; color:#0F766E; margin-bottom:2px;">📊 보조타겟 3개 (하단 2열): ${prio.secondary.map(labelOf).join(' · ')}</strong>
+            <span style="font-size:12px; color:var(--text-2);">• <strong>글로벌</strong>: 외국인·출입국·유학생 · <strong>인구</strong>: 시니어·1인가구·K-APT · <strong>시장</strong>: 통신사 MS·인허가·생존체크·GAP맵</span>
           </div>
-          <div class="m-card-item" style="margin:0; border-left:4px solid #0284C7; display:flex; gap:11px; align-items:flex-start;">
-            <span class="ni-box t-sky" aria-hidden="true"><svg class="ni"><use href="#ni-kids"/></svg></span>
-            <div>
-              <strong style="display:block; font-size:14.5px; color:#0369A1; margin-bottom:3px;">키즈 (KIDS) — 초등학교 · 학원 제휴 · 블로그</strong>
-              <span style="font-size:12.5px; color:var(--text-2);">2027 초등 예비소집일, 주변 소아과·태권도장 제휴, 네이버 검색 순위와 AI 홍보 문구를 씁니다.</span>
-            </div>
-          </div>
-          <div class="m-card-item" style="margin:0; background:#F8FAFC; display:flex; gap:11px; align-items:flex-start;">
-            <span class="ni-box t-amber" aria-hidden="true"><svg class="ni"><use href="#ni-bulb"/></svg></span>
-            <div>
-              <strong style="display:block; font-size:13px; color:#0F172A; margin-bottom:2px;">초간단 팁</strong>
-              <span style="font-size:12px; color:var(--muted);">• PC에서는 왼쪽 위 4개 버튼에 마우스를 올리면 안내가 바로 뜹니다.<br/>• 모바일에서는 위 4개 버튼을 <strong>길게 꾹 누르거나</strong> <strong>?</strong> 버튼을 누르면 언제든 안내를 볼 수 있습니다.<br/>• 법인 · 타운 · 키즈 어디에 들어가도 <strong><svg class="ni t-sky" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인 6개 국어 상담 카드</strong>가 들어 있어요!</span>
-            </div>
+          <div class="m-card-item" style="margin:0; background:#F8FAFC;">
+            <strong style="display:block; font-size:12.5px; color:#0F172A; margin-bottom:2px;">💡 주/보조 타겟 전환 팁</strong>
+            <span style="font-size:12px; color:var(--muted);">• 왼쪽 상단 <strong>[⇄ 타겟변경]</strong> 버튼을 누르면 상황에 맞게 주타겟 3개와 보조타겟 3개를 언제든 바꿀 수 있습니다.<br/>• 각 신규 허브에 들어가면 왼쪽 사이드바에 내부 3~4개 메뉴가 바로 표시됩니다.</span>
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">이해했어요! 바로 시작하기</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openTargetPriorityModal()">⇄ 주/보조 타겟 설정</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="closeModal()">확인했어요!</button>
+        </div>
       `);
     }
 
@@ -873,7 +1149,6 @@
         if (syncedBase) APP.baseStoreCode = syncedBase.code;
         renderAll();
       }
-      setTimeout(() => NANGMAN.checkTicketAlerts(user), 400);
     }
 
     function setMenu(m) {
@@ -904,7 +1179,7 @@
     function renderAll() {
       const ext = getExt();
       const base = getBaseStore(ext);
-      document.getElementById('pcBaseStoreName').textContent = `${base.name} (${base.sido})`;
+      document.getElementById('pcBaseStoreName').textContent = `🏬 ${base.name} (${base.sido})`;
       const mBaseEl = document.getElementById('mBaseStoreName'); if (mBaseEl) mBaseEl.textContent = base.name;
       renderSidebar(ext);
       renderMobileBottom();
@@ -962,7 +1237,7 @@
         <div class="ent-hero hero-biz">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> NANGMAN BIZ · CORPORATE & ENTERPRISE RADAR</span>
+              <span class="ent-hero-eyebrow">🏢 NANGMAN BIZ · CORPORATE & ENTERPRISE RADAR</span>
               <h2>소규모법인 · 지식산업센터 기업영업 관제</h2>
               <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 반경 법인·소기업 약정만료와 의사결정자(키맨)를 체계적으로 공략합니다.</p>
             </div>
@@ -978,7 +1253,7 @@
 
     function renderCenter(ext) {
       const el = document.getElementById('bzCenter');
-      const easyBar = user.role !== 'ADMIN' ? `<div class="easy-guide-strip"><div><strong class="nm-ic-row"><span class="ni-box t-indigo sm" aria-hidden="true"><svg class="ni"><use href="#ni-bulb"/></svg></span> 법인(BIZ) 쉬운 사용법:</strong> 지도에서 <strong>파란 핀(회사)</strong>을 누르면 상세정보가 열려요. 견적이 필요하면 <strong>[마케터 도움 요청]</strong>을 눌러주세요!</div><button type="button" class="btn btn-soft btn-xs" onclick="openEasyAppGuideModal()">? 안내</button></div>` : '';
+      const easyBar = user.role !== 'ADMIN' ? `<div class="easy-guide-strip"><div><strong>💡 BIZ 쉬운 사용법:</strong> 지도에서 <strong>파란 핀(회사)</strong>을 누르면 상세정보가 열려요. 견적이 필요하면 <strong>[🆘 마케터 도움 요청]</strong>을 눌러주세요!</div><button type="button" class="btn btn-soft btn-xs" onclick="openEasyAppGuideModal()">? 안내</button></div>` : '';
       el.innerHTML = buildBizHero(ext) + easyBar + '<div id="bzPageBody" style="display:flex; flex-direction:column; gap:12px; flex:1;"></div>';
       const bodyEl = document.getElementById('bzPageBody');
       if (APP.menu === 'biz') renderBizMain(ext, bodyEl);
@@ -997,7 +1272,7 @@
         <div class="bz-controls">
           <div class="bz-search-row">
             <div class="bz-search-box">
-              <span style="color:var(--muted); display:inline-flex;"><svg class="ni" aria-hidden="true"><use href="#ni-search"/></svg></span>
+              <span>🔍</span>
               <input placeholder="법인명 · 소기업명 · 업종 · 주소 검색" value="${APP.search}" oninput="APP.search=this.value; renderBizResultsOnly();" />
             </div>
             <div class="view-toggle-group">
@@ -1005,7 +1280,7 @@
               <button type="button" class="view-toggle-btn ${APP.viewMode==='map'?'is-active':''}" onclick="APP.viewMode='map'; APP.kakaoMap=null; renderAll();">지도</button>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportRadiusCSV()">CSV</button>
-            <a href="./town.html" class="btn btn-soft btn-sm" style="color:#065F46; background:#ECFDF5;"><svg class="ni" aria-hidden="true"><use href="#ni-town"/></svg> 소호·아파트는 TOWN으로 →</a>
+            <a href="./town.html" class="btn btn-soft btn-sm" style="color:#065F46; background:#ECFDF5;">🏘️ 소호·아파트는 TOWN으로 →</a>
           </div>
 
           <div class="bz-filter-line">
@@ -1020,8 +1295,8 @@
               <option value="">전체 법인 업종</option>
               ${INDUSTRIES.map(i => `<option value="${i.code}" ${APP.industry===i.code?'selected':''}>${i.label}</option>`).join('')}
             </select>
-            <button type="button" class="bz-chip ${APP.layerKic?'on-cyan':''}" onclick="APP.layerKic=!APP.layerKic; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터 ${APP.layerKic?'ON':'OFF'}</button>
-            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인산단 ${APP.layerGlobal?'ON':'OFF'}</button>
+            <button type="button" class="bz-chip ${APP.layerKic?'on-cyan':''}" onclick="APP.layerKic=!APP.layerKic; renderAll();">🏢 지산센터 ${APP.layerKic?'ON':'OFF'}</button>
+            <button type="button" class="bz-chip ${APP.layerGlobal?'on-purple':''}" onclick="APP.layerGlobal=!APP.layerGlobal; renderAll();">🌏 외국인산단 ${APP.layerGlobal?'ON':'OFF'}</button>
           </div>
         </div>
         <div id="bizResultsSlot" style="flex:1; display:flex; flex-direction:column;"></div>
@@ -1041,7 +1316,7 @@
           <div class="bz-map-wrap">
             <div id="kakaoMapCanvas"></div>
             <div class="bz-map-float-top">
-              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;"><svg class="ni" aria-hidden="true"><use href="#ni-biz"/></svg> ${base.name} (${base.sido} ${base.sigungu}) · 소규모법인 ${leads.length}개사</span>
+              <span class="badge badge-navy" style="padding:6px 12px; font-size:11.5px;">🎯 ${base.name} (${base.sido} ${base.sigungu}) · 소규모법인 ${leads.length}개사</span>
               <button type="button" class="btn btn-primary btn-xs" onclick="openBaseStoreModal()">시·도 / 기준매장 변경</button>
             </div>
             <div class="bz-map-legend">
@@ -1049,8 +1324,8 @@
               <div style="display:flex; gap:9px; margin-top:4px; font-size:10.5px; font-weight:800;">
                 <span style="color:#1D4ED8;">● 법인(10인+)</span>
                 <span style="color:#0284C7;">● 소기업</span>
-                <span style="color:#0F172A;">● <svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터</span>
-                <span style="color:#7C3AED;">● <svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> 외국인산단</span>
+                <span style="color:#0F172A;">● 🏢 지산센터</span>
+                <span style="color:#7C3AED;">● 🌏 외국인산단</span>
               </div>
             </div>
             <button type="button" class="bz-map-loc-btn" onclick="moveToMyLocation()">◎ 내 위치</button>
@@ -1077,7 +1352,7 @@
 
         const baseEl = document.createElement('div');
         baseEl.className = 'km-base-pin';
-        baseEl.innerHTML = `<svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${base.name}`;
+        baseEl.textContent = `🏬 ${base.name}`;
         new maps.CustomOverlay({ position: center, content: baseEl, yAnchor: 1.15, zIndex: 12 }).setMap(map);
 
         leads.forEach(l => {
@@ -1092,7 +1367,7 @@
           ext.kics.forEach(k => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-kic">산</div><div class="km-pin-tag"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> ${k.name} (${k.companies}사)</div>`;
+            el.innerHTML = `<div class="km-pin-circle t-kic">산</div><div class="km-pin-tag">🏢 ${k.name} (${k.companies}사)</div>`;
             el.onclick = () => openDetail('kic', k.id);
             new maps.CustomOverlay({ position: new maps.LatLng(k.lat, k.lng), content: el, yAnchor: 0.85, zIndex: 8 }).setMap(map);
           });
@@ -1102,7 +1377,7 @@
           (NANGMAN.getDB().globalHubs || []).forEach(gh => {
             const el = document.createElement('div');
             el.className = 'km-pin-wrap';
-            el.innerHTML = `<div class="km-pin-circle t-global">외</div><div class="km-pin-tag" style="border-color:#C4B5FD; color:#5B21B6;"><svg class="ni" aria-hidden="true"><use href="#ni-globe"/></svg> ${gh.name}</div>`;
+            el.innerHTML = `<div class="km-pin-circle t-global">외</div><div class="km-pin-tag" style="border-color:#C4B5FD; color:#5B21B6;">🌏 ${gh.name}</div>`;
             el.onclick = () => setMenu('global');
             new maps.CustomOverlay({ position: new maps.LatLng(gh.lat, gh.lng), content: el, yAnchor: 0.85, zIndex: 6 }).setMap(map);
           });
@@ -1116,7 +1391,7 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 전국 지식산업센터 · 법인 밀집 거점</h3><p>한 건물에 수백 개 법인이 입주한 고효율 B2B 영업 거점입니다.</p></div>
+            <div><h3>🏢 전국 지식산업센터 · 법인 밀집 거점</h3><p>한 건물에 수백 개 법인이 입주한 고효율 B2B 영업 거점입니다.</p></div>
             <div class="pill-row">
               ${['전체','수도권','충청권','영남권'].map(r => `<button type="button" class="filter-pill ${APP.kicRegion===r?'is-active-blue':''}" onclick="APP.kicRegion='${r}'; renderAll();">${r}</button>`).join('')}
             </div>
@@ -1126,8 +1401,8 @@
               ${list.map(k => `
                 <div class="bz-lead-card" onclick="openDetail('kic','${k.id}')">
                   <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span class="badge badge-blue">${k.region}</span><strong style="color:var(--cyan-600);">입주 ${k.companies}개사</strong></div>
-                  <strong style="display:block; font-size:15px; margin-bottom:4px;"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> ${k.name}</strong>
-                  <div style="font-size:12px; color:var(--muted); margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${k.addr} (공실 ${k.vacantRate})</div>
+                  <strong style="display:block; font-size:15px; margin-bottom:4px;">🏢 ${k.name}</strong>
+                  <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">📍 ${k.addr} (공실 ${k.vacantRate})</div>
                   <div style="font-size:12px; color:var(--text-2); background:#F8FAFC; padding:8px; border-radius:9px;">${k.target}</div>
                 </div>
               `).join('')}
@@ -1143,9 +1418,9 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3><svg class="ni" aria-hidden="true"><use href="#ni-note"/></svg> 법인 영업장부 (관심 법인 · 신규 법인 등록)</h3><p>키맨과 상담 기록을 남긴 법인 및 반경 밖 신규 타깃 법인을 관리합니다.</p></div>
+            <div><h3>📋 법인 영업장부 (관심 법인 · 신규 법인 등록)</h3><p>키맨과 상담 기록을 남긴 법인 및 반경 밖 신규 타깃 법인을 관리합니다.</p></div>
             <div class="view-toggle-group">
-              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();"><svg class="ni" aria-hidden="true"><use href="#ni-star"/></svg> 관심·상담 법인 (${favs.length})</button>
+              <button type="button" class="view-toggle-btn ${APP.ledgerTab==='fav'?'is-active':''}" onclick="APP.ledgerTab='fav'; renderAll();">⭐ 관심·상담 법인 (${favs.length})</button>
               <button type="button" class="view-toggle-btn ${APP.ledgerTab==='add'?'is-active':''}" onclick="APP.ledgerTab='add'; renderAll();">+ 법인 직접 등록</button>
             </div>
           </div>
@@ -1165,7 +1440,7 @@
                   <div class="field"><label>임직원 규모</label><select class="input input-sm" id="regSize">${SIZES.map(s=>`<option>${s}</option>`).join('')}</select></div>
                 </div>
                 <div class="field"><label>사업장 주소 (카카오맵 자동 좌표 변환) *</label><input class="input input-sm" id="regAddr" required placeholder="예: 경기도 파주시 미래로 535" /></div>
-                <button type="submit" class="btn btn-primary btn-full"><svg class="ni" aria-hidden="true"><use href="#ni-cloud"/></svg> Supabase에 신규 법인 등록</button>
+                <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 신규 법인 등록</button>
               </form>
             `}
           </div>
@@ -1215,7 +1490,7 @@
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h3><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 소규모법인 파이프라인 & 후속 일정</h3>
+            <h3>🏢 소규모법인 파이프라인 & 후속 일정</h3>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportMgmtSummaryCSV()">법인 영업현황 CSV</button>
           </div>
           <div class="table-wrap">
@@ -1266,22 +1541,18 @@
         if (!k) return closeDetail();
         panel.innerHTML = `
           <div class="bz-detail-hero">
-            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;"><svg class="ni" aria-hidden="true"><use href="#ni-building"/></svg> 지산센터</span></div>
+            <div class="bz-detail-hero-top"><button type="button" class="bz-detail-icon-btn" onclick="closeDetail()">← 닫기</button><span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">🏢 지산센터</span></div>
             <h3 style="font-size:19px; font-weight:900;">${k.name}</h3>
             <div style="font-size:12px; color:#BAE6FD; margin-top:4px;">${k.region} · 입주 ${k.companies}개사 (공실 ${k.vacantRate})</div>
           </div>
           <div class="bz-detail-scroll" style="padding:18px 20px;">
             <div class="m-card-item">
-              <div style="font-size:12.5px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${k.addr}</div>
-              <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;"><svg class="ni t-amber" aria-hidden="true"><use href="#ni-bulb"/></svg> ${k.target}</div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
-                <a href="https://map.naver.com/p/search/${encodeURIComponent(k.name)}" target="_blank" rel="noopener" class="btn btn-xs" style="background:#03C75A; color:#fff; font-weight:900; text-align:center;">N 네이버 플레이스 ↗</a>
-                <button type="button" class="btn btn-outline btn-xs" onclick="NANGMAN.openPlaceDetailModal({name:'${k.name.replace(/'/g,'')}', kind:'지식산업센터', addr:'${k.addr}', lat:${k.lat}, lng:${k.lng}})">카카오 실시간 정보</button>
-              </div>
+              <div style="font-size:12.5px; margin-bottom:8px;">📍 ${k.addr}</div>
+              <div style="font-size:12.5px; color:var(--text-2); background:#EFF6FF; padding:10px; border-radius:10px; margin-bottom:12px;">💡 ${k.target}</div>
               <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <a href="${NANGMAN.buildNavUrl(k.name, k.lat, k.lng, k.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex:1;"><svg class="ni" aria-hidden="true"><use href="#ni-map"/></svg> 카카오맵 바로 길찾기 ↗</a>
+                <a href="${NANGMAN.buildNavUrl(k.name, k.lat, k.lng, k.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex:1;">🗺️ 카카오맵 바로 길찾기 ↗</a>
               </div>
-              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')"><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 마케터 지산센터 합동 공략 요청</button>
+              <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${k.name} 합동 법인 영업', '현장 동행 요청')">🎧 마케터 지산센터 합동 공략 요청</button>
             </div>
           </div>
         `;
@@ -1302,23 +1573,19 @@
         </div>
         <div class="bz-detail-scroll" style="padding:18px 20px;">
           <div class="m-card-item">
-            <div style="font-size:12.5px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> ${lead.addr}</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px;">
-              <a href="https://map.naver.com/p/search/${encodeURIComponent(lead.name)}" target="_blank" rel="noopener" class="btn btn-xs" style="background:#03C75A; color:#fff; font-weight:900; text-align:center;">N 네이버 정보 보기 ↗</a>
-              <button type="button" class="btn btn-outline btn-xs" onclick="NANGMAN.openPlaceDetailModal({name:'${lead.name.replace(/'/g,'')}', kind:'${lead.type} · ${lead.industry}', addr:'${lead.addr}', lat:${lead.lat}, lng:${lead.lng}, dist:${lead.dist}})">실시간 전화·상세</button>
-            </div>
-            <a href="${NANGMAN.buildNavUrl(lead.name, lead.lat, lead.lng, lead.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;"><svg class="ni" aria-hidden="true"><use href="#ni-map"/></svg> 카카오맵 바로 길찾기 ↗</a>
-            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')"><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 담당 마케터 1클릭 법인 견적·동행 SOS</button>
+            <div style="font-size:12.5px; margin-bottom:8px;">📍 ${lead.addr}</div>
+            <a href="${NANGMAN.buildNavUrl(lead.name, lead.lat, lead.lng, lead.addr)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm btn-full" style="margin-bottom:7px;">🗺️ 카카오맵 바로 길찾기 ↗</a>
+            <button type="button" class="btn btn-primary btn-sm btn-full" onclick="openQuickSos('${lead.name}', '법인폰·기업인터넷')">🎧 담당 마케터 1클릭 법인 견적·동행 SOS</button>
           </div>
           <div class="m-card-item">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:13px;"><svg class="ni" aria-hidden="true"><use href="#ni-user"/></svg> 의사결정자 (키맨)</strong>
+              <strong style="font-size:13px;">👤 의사결정자 (키맨)</strong>
               <button type="button" class="btn btn-soft btn-xs" onclick="openKeymanModal('${lead.id}')">${lead.keyman?'수정':'+ 등록'}</button>
             </div>
             ${lead.keyman ? `<div style="font-size:13px;"><strong>${lead.keyman.name}</strong> · ${lead.keyman.role} (${lead.keyman.phone})</div>` : '<div style="font-size:12px; color:var(--muted);">키맨 미확보</div>'}
           </div>
           <div class="m-card-item">
-            <strong style="display:block; font-size:13px; margin-bottom:8px;"><svg class="ni" aria-hidden="true"><use href="#ni-note"/></svg> 법인 영업활동 기록</strong>
+            <strong style="display:block; font-size:13px; margin-bottom:8px;">📝 법인 영업활동 기록</strong>
             <form onsubmit="addActivityLog(event, '${lead.id}')">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
                 <select class="input input-sm" id="actMethod"><option>방문</option><option>전화</option><option>문자</option><option>이메일</option></select>
@@ -1396,7 +1663,7 @@
       );
 
       document.getElementById('modalBox').innerHTML = `
-        <div class="modal-head"><h3><svg class="ni" aria-hidden="true"><use href="#ni-pin"/></svg> 기준 도매 거래선 선택 (시·도 → 시·군·구)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-head"><h3>📍 기준 도매 거래선 선택 (시·도 → 시·군·구)</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
         <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
           <select class="input input-sm" style="width:auto;" onchange="APP.pickerSido=this.value; APP.pickerSigungu='전체'; renderBaseStorePickerBody();">
             <option value="전체">전체 시·도 (${sidos.length})</option>
@@ -1411,7 +1678,7 @@
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
           ${filtered.slice(0, 60).map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===APP.baseStoreCode?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
-              <div><strong style="display:block; font-size:13.5px;"><svg class="ni" aria-hidden="true"><use href="#ni-store"/></svg> ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
+              <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
               <span class="badge ${s.code===APP.baseStoreCode?'badge-blue':'badge-slate'}">${s.code===APP.baseStoreCode?'현재 기준':s.marketer}</span>
             </button>
           `).join('') || '<div style="text-align:center; padding:28px; color:var(--muted);">조건에 맞는 거래선이 없습니다.</div>'}
@@ -1423,12 +1690,12 @@
 
     function openQuickSos(bizName, reqType) {
       openModal(`
-        <div class="modal-head"><h3><svg class="ni" aria-hidden="true"><use href="#ni-sos"/></svg> 1클릭 법인 마케터 SOS</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="modal-head"><h3>🎧 1클릭 법인 마케터 SOS</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
         <form onsubmit="submitQuickSos(event, '${bizName.replace(/'/g,'')}')">
           <div class="field"><label>대상 법인 / 거점</label><input class="input input-sm" value="${bizName}" readonly /></div>
           <div class="field"><label>지원 유형</label><select class="input input-sm" id="qsType"><option ${reqType==='법인폰·기업인터넷'?'selected':''}>법인폰·기업인터넷</option><option>기업전용회선·IoT</option><option ${reqType==='현장 동행 요청'?'selected':''}>현장 동행 요청</option></select></div>
           <div class="field"><label>요청 상세 *</label><textarea class="input" id="qsNote" rows="3" required placeholder="예: 법인폰 15회선 견적 및 현장 동행 요청드립니다."></textarea></div>
-          <button type="submit" class="btn btn-primary btn-full"><svg class="ni" aria-hidden="true"><use href="#ni-cloud"/></svg> 담당 마케터에게 즉시 전송</button>
+          <button type="submit" class="btn btn-primary btn-full">☁️ 담당 마케터에게 즉시 전송</button>
         </form>
       `);
     }
@@ -1471,5 +1738,4 @@
   
   </script>
 </body>
-<!-- nangman-v5.5.1 -->
 </html>
