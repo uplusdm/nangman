@@ -27,7 +27,7 @@ def strip_html(text):
 
 def sb_headers(extra=None):
     h = {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}
-    if SUPABASE_KEY.startswith("eyJ") or SUPABASE_KEY.startswith("sb_secret_"):
+    if SUPABASE_KEY.startswith("eyJ"):
         h["Authorization"] = f"Bearer {SUPABASE_KEY}"
     if extra:
         h.update(extra)
