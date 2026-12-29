@@ -6,6 +6,12 @@
   <title>낭만도매 AX v6.1 — 전국 9대 도매 권역 통합 포털</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="낭만도매" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="./css/theme.css" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -1378,6 +1384,7 @@
       channel: '전체',
       search: '',
       ticketFilter: '전체',
+      ownerDormantOnly: false,
       globalLang: 'vi',
       globalBigMode: false,
       globalCat: '전체',
@@ -2968,6 +2975,7 @@
       const list = db.owners.filter(o =>
         (HUB.user.role === 'ADMIN' || o.marketerName === HUB.user.name || o.channel === HUB.user.channel) &&
         (HUB.channel === '전체' || o.channel === HUB.channel) &&
+        (!HUB.ownerDormantOnly || (Number(o.visits7d) || 0) <= 0 || !o.lastLogin || o.lastLogin === '-') &&
         (!q || o.name.toLowerCase().includes(q) || o.storeName.toLowerCase().includes(q) || o.phone.includes(q))
       );
 
@@ -2984,6 +2992,7 @@
                 ${scopedStores.map(s => `<option value="${s.code}">[${s.sido} ${s.sigungu}] ${s.name} (${s.code})</option>`).join('')}
               </select>
               <button type="button" class="btn btn-primary btn-sm" onclick="copyInviteLink()">🔗 초대 링크 복사</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="openInviteQrModal()">📲 QR 초대장</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="previewInviteLink()">미리보기</button>
             </div>
           </div>
@@ -3003,7 +3012,8 @@
                     <span style="font-size:12px; color:var(--muted); margin-left:6px;">(${r.dob} · ${r.phone})</span>
                     <div style="font-size:12px; color:var(--text-2); margin-top:4px;">🏬 ${r.storeName} (${r.channel}) · 신청일시 ${r.createdAt}</div>
                   </div>
-                  <div style="display:flex; gap:6px;">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="tel:${NANGMAN.cleanPhone(r.phone)}" class="btn btn-soft btn-sm">📞 전화</a>
                     <button type="button" class="btn btn-primary btn-sm" onclick="approveOwnerReq('${r.id}')">✓ 1클릭 승인</button>
                     <button type="button" class="btn btn-outline btn-sm" style="color:var(--red-600);" onclick="rejectOwnerReq('${r.id}')">반려</button>
                   </div>
@@ -3025,6 +3035,7 @@
                 ${[...new Set(db.owners.map(o => o.channel))].map(c => `<option value="${c}" ${HUB.channel===c?'selected':''}>${c}</option>`).join('')}
               </select>
               <input class="input input-sm" style="flex:1; min-width:180px;" placeholder="사장님 성함 · 매장명 · 전화번호 검색" value="${HUB.search}" oninput="HUB.search=this.value; renderHub();" />
+              <button type="button" class="btn btn-sm ${HUB.ownerDormantOnly?'btn-primary':'btn-outline'}" onclick="HUB.ownerDormantOnly=!HUB.ownerDormantOnly; renderHub();">😴 휴면(미접속)만 보기</button>
             </div>
             <div class="table-wrap">
               <table class="data-table">
@@ -3059,6 +3070,33 @@
       NANGMAN.toast('사장님 초대 링크가 복사되었습니다! 카톡에 바로 붙여넣어 보내세요.');
     }
     function previewInviteLink() { window.open(buildInviteUrl(), '_blank'); }
+
+    function openInviteQrModal() {
+      const url = buildInviteUrl();
+      const sel = document.getElementById('invLinkStoreSel');
+      const label = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '선택 매장';
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=${encodeURIComponent(url)}`;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">현장 방문용 즉시 가입 QR</span>
+            <h3>📲 사장님 가입 초대 QR코드</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="text-align:center; padding:16px; background:#F8FAFC; border-radius:16px; border:1px solid var(--line); margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; color:var(--navy-900); margin-bottom:10px;">🏬 ${label}</div>
+          <img src="${qrSrc}" alt="초대 QR코드" width="220" height="220" style="border-radius:14px; background:#fff; padding:8px; box-shadow:0 6px 20px rgba(15,23,42,0.10);" />
+          <div style="font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5;">
+            사장님 스마트폰 카메라로 위 QR코드를 비추면<br/><strong>간편 가입 신청 화면</strong>이 바로 열립니다!
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyInviteLink()">🔗 초대 링크 복사</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ QR 인쇄하기</button>
+        </div>
+      `);
+    }
 
     async function approveOwnerReq(reqId) {
       const db = NANGMAN.getDB();
@@ -3554,7 +3592,7 @@
                     <td><span class="badge ${st.role==='ADMIN'?'badge-navy':'badge-blue'}">${NANGMAN.roleLabel(st.role)}</span></td>
                     <td style="font-size:12.5px;"><strong>${st.channel}</strong> · ${st.title || '-'}</td>
                     <td style="font-size:12px;"><code style="color:#1D4ED8;">${getStaffEmail(st)}</code></td>
-                    <td><code>${st.pw}</code></td>
+                    <td><code id="pwMask_${st.id}" data-pw="${st.pw}">••••</code> <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px; font-size:10.5px;" onclick="const el=document.getElementById('pwMask_${st.id}'); const show=el.textContent==='••••'; el.textContent=show?el.dataset.pw:'••••'; this.textContent=show?'숨김':'보기';">보기</button></td>
                     <td style="white-space:nowrap;">
                       <button type="button" class="btn btn-soft btn-xs" onclick="editStaffEmail('${st.id}')">📧 메일</button>
                       <button type="button" class="btn btn-outline btn-xs" style="margin-left:3px;" onclick="resetStaffPw('${st.id}')">비번</button>
@@ -3714,6 +3752,18 @@
               <button type="button" class="btn btn-sm ${settings.showDemoLogin?'btn-primary':'btn-outline'}" onclick="toggleDemoSetting()">${settings.showDemoLogin?'표시 중 (ON)':'숨김 (OFF)'}</button>
             </div>
 
+            <div class="m-card-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="display:block; font-size:14px;">💾 전체 데이터 원클릭 백업 · 복원 (JSON 스냅샷)</strong>
+                <span style="font-size:12px; color:var(--muted);">대량 업로드 전 현재 매장·사장님·요청함 데이터를 안전하게 PC에 보관하고 필요 시 복구합니다.</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="exportFullBackupJSON()">📥 JSON 백업</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('nmJsonRestoreInp').click()">📤 백업 복원</button>
+                <input type="file" id="nmJsonRestoreInp" accept=".json" class="hidden" onchange="importFullBackupJSON(this.files[0]); this.value='';" />
+              </div>
+            </div>
+
             <div class="m-card-item">
               <strong style="display:block; font-size:14px; margin-bottom:4px;">📧 마케터 문의 자동 메일 · 답장 연동 (Google Apps Script 웹앱 URL)</strong>
               <span style="display:block; font-size:12px; color:var(--muted); margin-bottom:8px;">회사 계정 비밀번호 없이 개인 Gmail 기반 GAS 웹앱을 연결하면 자동 발송 + 답장 회신 자동 등록이 작동합니다. (비워두면 메일앱 자동채움 모드로 동작)</span>
@@ -3732,6 +3782,38 @@
       NANGMAN.saveSettings({ showDemoLogin: !cur.showDemoLogin });
       renderHub();
       NANGMAN.toast(`체험 버튼 표시가 [${!cur.showDemoLogin ? 'ON' : 'OFF'}]로 저장되었습니다.`);
+    }
+
+    function exportFullBackupJSON() {
+      const db = NANGMAN.getDB();
+      const blob = new Blob([JSON.stringify({ exportedAt: NANGMAN.nowStr(), version: NANGMAN.CONFIG.VERSION, db }, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `낭만도매_전체백업_${NANGMAN.nowStr().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      NANGMAN.toast('전체 데이터 JSON 백업 파일을 다운로드했습니다.');
+    }
+
+    function importFullBackupJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const nextDb = parsed.db || parsed;
+          if (!Array.isArray(nextDb.stores) || !Array.isArray(nextDb.owners)) {
+            return NANGMAN.toast('올바른 낭만도매 백업 JSON 파일이 아닙니다.');
+          }
+          if (!confirm(`백업 파일(매장 ${nextDb.stores.length}개 · 사장님 ${nextDb.owners.length}명)로 현재 로컬 데이터를 복원할까요?`)) return;
+          NANGMAN.saveDB(nextDb);
+          renderHub();
+          NANGMAN.toast('백업 데이터 복원이 완료되었습니다!');
+        } catch (err) {
+          NANGMAN.toast('JSON 복원 오류: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
     }
 
 
@@ -4055,7 +4137,7 @@
           <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${HUB.pickerSearch}" oninput="HUB.pickerSearch=this.value; renderHubBaseStorePickerBody();" />
         </div>
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
-          ${filtered.slice(0, 60).map(s => `
+          ${filtered.map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===curBase.code?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchHubBaseStore('${s.code}')">
               <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
               <span class="badge ${s.code===curBase.code?'badge-blue':'badge-slate'}">${s.code===curBase.code?'현재 기준':s.marketer}</span>

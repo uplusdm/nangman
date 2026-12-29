@@ -6,6 +6,12 @@
   <title>낭만도매 BIZ v6.1 — 소규모법인 · 기업영업 · 지식산업센터 전용</title>
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="낭만도매" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="./css/theme.css" />
   <style>
 
@@ -2143,7 +2149,7 @@
           <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${APP.pickerSearch}" oninput="APP.pickerSearch=this.value; renderBaseStorePickerBody();" />
         </div>
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
-          ${filtered.slice(0, 60).map(s => `
+          ${filtered.map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===APP.baseStoreCode?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
               <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr}</span></div>
               <span class="badge ${s.code===APP.baseStoreCode?'badge-blue':'badge-slate'}">${s.code===APP.baseStoreCode?'현재 기준':s.marketer}</span>

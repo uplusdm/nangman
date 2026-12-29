@@ -6,6 +6,12 @@
   <title>낭만도매 AX v6.1 — 글로벌 · 외국인 데이터 허브 (GLOBAL)</title>
   <meta name="theme-color" content="#0F766E" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="낭만도매" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="./css/theme.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -1532,7 +1538,7 @@
           <input class="input input-sm" style="flex:1; min-width:150px;" placeholder="매장명 · 코드 검색" value="${PICKER.search}" oninput="PICKER.search=this.value; renderBaseStorePickerBody();" />
         </div>
         <div style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;">
-          ${filtered.slice(0, 60).map(s => `
+          ${filtered.map(s => `
             <button type="button" class="btn btn-outline btn-full" style="height:auto; padding:11px 13px; justify-content:space-between; text-align:left; ${s.code===BASE_STORE_CODE?'border-color:var(--blue-600); background:#EFF6FF;':''}" onclick="switchBaseStore('${s.code}')">
               <div><strong style="display:block; font-size:13.5px;">🏬 ${s.name}</strong><span style="font-size:11px; color:var(--muted);">[${s.sido} ${s.sigungu}] ${s.addr || ''}</span></div>
               <span class="badge ${s.code===BASE_STORE_CODE?'badge-blue':'badge-slate'}">${s.code===BASE_STORE_CODE?'현재 기준':(s.marketer || '-')}</span>
