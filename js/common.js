@@ -1,42 +1,43 @@
 /* ============================================================================
-   낭만도매 AX 포털 — 공통 코어 모듈 v6.0 (1-3-3 Hub + 9대 권역 + 1클릭 시연 전환)
+   낭만도매 AX 포털 — 공통 코어 모듈 v6.1 (1-3-3 Hub + 9대 권역 + 1클릭 시연 전환)
    (Supabase Cloud DB + KakaoMap + 9-Region Master + 6-SEG Live Fallback + Demo Switcher)
    ============================================================================ */
 
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v6.0.0',
+    VERSION: 'v6.1.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
     SUPABASE_URL: 'https://bpwkoirrogvfelazqril.supabase.co',
     SUPABASE_KEY: 'sb_publishable_ipeEW7uuD0kb2mQq2f_GSg_Wvybn4Hn',
     GITHUB_REPO: 'https://github.com/uplusdm/nangman',
-    STORAGE_KEY: 'nangman_domae_db_v60',
-    BIZ_KEY: 'nangman_biz_fullspec_v60',
-    TOWN_KEY: 'nangman_town_fullspec_v60',
-    KIDS_KEY: 'nangman_kids_fullspec_v60',
+    STORAGE_KEY: 'nangman_domae_db_v61',
+    BIZ_KEY: 'nangman_biz_fullspec_v61',
+    TOWN_KEY: 'nangman_town_fullspec_v61',
+    KIDS_KEY: 'nangman_kids_fullspec_v61',
     SESSION_KEY: 'nangman_domae_session_v1',
     REMEMBER_KEY: 'nangman_domae_login_memory_v1',
     HISTORY_KEY: 'nangman_domae_recent_accounts_v1',
     VIEW_KEY: 'nangman_domae_view_v1',
     BASE_STORE_KEY: 'nangman_domae_base_store_v1',
-    REGION_FILTER_KEY: 'nangman_domae_region_v60',
+    REGION_FILTER_KEY: 'nangman_domae_region_v61',
+    RADIUS_FILTER_KEY: 'nangman_domae_radius_v61',
     DEMO_BAR_KEY: 'nangman_domae_demobar_v60',
     SETTINGS_KEY: 'nangman_domae_settings_v3'
   };
 
   const REGIONS_9 = [
-    { key: '경수도매', short: '경수', team: '경수도매팀', cities: '수원·화성', sido: '경기도', sidos: ['경기도'], keywords: ['수원', '화성', '용인', '성남', '평택', '안산', '안양', '오산', '시흥', '광명', '과천', '군포', '의왕', '경수'], lat: 37.2636, lng: 127.0286, marketerId: 'mk_gs', marketerName: '박현우', kidsRegionId: 'r_metro' },
-    { key: '경인도매', short: '경인', team: '경인도매팀', cities: '인천·부천', sido: '인천광역시', sidos: ['인천광역시'], keywords: ['인천', '부천', '김포', '강화', '경인'], lat: 37.4563, lng: 126.7052, marketerId: 'mk_gi', marketerName: '최지훈', kidsRegionId: 'r_metro' },
-    { key: '강북도매', short: '강북', team: '강북도매팀', cities: '파주·고양(일산)', sido: '경기도', sidos: ['경기도', '서울특별시'], keywords: ['파주', '고양', '일산', '의정부', '양주', '동두천', '포천', '구리', '남양주', '강북', '노원', '도봉', '은평', '마포', '서대문', '종로', '중구', '용산', '성북', '수도권'], lat: 37.7135, lng: 126.7520, marketerId: 'mk_gb', marketerName: '김도현', kidsRegionId: 'r_metro' },
-    { key: '강동도매', short: '강동', team: '강동도매팀', cities: '서울 강동·하남', sido: '서울특별시', sidos: ['서울특별시', '경기도', '강원특별자치도'], keywords: ['강동', '천호', '송파', '강남', '서초', '하남', '미사', '이천', '여주', '강원', '춘천', '원주'], lat: 37.5385, lng: 127.1238, marketerId: 'mk_gd', marketerName: '윤서연', kidsRegionId: 'r_metro' },
-    { key: '부산경남', short: '부경', team: '부산경남도매팀', cities: '부산·창원', sido: '부산광역시', sidos: ['부산광역시', '경상남도', '울산광역시'], keywords: ['부산', '창원', '김해', '양산', '진주', '거제', '울산', '경남', '영남', '부경'], lat: 35.1578, lng: 129.0600, marketerId: 'mk_bg', marketerName: '이준호', kidsRegionId: 'r_youngnam' },
-    { key: '대구', short: '대구', team: '대구경북도매팀', cities: '대구 수성·달서', sido: '대구광역시', sidos: ['대구광역시', '경상북도'], keywords: ['대구', '수성', '달서', '경산', '구미', '포항', '경주', '안동', '경북'], lat: 35.8581, lng: 128.6306, marketerId: 'mk_dg', marketerName: '정태민', kidsRegionId: 'r_youngnam' },
-    { key: '충청', short: '충청', team: '충청도매팀', cities: '대전·청주', sido: '대전광역시', sidos: ['대전광역시', '세종특별자치시', '충청북도', '충청남도'], keywords: ['대전', '청주', '천안', '아산', '세종', '충주', '충북', '충남', '충청'], lat: 36.3504, lng: 127.3845, marketerId: 'mk_cc', marketerName: '한지민', kidsRegionId: 'r_chungcheong' },
-    { key: '호남', short: '호남', team: '호남도매팀', cities: '광주·순천', sido: '광주광역시', sidos: ['광주광역시', '전라남도', '전북특별자치도'], keywords: ['광주', '순천', '여수', '목포', '영암', '전주', '익산', '군산', '전남', '전북', '호남'], lat: 35.1595, lng: 126.8526, marketerId: 'mk_hn', marketerName: '오승현', kidsRegionId: 'r_chungcheong' },
-    { key: '제주', short: '제주', team: '제주도매팀', cities: '제주시·서귀포', sido: '제주특별자치도', sidos: ['제주특별자치도'], keywords: ['제주', '서귀포', '연동', '중문', '노형'], lat: 33.4890, lng: 126.4983, marketerId: 'mk_jj', marketerName: '강하늘', kidsRegionId: 'r_chungcheong' }
+    { key: '경수도매', short: '경수', team: '경수도매팀', cities: '수원·화성', sido: '경기도', sidos: ['경기도'], keywords: ['수원', '화성', '동탄', '영통', '용인', '성남', '평택', '안산', '안양', '오산', '시흥', '광명', '과천', '군포', '의왕', '경수'], lat: 37.2636, lng: 127.0286, marketerId: 'mk_gs', marketerName: '박현우', kidsRegionId: 'r_metro' },
+    { key: '경인도매', short: '경인', team: '경인도매팀', cities: '인천·부천', sido: '인천광역시', sidos: ['인천광역시'], keywords: ['인천', '구월', '남동', '부평', '송도', '부천', '중동', '김포', '강화', '경인'], lat: 37.4563, lng: 126.7052, marketerId: 'mk_gi', marketerName: '최지훈', kidsRegionId: 'r_metro' },
+    { key: '강북도매', short: '강북', team: '강북도매팀', cities: '파주·고양(일산)', sido: '경기도', sidos: ['경기도', '서울특별시'], keywords: ['파주', '운정', '문발', '월롱', '금촌', '야당', '고양', '일산', '장항', '대화', '의정부', '양주', '동두천', '포천', '구리', '남양주', '강북', '노원', '도봉', '은평', '마포', '서대문', '종로', '용산', '성북', '수도권'], lat: 37.7135, lng: 126.7520, marketerId: 'mk_gb', marketerName: '김도현', kidsRegionId: 'r_metro' },
+    { key: '강동도매', short: '강동', team: '강동도매팀', cities: '서울 강동·하남', sido: '서울특별시', sidos: ['서울특별시', '경기도', '강원특별자치도'], keywords: ['강동', '천호', '둔촌', '고덕', '송파', '강남', '서초', '광진', '자양', '하남', '미사', '교산', '이천', '여주', '강원', '춘천', '원주'], lat: 37.5385, lng: 127.1238, marketerId: 'mk_gd', marketerName: '윤서연', kidsRegionId: 'r_metro' },
+    { key: '부산경남도매', short: '부경', team: '부산경남도매팀', cities: '부산·창원', sido: '부산광역시', sidos: ['부산광역시', '경상남도', '울산광역시'], keywords: ['부산', '서면', '부전', '전포', '센텀', '사상', '에코델타', '창원', '상남', '김해', '양산', '진주', '거제', '울산', '경남', '영남', '부산경남도매', '부경'], lat: 35.1578, lng: 129.0600, marketerId: 'mk_bg', marketerName: '이준호', kidsRegionId: 'r_youngnam' },
+    { key: '대구경북도매', short: '대경', team: '대구경북도매팀', cities: '대구 수성·달서', sido: '대구광역시', sidos: ['대구광역시', '경상북도'], keywords: ['대구경북도매', '수성', '범어', '알파시티', '달서', '월성', '성서', '경산', '구미', '포항', '경주', '안동', '경북', '대구경북', '대경'], lat: 35.8581, lng: 128.6306, marketerId: 'mk_dg', marketerName: '정태민', kidsRegionId: 'r_youngnam' },
+    { key: '충청도매', short: '충청도매', team: '충청도매팀', cities: '대전·청주', sido: '대전광역시', sidos: ['대전광역시', '세종특별자치시', '충청북도', '충청남도'], keywords: ['대전', '둔산', '대덕', '유성', '탄방', '청주', '복대', '오창', '천안', '아산', '세종', '충주', '충북', '충남', '충청도매'], lat: 36.3504, lng: 127.3845, marketerId: 'mk_cc', marketerName: '한지민', kidsRegionId: 'r_chungcheong' },
+    { key: '호남도매', short: '호남도매', team: '호남도매팀', cities: '광주·순천', sido: '광주광역시', sidos: ['광주광역시', '전라남도', '전북특별자치도'], keywords: ['광주', '상무', '치평', '월곡', '첨단', '순천', '신대', '율촌', '여수', '목포', '영암', '대불', '전주', '익산', '군산', '전남', '전북', '호남도매'], lat: 35.1595, lng: 126.8526, marketerId: 'mk_hn', marketerName: '오승현', kidsRegionId: 'r_chungcheong' },
+    { key: '제주도매', short: '제주도매', team: '제주도매팀', cities: '제주시·서귀포', sido: '제주특별자치도', sidos: ['제주특별자치도'], keywords: ['제주도매', '서귀포', '연동', '중문', '노형', '애월'], lat: 33.4890, lng: 126.4983, marketerId: 'mk_jj', marketerName: '강하늘', kidsRegionId: 'r_chungcheong' }
   ];
 
   const HUB_SEGS = [
@@ -94,7 +95,7 @@ window.NANGMAN = (() => {
     ['경기도', ['경기도', '경기']],
     ['인천광역시', ['인천광역시', '인천시', '인천']],
     ['부산광역시', ['부산광역시', '부산시', '부산']],
-    ['대구광역시', ['대구광역시', '대구시', '대구']],
+    ['대구광역시', ['대구광역시', '대구시', '대구경북도매']],
     ['대전광역시', ['대전광역시', '대전시', '대전']],
     ['광주광역시', ['광주광역시', '광주시', '광주']],
     ['울산광역시', ['울산광역시', '울산시', '울산']],
@@ -106,7 +107,7 @@ window.NANGMAN = (() => {
     ['전라남도', ['전라남도', '전남']],
     ['경상북도', ['경상북도', '경북']],
     ['경상남도', ['경상남도', '경남']],
-    ['제주특별자치도', ['제주특별자치도', '제주도', '제주']]
+    ['제주특별자치도', ['제주특별자치도', '제주도', '제주도매']]
   ];
 
   function parseRegionFromAddress(address = '', fallbackChannel = '') {
@@ -137,9 +138,9 @@ window.NANGMAN = (() => {
       else if (fallbackChannel.includes('수도권')) sido = '경기도';
       else if (fallbackChannel.includes('서울') || fallbackChannel.includes('집단상가')) sido = '서울특별시';
       else if (fallbackChannel.includes('영남') || fallbackChannel.includes('부산')) sido = '부산광역시';
-      else if (fallbackChannel.includes('충청')) sido = '대전광역시';
-      else if (fallbackChannel.includes('호남') || fallbackChannel.includes('전남')) sido = '전라남도';
-      else if (fallbackChannel.includes('제주')) sido = '제주특별자치도';
+      else if (fallbackChannel.includes('충청도매')) sido = '대전광역시';
+      else if (fallbackChannel.includes('호남도매') || fallbackChannel.includes('전남')) sido = '전라남도';
+      else if (fallbackChannel.includes('제주도매')) sido = '제주특별자치도';
       else sido = '기타 지역';
     }
     return { sido: sido || '기타 지역', sigungu: sigungu || '전체' };
@@ -190,6 +191,73 @@ window.NANGMAN = (() => {
       window.dispatchEvent(new CustomEvent('nangman:regionchange', { detail: { region: valid } }));
     } catch {}
     return valid;
+  }
+
+  function getActiveRadius(user = null) {
+    const u = user || getSession();
+    const saved = localStorage.getItem(CONFIG.RADIUS_FILTER_KEY);
+    if (saved !== null && saved !== '') {
+      const num = Number(saved);
+      if (Number.isFinite(num) && num >= 0) return num;
+    }
+    // 판매점 사장님은 기본 반경 5km(매장 주소 기반), 관리자/마케터는 기본 0(권역 전체)
+    return (u && u.role === 'OWNER') ? 5000 : 0;
+  }
+
+  function setActiveRadius(meters) {
+    const num = Number(meters);
+    const valid = (Number.isFinite(num) && num >= 0) ? num : 0;
+    localStorage.setItem(CONFIG.RADIUS_FILTER_KEY, String(valid));
+    try {
+      window.dispatchEvent(new CustomEvent('nangman:regionchange', { detail: { region: getActiveRegion(), radius: valid } }));
+    } catch {}
+    return valid;
+  }
+
+  function formatDist(meters) {
+    const m = Number(meters);
+    if (!Number.isFinite(m) || m < 0) return '-';
+    if (m < 1000) return `${Math.round(m)}m`;
+    return `${(m / 1000).toFixed(1)}km`;
+  }
+
+  function filterAndSortByStore(list, { baseStore = null, regionKey = null, radiusMeters = null, user = null } = {}) {
+    const arr = Array.isArray(list) ? list : [];
+    const u = user || getSession();
+    const base = baseStore ? normalizeStore(baseStore) : resolveBaseStore(u);
+    const activeRegion = regionKey !== null ? regionKey : (u && u.role !== 'ADMIN' ? inferWholesaleRegion(base) : getActiveRegion());
+    const radius = radiusMeters !== null ? Number(radiusMeters) : getActiveRadius(u);
+
+    const enriched = arr.map(item => {
+      const reg = inferWholesaleRegion(item);
+      const hasCoord = Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lng)) && Math.abs(Number(item.lat)) > 1;
+      const dist = (base && hasCoord) ? calcDist(base.lat, base.lng, item.lat, item.lng) : null;
+      return { ...item, _region: reg, _dist: dist };
+    });
+
+    // 1) 사장님(OWNER) 또는 반경 지정(>0) 시: 기준 매장 GPS 거리 우선!
+    if (radius > 0) {
+      const within = enriched
+        .filter(x => x._dist !== null && x._dist <= radius)
+        .sort((a, b) => (a._dist ?? 9999999) - (b._dist ?? 9999999));
+      if (within.length > 0) {
+        return { rows: within, mode: 'radius', radius, region: activeRegion, base, fallbackUsed: false };
+      }
+      // 선택 반경 내에 샘플이 0건이면 같은 권역(또는 전국)에서 가장 가까운 순으로 안전 폴백
+      const sameReg = enriched
+        .filter(x => activeRegion === '전체' || x._region === activeRegion)
+        .sort((a, b) => (a._dist ?? 9999999) - (b._dist ?? 9999999));
+      const nearest = sameReg.length > 0
+        ? sameReg
+        : [...enriched].sort((a, b) => (a._dist ?? 9999999) - (b._dist ?? 9999999)).slice(0, 6);
+      return { rows: nearest, mode: 'nearest_fallback', radius, region: activeRegion, base, fallbackUsed: true };
+    }
+
+    // 2) 권역 전체(radius === 0) 시: 권역 필터 + 기준 매장 가까운 순 정렬
+    const byRegion = enriched
+      .filter(x => activeRegion === '전체' || x._region === activeRegion)
+      .sort((a, b) => (a._dist ?? 9999999) - (b._dist ?? 9999999));
+    return { rows: byRegion, mode: 'region', radius: 0, region: activeRegion, base, fallbackUsed: false };
   }
 
   function calcDist(lat1, lng1, lat2, lng2) {
@@ -895,11 +963,11 @@ window.NANGMAN = (() => {
         { id: 'mk_gi', pw: '1234', name: '최지훈', role: 'MARKETER', title: '경인도매 채널 마케터', channel: '경인도매', storeName: '인천·부천 권역 거점' },
         { id: 'mk_gb', pw: '1234', name: '김도현', role: 'MARKETER', title: '강북도매 채널 마케터', channel: '강북도매', storeName: '파주·고양(일산) 권역 거점' },
         { id: 'mk_gd', pw: '1234', name: '윤서연', role: 'MARKETER', title: '강동도매 채널 마케터', channel: '강동도매', storeName: '서울 강동·하남 권역 거점' },
-        { id: 'mk_bg', pw: '1234', name: '이준호', role: 'MARKETER', title: '부산경남 채널 마케터', channel: '부산경남', storeName: '부산·창원 권역 거점' },
-        { id: 'mk_dg', pw: '1234', name: '정태민', role: 'MARKETER', title: '대구 권역 마케터', channel: '대구', storeName: '대구 수성·달서 권역 거점' },
-        { id: 'mk_cc', pw: '1234', name: '한지민', role: 'MARKETER', title: '충청 권역 마케터', channel: '충청', storeName: '대전·청주 권역 거점' },
-        { id: 'mk_hn', pw: '1234', name: '오승현', role: 'MARKETER', title: '호남 권역 마케터', channel: '호남', storeName: '광주·순천 권역 거점' },
-        { id: 'mk_jj', pw: '1234', name: '강하늘', role: 'MARKETER', title: '제주 권역 마케터', channel: '제주', storeName: '제주시·서귀포 권역 거점' }
+        { id: 'mk_bg', pw: '1234', name: '이준호', role: 'MARKETER', title: '부산경남도매 채널 마케터', channel: '부산경남도매', storeName: '부산·창원 권역 거점' },
+        { id: 'mk_dg', pw: '1234', name: '정태민', role: 'MARKETER', title: '대구경북도매 채널 마케터', channel: '대구경북도매', storeName: '대구 수성·달서 권역 거점' },
+        { id: 'mk_cc', pw: '1234', name: '한지민', role: 'MARKETER', title: '충청도매 채널 마케터', channel: '충청도매', storeName: '대전·청주 권역 거점' },
+        { id: 'mk_hn', pw: '1234', name: '오승현', role: 'MARKETER', title: '호남도매 채널 마케터', channel: '호남도매', storeName: '광주·순천 권역 거점' },
+        { id: 'mk_jj', pw: '1234', name: '강하늘', role: 'MARKETER', title: '제주도매 채널 마케터', channel: '제주도매', storeName: '제주시·서귀포 권역 거점' }
       ],
       stores: [
         { code: 'DM-21001', name: '수원 영통 스마트존', channel: '경수도매', team: '경수도매팀', marketer: '박현우', sido: '경기도', sigungu: '수원시 영통구', dong: '영통동', addr: '경기도 수원시 영통구 영통동 996-4', lat: 37.2512, lng: 127.0715, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
@@ -910,16 +978,16 @@ window.NANGMAN = (() => {
         { code: 'DM-10488', name: '일산 스마트통신', channel: '강북도매', team: '강북도매팀', marketer: '김도현', sido: '경기도', sigungu: '고양시 일산동구', dong: '장항동', addr: '경기도 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: false } },
         { code: 'DM-24001', name: '천호 로데오모바일', channel: '강동도매', team: '강동도매팀', marketer: '윤서연', sido: '서울특별시', sigungu: '강동구', dong: '천호동', addr: '서울특별시 강동구 천호대로 1005', lat: 37.5387, lng: 127.1239, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
         { code: 'DM-24002', name: '하남 미사 스마트샵', channel: '강동도매', team: '강동도매팀', marketer: '윤서연', sido: '경기도', sigungu: '하남시', dong: '망월동', addr: '경기도 하남시 미사강변중앙로 181', lat: 37.5632, lng: 127.1924, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
-        { code: 'DM-30219', name: '서면 모바일프라자', channel: '부산경남', team: '부산경남도매팀', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
-        { code: 'DM-30220', name: '창원 상남 통신관', channel: '부산경남', team: '부산경남도매팀', marketer: '이준호', sido: '경상남도', sigungu: '창원시 성산구', dong: '상남동', addr: '경상남도 창원시 성산구 마디미로 28', lat: 35.2227, lng: 128.6816, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: true } },
-        { code: 'DM-31001', name: '수성 범어 모바일허브', channel: '대구', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '수성구', dong: '범어동', addr: '대구광역시 수성구 달구벌대로 2410', lat: 35.8591, lng: 128.6246, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
-        { code: 'DM-31002', name: '달서 월성 스마트통신', channel: '대구', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '달서구', dong: '월성동', addr: '대구광역시 달서구 조암로 32', lat: 35.8266, lng: 128.5256, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: false } },
-        { code: 'DM-41001', name: '대전 둔산 텔레콤', channel: '충청', team: '충청도매팀', marketer: '한지민', sido: '대전광역시', sigungu: '서구', dong: '둔산동', addr: '대전광역시 서구 둔산로 121', lat: 36.3519, lng: 127.3782, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
-        { code: 'DM-41002', name: '청주 복대 모바일존', channel: '충청', team: '충청도매팀', marketer: '한지민', sido: '충청북도', sigungu: '청주시 흥덕구', dong: '복대동', addr: '충청북도 청주시 흥덕구 대농로 47', lat: 36.6428, lng: 127.4272, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } },
-        { code: 'DM-51001', name: '광주 상무 스마트통신', channel: '호남', team: '호남도매팀', marketer: '오승현', sido: '광주광역시', sigungu: '서구', dong: '치평동', addr: '광주광역시 서구 상무중앙로 78', lat: 35.1531, lng: 126.8514, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
-        { code: 'DM-51002', name: '순천 신대 모바일관', channel: '호남', team: '호남도매팀', marketer: '오승현', sido: '전라남도', sigungu: '순천시', dong: '해룡면', addr: '전라남도 순천시 해룡면 매안로 126', lat: 34.9352, lng: 127.5528, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
-        { code: 'DM-61001', name: '제주 연동 하이퍼샵', channel: '제주', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '제주시', dong: '연동', addr: '제주특별자치도 제주시 신대로 104', lat: 33.4888, lng: 126.4912, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
-        { code: 'DM-61002', name: '서귀포 중문 통신센터', channel: '제주', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '서귀포시', dong: '중문동', addr: '제주특별자치도 서귀포시 천제연로 188', lat: 33.2512, lng: 126.4241, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } }
+        { code: 'DM-30219', name: '서면 모바일프라자', channel: '부산경남도매', team: '부산경남도매팀', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
+        { code: 'DM-30220', name: '창원 상남 통신관', channel: '부산경남도매', team: '부산경남도매팀', marketer: '이준호', sido: '경상남도', sigungu: '창원시 성산구', dong: '상남동', addr: '경상남도 창원시 성산구 마디미로 28', lat: 35.2227, lng: 128.6816, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: true } },
+        { code: 'DM-31001', name: '수성 범어 모바일허브', channel: '대구경북도매', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '수성구', dong: '범어동', addr: '대구광역시 수성구 달구벌대로 2410', lat: 35.8591, lng: 128.6246, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-31002', name: '달서 월성 스마트통신', channel: '대구경북도매', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '달서구', dong: '월성동', addr: '대구광역시 달서구 조암로 32', lat: 35.8266, lng: 128.5256, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: false } },
+        { code: 'DM-41001', name: '대전 둔산 텔레콤', channel: '충청도매', team: '충청도매팀', marketer: '한지민', sido: '대전광역시', sigungu: '서구', dong: '둔산동', addr: '대전광역시 서구 둔산로 121', lat: 36.3519, lng: 127.3782, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-41002', name: '청주 복대 모바일존', channel: '충청도매', team: '충청도매팀', marketer: '한지민', sido: '충청북도', sigungu: '청주시 흥덕구', dong: '복대동', addr: '충청북도 청주시 흥덕구 대농로 47', lat: 36.6428, lng: 127.4272, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } },
+        { code: 'DM-51001', name: '광주 상무 스마트통신', channel: '호남도매', team: '호남도매팀', marketer: '오승현', sido: '광주광역시', sigungu: '서구', dong: '치평동', addr: '광주광역시 서구 상무중앙로 78', lat: 35.1531, lng: 126.8514, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
+        { code: 'DM-51002', name: '순천 신대 모바일관', channel: '호남도매', team: '호남도매팀', marketer: '오승현', sido: '전라남도', sigungu: '순천시', dong: '해룡면', addr: '전라남도 순천시 해룡면 매안로 126', lat: 34.9352, lng: 127.5528, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-61001', name: '제주 연동 하이퍼샵', channel: '제주도매', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '제주시', dong: '연동', addr: '제주특별자치도 제주시 신대로 104', lat: 33.4888, lng: 126.4912, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-61002', name: '서귀포 중문 통신센터', channel: '제주도매', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '서귀포시', dong: '중문동', addr: '제주특별자치도 서귀포시 천제연로 188', lat: 33.2512, lng: 126.4241, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } }
       ],
       owners: [
         { id: 'ow_gs1', name: '이정훈', dob: '840512', phone: '01021010001', storeCode: 'DM-21001', storeName: '수원 영통 스마트존', channel: '경수도매', address: '경기도 수원시 영통구 영통동 996-4', marketerId: 'mk_gs', marketerName: '박현우', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:15', visits7d: 7, bizHits: 19, kidsHits: 14 },
@@ -930,35 +998,35 @@ window.NANGMAN = (() => {
         { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '강북도매', address: '경기도 고양시 일산동구 장항동 756', marketerId: 'mk_gb', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 },
         { id: 'ow_gd1', name: '강태우', dob: '810719', phone: '01024010001', storeCode: 'DM-24001', storeName: '천호 로데오모바일', channel: '강동도매', address: '서울특별시 강동구 천호대로 1005', marketerId: 'mk_gd', marketerName: '윤서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 11:10', visits7d: 6, bizHits: 16, kidsHits: 12 },
         { id: 'ow_gd2', name: '서미연', dob: '890402', phone: '01024010002', storeCode: 'DM-24002', storeName: '하남 미사 스마트샵', channel: '강동도매', address: '경기도 하남시 미사강변중앙로 181', marketerId: 'mk_gd', marketerName: '윤서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 08:50', visits7d: 7, bizHits: 13, kidsHits: 20 },
-        { id: 'ow_bg1', name: '송민재', dob: '830618', phone: '01030010001', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', address: '부산광역시 부산진구 부전동 503-15', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:30', visits7d: 6, bizHits: 17, kidsHits: 13 },
-        { id: 'ow_bg2', name: '한소희', dob: '860925', phone: '01030010002', storeCode: 'DM-30220', storeName: '창원 상남 통신관', channel: '부산경남', address: '경상남도 창원시 성산구 마디미로 28', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 15:10', visits7d: 5, bizHits: 14, kidsHits: 10 },
-        { id: 'ow_dg1', name: '조현석', dob: '801011', phone: '01031010001', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구', address: '대구광역시 수성구 달구벌대로 2410', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:22', visits7d: 5, bizHits: 12, kidsHits: 18 },
-        { id: 'ow_dg2', name: '임수빈', dob: '880227', phone: '01031010002', storeCode: 'DM-31002', storeName: '달서 월성 스마트통신', channel: '대구', address: '대구광역시 달서구 조암로 32', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 14:45', visits7d: 4, bizHits: 10, kidsHits: 12 },
-        { id: 'ow_cc1', name: '백승우', dob: '841122', phone: '01041010001', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청', address: '대전광역시 서구 둔산로 121', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:15', visits7d: 6, bizHits: 16, kidsHits: 15 },
-        { id: 'ow_cc2', name: '신혜진', dob: '870309', phone: '01041010002', storeCode: 'DM-41002', storeName: '청주 복대 모바일존', channel: '충청', address: '충청북도 청주시 흥덕구 대농로 47', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 19:05', visits7d: 5, bizHits: 13, kidsHits: 11 },
-        { id: 'ow_hn1', name: '권도윤', dob: '850714', phone: '01051010001', storeCode: 'DM-51001', storeName: '광주 상무 스마트통신', channel: '호남', address: '광주광역시 서구 상무중앙로 78', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:50', visits7d: 5, bizHits: 15, kidsHits: 12 },
-        { id: 'ow_hn2', name: '유나영', dob: '890605', phone: '01051010002', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남', address: '전라남도 순천시 해룡면 매안로 126', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 17:55', visits7d: 6, bizHits: 11, kidsHits: 16 },
-        { id: 'ow_jj1', name: '고은우', dob: '830130', phone: '01061010001', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주', address: '제주특별자치도 제주시 신대로 104', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:42', visits7d: 6, bizHits: 14, kidsHits: 13 },
-        { id: 'ow_jj2', name: '문지아', dob: '880819', phone: '01061010002', storeCode: 'DM-61002', storeName: '서귀포 중문 통신센터', channel: '제주', address: '제주특별자치도 서귀포시 천제연로 188', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 16:30', visits7d: 4, bizHits: 9, kidsHits: 10 }
+        { id: 'ow_bg1', name: '송민재', dob: '830618', phone: '01030010001', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남도매', address: '부산광역시 부산진구 부전동 503-15', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:30', visits7d: 6, bizHits: 17, kidsHits: 13 },
+        { id: 'ow_bg2', name: '한소희', dob: '860925', phone: '01030010002', storeCode: 'DM-30220', storeName: '창원 상남 통신관', channel: '부산경남도매', address: '경상남도 창원시 성산구 마디미로 28', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 15:10', visits7d: 5, bizHits: 14, kidsHits: 10 },
+        { id: 'ow_dg1', name: '조현석', dob: '801011', phone: '01031010001', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구경북도매', address: '대구광역시 수성구 달구벌대로 2410', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:22', visits7d: 5, bizHits: 12, kidsHits: 18 },
+        { id: 'ow_dg2', name: '임수빈', dob: '880227', phone: '01031010002', storeCode: 'DM-31002', storeName: '달서 월성 스마트통신', channel: '대구경북도매', address: '대구광역시 달서구 조암로 32', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 14:45', visits7d: 4, bizHits: 10, kidsHits: 12 },
+        { id: 'ow_cc1', name: '백승우', dob: '841122', phone: '01041010001', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청도매', address: '대전광역시 서구 둔산로 121', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:15', visits7d: 6, bizHits: 16, kidsHits: 15 },
+        { id: 'ow_cc2', name: '신혜진', dob: '870309', phone: '01041010002', storeCode: 'DM-41002', storeName: '청주 복대 모바일존', channel: '충청도매', address: '충청북도 청주시 흥덕구 대농로 47', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 19:05', visits7d: 5, bizHits: 13, kidsHits: 11 },
+        { id: 'ow_hn1', name: '권도윤', dob: '850714', phone: '01051010001', storeCode: 'DM-51001', storeName: '광주 상무 스마트통신', channel: '호남도매', address: '광주광역시 서구 상무중앙로 78', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:50', visits7d: 5, bizHits: 15, kidsHits: 12 },
+        { id: 'ow_hn2', name: '유나영', dob: '890605', phone: '01051010002', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남도매', address: '전라남도 순천시 해룡면 매안로 126', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 17:55', visits7d: 6, bizHits: 11, kidsHits: 16 },
+        { id: 'ow_jj1', name: '고은우', dob: '830130', phone: '01061010001', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주도매', address: '제주특별자치도 제주시 신대로 104', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:42', visits7d: 6, bizHits: 14, kidsHits: 13 },
+        { id: 'ow_jj2', name: '문지아', dob: '880819', phone: '01061010002', storeCode: 'DM-61002', storeName: '서귀포 중문 통신센터', channel: '제주도매', address: '제주특별자치도 서귀포시 천제연로 188', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 16:30', visits7d: 4, bizHits: 9, kidsHits: 10 }
       ],
       ownerRequests: [
         { id: 'req_seed1', name: '강현우', dob: '870418', phone: '01087654321', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', status: '대기', createdAt: '2026-12-28 11:20' },
         { id: 'req_seed2', name: '장민규', dob: '860211', phone: '01077123456', storeCode: 'DM-21001', storeName: '수원 영통 스마트존', channel: '경수도매', marketerId: 'mk_gs', marketerName: '박현우', status: '대기', createdAt: '2026-12-29 09:05' },
-        { id: 'req_seed3', name: '배수진', dob: '900522', phone: '01066554433', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', status: '대기', createdAt: '2026-12-29 10:12' }
+        { id: 'req_seed3', name: '배수진', dob: '900522', phone: '01066554433', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남도매', marketerId: 'mk_bg', marketerName: '이준호', status: '대기', createdAt: '2026-12-29 10:12' }
       ],
       tickets: [
         { id: 'tk_gs1', ownerId: 'ow_gs1', ownerName: '이정훈', storeName: '수원 영통 스마트존', channel: '경수도매', marketerId: 'mk_gs', marketerName: '박현우', bizName: '(주)세미테크 영통R&D', type: '법인폰·기업인터넷', note: '반도체 협력사 임직원 22회선 법인 전환 및 기가 오피스넷 견적 요청합니다.', status: '접수', createdAt: '2026-12-29 09:20' },
         { id: 'tk_gi1', ownerId: 'ow_gi1', ownerName: '박성민', storeName: '인천 구월 모바일센터', channel: '경인도매', marketerId: 'mk_gi', marketerName: '최지훈', bizName: '남동공단 (주)한성물류', type: '외국인 단체개통', note: '베트남·우즈벡 근로자 14명 후불 전환 및 기숙사 와이파이 상담 지원 요청', status: '진행중', createdAt: '2026-12-28 16:40' },
         { id: 'tk_gb1', ownerId: 'ow01', ownerName: '최민수', storeName: '운정 하이퍼모바일', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', bizName: '(주)한빛정밀기계', type: '법인폰·기업인터넷', note: '기존 타사 15회선 1월 약정 만료. 법인 결합 견적표 요청드립니다.', status: '접수', createdAt: '2026-12-29 09:50' },
         { id: 'tk_gd1', ownerId: 'ow_gd2', ownerName: '서미연', storeName: '하남 미사 스마트샵', channel: '강동도매', marketerId: 'mk_gd', marketerName: '윤서연', bizName: '미사 브런치라운지', type: '우리가게패키지', note: '신규 개업 대형 카페 결제안심인터넷+CCTV 6대+테이블오더 15대 견적 문의', status: '진행중', createdAt: '2026-12-28 15:10' },
-        { id: 'tk_bg1', ownerId: 'ow_bg1', ownerName: '송민재', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', bizName: '센텀 블루베이커리', type: '우리가게패키지', note: '신규 오픈 베이커리 인터넷+AI전화+포스 결합 동행 상담 요청', status: '접수', createdAt: '2026-12-29 10:35' },
-        { id: 'tk_dg1', ownerId: 'ow_dg1', ownerName: '조현석', storeName: '수성 범어 모바일허브', channel: '대구', marketerId: 'mk_dg', marketerName: '정태민', bizName: '범어 바른수학학원', type: '키즈·제휴 프로모션', note: '예비초등 학부모 설명회 키즈폰 공동 부스 홍보물 지원 요청', status: '접수', createdAt: '2026-12-28 14:20' },
-        { id: 'tk_cc1', ownerId: 'ow_cc1', ownerName: '백승우', storeName: '대전 둔산 텔레콤', channel: '충청', marketerId: 'mk_cc', marketerName: '한지민', bizName: '대덕바이오랩(주)', type: '법인폰·기업인터넷', note: '연구단지 입주 법인 기업전용회선 및 임직원 법인폰 18대 제안서 요청', status: '진행중', createdAt: '2026-12-29 08:45' },
-        { id: 'tk_hn1', ownerId: 'ow_hn2', ownerName: '유나영', storeName: '순천 신대 모바일관', channel: '호남', marketerId: 'mk_hn', marketerName: '오승현', bizName: '신대지구 에듀하이 입주예정자', type: '신축입주 공동구매', note: '사전점검일 인터넷+IPTV+키즈폰 공동구매 혜택 안내표 요청드립니다.', status: '접수', createdAt: '2026-12-28 17:30' },
-        { id: 'tk_jj1', ownerId: 'ow_jj1', ownerName: '고은우', storeName: '제주 연동 하이퍼샵', channel: '제주', marketerId: 'mk_jj', marketerName: '강하늘', bizName: '애월 오션스테이 리조트', type: '소호·숙박 IPTV/와이파이', note: '객실 24개 기가와이파이 + IPTV 일괄 교체 견적 문의', status: '접수', createdAt: '2026-12-29 11:05' }
+        { id: 'tk_bg1', ownerId: 'ow_bg1', ownerName: '송민재', storeName: '서면 모바일프라자', channel: '부산경남도매', marketerId: 'mk_bg', marketerName: '이준호', bizName: '센텀 블루베이커리', type: '우리가게패키지', note: '신규 오픈 베이커리 인터넷+AI전화+포스 결합 동행 상담 요청', status: '접수', createdAt: '2026-12-29 10:35' },
+        { id: 'tk_dg1', ownerId: 'ow_dg1', ownerName: '조현석', storeName: '수성 범어 모바일허브', channel: '대구경북도매', marketerId: 'mk_dg', marketerName: '정태민', bizName: '범어 바른수학학원', type: '키즈·제휴 프로모션', note: '예비초등 학부모 설명회 키즈폰 공동 부스 홍보물 지원 요청', status: '접수', createdAt: '2026-12-28 14:20' },
+        { id: 'tk_cc1', ownerId: 'ow_cc1', ownerName: '백승우', storeName: '대전 둔산 텔레콤', channel: '충청도매', marketerId: 'mk_cc', marketerName: '한지민', bizName: '대덕바이오랩(주)', type: '법인폰·기업인터넷', note: '연구단지 입주 법인 기업전용회선 및 임직원 법인폰 18대 제안서 요청', status: '진행중', createdAt: '2026-12-29 08:45' },
+        { id: 'tk_hn1', ownerId: 'ow_hn2', ownerName: '유나영', storeName: '순천 신대 모바일관', channel: '호남도매', marketerId: 'mk_hn', marketerName: '오승현', bizName: '신대지구 에듀하이 입주예정자', type: '신축입주 공동구매', note: '사전점검일 인터넷+IPTV+키즈폰 공동구매 혜택 안내표 요청드립니다.', status: '접수', createdAt: '2026-12-28 17:30' },
+        { id: 'tk_jj1', ownerId: 'ow_jj1', ownerName: '고은우', storeName: '제주 연동 하이퍼샵', channel: '제주도매', marketerId: 'mk_jj', marketerName: '강하늘', bizName: '애월 오션스테이 리조트', type: '소호·숙박 IPTV/와이파이', note: '객실 24개 기가와이파이 + IPTV 일괄 교체 견적 문의', status: '접수', createdAt: '2026-12-29 11:05' }
       ],
       news: [
-        { id: 'nw_v60_1', appScope: 'ALL', category: 'v6.0 전국 9권역 개편', title: '낭만도매 AX v6.0 오픈 — 1 허브 + 6 SEG + 전국 9대 도매 권역 시연 모드', body: '경수·경인·강북·강동·부산경남·대구·충청·호남·제주 9개 권역별 마케터 및 판매점 샘플과 우측 하단 [1클릭 권역·계정 전환 바]가 탑재되었습니다.', readBy: [], createdAt: '2026-12-29 14:00' },
+        { id: 'nw_v60_1', appScope: 'ALL', category: 'v6.0 전국 9권역 개편', title: '낭만도매 AX v6.0 오픈 — 1 허브 + 6 SEG + 전국 9대 도매 권역 시연 모드', body: '경수도매·경인도매·강북도매·강동도매·부산경남도매·대구경북도매·충청도매·호남도매·제주도매 9개 권역별 마케터 및 판매점 샘플과 우측 하단 [1클릭 권역·계정 전환 바]가 탑재되었습니다.', readBy: [], createdAt: '2026-12-29 14:00' },
         { id: 'nw_v60_2', appScope: 'ALL', category: '데이터 허브 3종', title: '글로벌 · 인구주거 · 상권프로 데이터 허브 Supabase 실시간 연동 지원', body: '신규 3대 데이터 허브와 6대 SEG 대시보드가 권역 선택에 따라 실시간으로 지표·지도·추천 리스트를 자동 전환합니다.', readBy: [], createdAt: '2026-12-29 12:30' },
         { id: 'nw_v60_3', appScope: 'ALL', category: '자동화 에이전트', title: '공공데이터·네이버·학사일정 자동 수집 에이전트 정상 가동중', body: '매일 06:00 GitHub Actions 파이프라인이 Supabase DB를 자동 최신화하며, 네트워크 지연 시 로컬 폴백으로 현장 끊김을 방지합니다.', readBy: [], createdAt: '2026-12-28 21:30' }
       ],
@@ -971,16 +1039,16 @@ window.NANGMAN = (() => {
         { id: 'no_gb2', region: '강북도매', name: '일산 킨텍스 고기연구소', category: '음식점·카페', permitDate: '2026-12-26', sido: '경기도', sigungu: '고양시 일산동구', addr: '경기도 고양시 일산동구 정발산로 31', lat: 37.6598, lng: 126.7731, packageRec: '결제안심인터넷 + 테이블오더 18대 + CCTV', status: '견적협의', memo: '대형 육류전문점 · 테이블오더 결합 수요 높음' },
         { id: 'no_gd1', region: '강동도매', name: '천호 스마일 교정치과', category: '병의원·약국', permitDate: '2026-12-27', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 올림픽로 664 5층', lat: 37.5401, lng: 127.1255, packageRec: '기업인터넷 + AI 전화응대 + 지능형 CCTV', status: '미방문', memo: '천호역 5번출구 신축 상가 개원 준비' },
         { id: 'no_gd2', region: '강동도매', name: '미사강변 모닝베이커리', category: '음식점·카페', permitDate: '2026-12-26', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 미사강변동로 85 1층', lat: 37.5648, lng: 127.1942, packageRec: '우리가게패키지 + AI 예약전화 + IPTV', status: '명함전달', memo: '사장님 1/2 방문 상담 확정' },
-        { id: 'no_bg1', region: '부산경남', name: '서면 블루베이커리 로스터리', category: '음식점·카페', permitDate: '2026-12-27', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 서전로 38 1층', lat: 35.1589, lng: 129.0622, packageRec: '우리가게패키지 + 테이블오더 + CCTV 4대', status: '미방문', memo: '전포카페거리 초입 신규 인허가' },
-        { id: 'no_bg2', region: '부산경남', name: '상남 튼튼정형외과', category: '병의원·약국', permitDate: '2026-12-25', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 중앙대로 94 4층', lat: 35.2241, lng: 128.6838, packageRec: '기업전용회선 + 기업전화 10대 + CCTV', status: '견적협의', memo: '마케터 동행 기업인터넷 제안 예정' },
-        { id: 'no_dg1', region: '대구', name: '범어 에듀프리미엄 스터디카페', category: '체육·학원', permitDate: '2026-12-27', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어로 112 3층', lat: 35.8608, lng: 128.6274, packageRec: '기가인터넷 1G + 지능형 CCTV 8대 + 무인출입', status: '미방문', memo: '수성구 학원가 중심 · 24시 무인 보안 수요' },
-        { id: 'no_dg2', region: '대구', name: '월성 살롱드뷰티 헤어', category: '미용·뷰티', permitDate: '2026-12-26', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월배로 180 2층', lat: 35.8281, lng: 128.5282, packageRec: '결제안심인터넷 + AI 예약전화 + 와이파이', status: '미방문', memo: '신규 미용실 오픈 준비중' },
-        { id: 'no_cc1', region: '충청', name: '둔산 오크우드 다이닝펍', category: '음식점·카페', permitDate: '2026-12-27', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산중로 54 1층', lat: 36.3532, lng: 127.3812, packageRec: '결제안심인터넷 + 테이블오더 16대 + CCTV', status: '미방문', memo: '둔산 중심상권 신규 매장' },
-        { id: 'no_cc2', region: '충청', name: '복대 스마트 키즈치과', category: '병의원·약국', permitDate: '2026-12-25', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 55 3층', lat: 36.6442, lng: 127.4295, packageRec: '기업인터넷 + AI 전화 + 키즈폰 제휴배너', status: '명함전달', memo: '지웰시티 인근 학부모 밀집 상권' },
-        { id: 'no_hn1', region: '호남', name: '상무지구 루프탑 브런치', category: '음식점·카페', permitDate: '2026-12-27', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무평화로 89 2층', lat: 35.1548, lng: 126.8535, packageRec: '우리가게패키지 + CCTV 4대 + 와이파이', status: '미방문', memo: '상무지구 직장인 밀집 구역 신규 오픈' },
-        { id: 'no_hn2', region: '호남', name: '신대 바른태권도장', category: '체육·학원', permitDate: '2026-12-26', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대로 98 4층', lat: 34.9368, lng: 127.5542, packageRec: '기가인터넷 + 안심번호 + 키즈폰 공동홍보', status: '미방문', memo: '신대지구 초등생 밀집 · 키즈폰 제휴 최적' },
-        { id: 'no_jj1', region: '제주', name: '연동 제주감귤 디저트카페', category: '음식점·카페', permitDate: '2026-12-27', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노연로 72 1층', lat: 33.4899, lng: 126.4932, packageRec: '우리가게패키지 + 다국어 메뉴판 + 테이블오더', status: '미방문', memo: '외국인 관광객·유학생 유동 많은 연동 중심가' },
-        { id: 'no_jj2', region: '제주', name: '중문 오션뷰 스테이펜션', category: '생활·서비스', permitDate: '2026-12-25', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문관광로 120', lat: 33.2528, lng: 126.4265, packageRec: '숙박용 기가와이파이 + IPTV 12회선 + CCTV', status: '견적협의', memo: '신축 독채 스테이 12객실 일괄 설치 협의중' }
+        { id: 'no_bg1', region: '부산경남도매', name: '서면 블루베이커리 로스터리', category: '음식점·카페', permitDate: '2026-12-27', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 서전로 38 1층', lat: 35.1589, lng: 129.0622, packageRec: '우리가게패키지 + 테이블오더 + CCTV 4대', status: '미방문', memo: '전포카페거리 초입 신규 인허가' },
+        { id: 'no_bg2', region: '부산경남도매', name: '상남 튼튼정형외과', category: '병의원·약국', permitDate: '2026-12-25', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 중앙대로 94 4층', lat: 35.2241, lng: 128.6838, packageRec: '기업전용회선 + 기업전화 10대 + CCTV', status: '견적협의', memo: '마케터 동행 기업인터넷 제안 예정' },
+        { id: 'no_dg1', region: '대구경북도매', name: '범어 에듀프리미엄 스터디카페', category: '체육·학원', permitDate: '2026-12-27', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어로 112 3층', lat: 35.8608, lng: 128.6274, packageRec: '기가인터넷 1G + 지능형 CCTV 8대 + 무인출입', status: '미방문', memo: '수성구 학원가 중심 · 24시 무인 보안 수요' },
+        { id: 'no_dg2', region: '대구경북도매', name: '월성 살롱드뷰티 헤어', category: '미용·뷰티', permitDate: '2026-12-26', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월배로 180 2층', lat: 35.8281, lng: 128.5282, packageRec: '결제안심인터넷 + AI 예약전화 + 와이파이', status: '미방문', memo: '신규 미용실 오픈 준비중' },
+        { id: 'no_cc1', region: '충청도매', name: '둔산 오크우드 다이닝펍', category: '음식점·카페', permitDate: '2026-12-27', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산중로 54 1층', lat: 36.3532, lng: 127.3812, packageRec: '결제안심인터넷 + 테이블오더 16대 + CCTV', status: '미방문', memo: '둔산 중심상권 신규 매장' },
+        { id: 'no_cc2', region: '충청도매', name: '복대 스마트 키즈치과', category: '병의원·약국', permitDate: '2026-12-25', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 55 3층', lat: 36.6442, lng: 127.4295, packageRec: '기업인터넷 + AI 전화 + 키즈폰 제휴배너', status: '명함전달', memo: '지웰시티 인근 학부모 밀집 상권' },
+        { id: 'no_hn1', region: '호남도매', name: '상무지구 루프탑 브런치', category: '음식점·카페', permitDate: '2026-12-27', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무평화로 89 2층', lat: 35.1548, lng: 126.8535, packageRec: '우리가게패키지 + CCTV 4대 + 와이파이', status: '미방문', memo: '상무지구 직장인 밀집 구역 신규 오픈' },
+        { id: 'no_hn2', region: '호남도매', name: '신대 바른태권도장', category: '체육·학원', permitDate: '2026-12-26', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대로 98 4층', lat: 34.9368, lng: 127.5542, packageRec: '기가인터넷 + 안심번호 + 키즈폰 공동홍보', status: '미방문', memo: '신대지구 초등생 밀집 · 키즈폰 제휴 최적' },
+        { id: 'no_jj1', region: '제주도매', name: '연동 제주감귤 디저트카페', category: '음식점·카페', permitDate: '2026-12-27', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노연로 72 1층', lat: 33.4899, lng: 126.4932, packageRec: '우리가게패키지 + 다국어 메뉴판 + 테이블오더', status: '미방문', memo: '외국인 관광객·유학생 유동 많은 연동 중심가' },
+        { id: 'no_jj2', region: '제주도매', name: '중문 오션뷰 스테이펜션', category: '생활·서비스', permitDate: '2026-12-25', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문관광로 120', lat: 33.2528, lng: 126.4265, packageRec: '숙박용 기가와이파이 + IPTV 12회선 + CCTV', status: '견적협의', memo: '신축 독채 스테이 12객실 일괄 설치 협의중' }
       ],
       sohoSpots: [
         { id: 'sh_gs1', region: '경수도매', name: '영통 블루빈 커피랩', category: '음식점·카페', sido: '경기도', sigungu: '수원시 영통구', addr: '경기도 수원시 영통구 영통동 998-2', lat: 37.2521, lng: 127.0728, rec: '우리가게패키지 + 테이블오더', fav: true, note: '약정 만료 2개월 전 재방문 타깃' },
@@ -991,16 +1059,16 @@ window.NANGMAN = (() => {
         { id: 'sh_gb2', region: '강북도매', name: '해솔키즈치과의원', category: '병의원·약국', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 945', lat: 37.7082, lng: 126.7485, rec: '소호인터넷 + CCTV + 키즈제휴', fav: false, note: '키즈폰 홍보 배너 설치 협의' },
         { id: 'sh_gd1', region: '강동도매', name: '천호 로데오 베이커리', category: '음식점·카페', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 천호대로 1012', lat: 37.5392, lng: 127.1246, rec: '우리가게패키지 + 포스백업', fav: true, note: '유동인구 밀집 상권' },
         { id: 'sh_gd2', region: '강동도매', name: '미사 인테리어 디자인랩', category: '생활·서비스', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 미사강변중앙로 188', lat: 37.5639, lng: 127.1931, rec: '소호인터넷 + 입주고객 연계', fav: false, note: '신축 입주 인테리어 연계 영업' },
-        { id: 'sh_bg1', region: '부산경남', name: '부전동 마린커피 본점', category: '음식점·카페', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 508', lat: 35.1569, lng: 129.0592, rec: '우리가게패키지 + 테이블오더', fav: true, note: '서면 메인 상권' },
-        { id: 'sh_bg2', region: '부산경남', name: '상남동 스마트정육식당', category: '음식점·카페', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 마디미로 34', lat: 35.2233, lng: 128.6822, rec: '결제안심인터넷 + 테이블오더 20대', fav: false, note: '회식 상권 테이블오더 니즈 높음' },
-        { id: 'sh_dg1', region: '대구', name: '범어동 탑클래스 수학학원', category: '체육·학원', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 달구벌대로 2418', lat: 35.8598, lng: 128.6254, rec: '기가와이파이 + 학부모 안심번호', fav: true, note: '수성구 학부모 키즈폰 제휴 최적' },
-        { id: 'sh_dg2', region: '대구', name: '월성동 햇살소아과', category: '병의원·약국', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 조암로 38', lat: 35.8272, lng: 128.5264, rec: '소호인터넷 + AI 전화 + 키즈배너', fav: false, note: '인근 초등 학군 밀집' },
-        { id: 'sh_cc1', region: '충청', name: '둔산 어반헤어 스튜디오', category: '미용·뷰티', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산로 129', lat: 36.3524, lng: 127.3792, rec: '결제안심인터넷 + AI 예약전화', fav: true, note: '둔산 오피스 상권' },
-        { id: 'sh_cc2', region: '충청', name: '복대동 키즈태권도스쿨', category: '체육·학원', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 51', lat: 36.6435, lng: 127.4281, rec: '기가인터넷 + 키즈폰 공동홍보', fav: false, note: '복대동 대단지 학부모 밀집' },
-        { id: 'sh_hn1', region: '호남', name: '상무지구 모던브런치', category: '음식점·카페', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무중앙로 84', lat: 35.1538, lng: 126.8522, rec: '우리가게패키지 + CCTV 4대', fav: true, note: '타사 약정 만료 임박 매장' },
-        { id: 'sh_hn2', region: '호남', name: '신대지구 리틀스타영어', category: '체육·학원', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 매안로 132', lat: 34.9359, lng: 127.5535, rec: '기가와이파이 + 키즈폰 제휴', fav: false, note: '좌야초·매안초 학부모 밀집' },
-        { id: 'sh_jj1', region: '제주', name: '연동 흑돼지 명가', category: '음식점·카페', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 신대로 112', lat: 33.4892, lng: 126.4920, rec: '결제안심인터넷 + 테이블오더 16대', fav: true, note: '외국어 메뉴판 연동 수요 높음' },
-        { id: 'sh_jj2', region: '제주', name: '중문 오션커피 로스터리', category: '음식점·카페', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 천제연로 195', lat: 33.2519, lng: 126.4250, rec: '우리가게패키지 + 와이파이', fav: false, note: '관광객·체류 외국인 방문 다수' }
+        { id: 'sh_bg1', region: '부산경남도매', name: '부전동 마린커피 본점', category: '음식점·카페', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 508', lat: 35.1569, lng: 129.0592, rec: '우리가게패키지 + 테이블오더', fav: true, note: '서면 메인 상권' },
+        { id: 'sh_bg2', region: '부산경남도매', name: '상남동 스마트정육식당', category: '음식점·카페', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 마디미로 34', lat: 35.2233, lng: 128.6822, rec: '결제안심인터넷 + 테이블오더 20대', fav: false, note: '회식 상권 테이블오더 니즈 높음' },
+        { id: 'sh_dg1', region: '대구경북도매', name: '범어동 탑클래스 수학학원', category: '체육·학원', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 달구벌대로 2418', lat: 35.8598, lng: 128.6254, rec: '기가와이파이 + 학부모 안심번호', fav: true, note: '수성구 학부모 키즈폰 제휴 최적' },
+        { id: 'sh_dg2', region: '대구경북도매', name: '월성동 햇살소아과', category: '병의원·약국', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 조암로 38', lat: 35.8272, lng: 128.5264, rec: '소호인터넷 + AI 전화 + 키즈배너', fav: false, note: '인근 초등 학군 밀집' },
+        { id: 'sh_cc1', region: '충청도매', name: '둔산 어반헤어 스튜디오', category: '미용·뷰티', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산로 129', lat: 36.3524, lng: 127.3792, rec: '결제안심인터넷 + AI 예약전화', fav: true, note: '둔산 오피스 상권' },
+        { id: 'sh_cc2', region: '충청도매', name: '복대동 키즈태권도스쿨', category: '체육·학원', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 51', lat: 36.6435, lng: 127.4281, rec: '기가인터넷 + 키즈폰 공동홍보', fav: false, note: '복대동 대단지 학부모 밀집' },
+        { id: 'sh_hn1', region: '호남도매', name: '상무지구 모던브런치', category: '음식점·카페', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무중앙로 84', lat: 35.1538, lng: 126.8522, rec: '우리가게패키지 + CCTV 4대', fav: true, note: '타사 약정 만료 임박 매장' },
+        { id: 'sh_hn2', region: '호남도매', name: '신대지구 리틀스타영어', category: '체육·학원', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 매안로 132', lat: 34.9359, lng: 127.5535, rec: '기가와이파이 + 키즈폰 제휴', fav: false, note: '좌야초·매안초 학부모 밀집' },
+        { id: 'sh_jj1', region: '제주도매', name: '연동 흑돼지 명가', category: '음식점·카페', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 신대로 112', lat: 33.4892, lng: 126.4920, rec: '결제안심인터넷 + 테이블오더 16대', fav: true, note: '외국어 메뉴판 연동 수요 높음' },
+        { id: 'sh_jj2', region: '제주도매', name: '중문 오션커피 로스터리', category: '음식점·카페', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 천제연로 195', lat: 33.2519, lng: 126.4250, rec: '우리가게패키지 + 와이파이', fav: false, note: '관광객·체류 외국인 방문 다수' }
       ],
       moveInApts: [
         { id: 'mv_gs1', region: '경수도매', name: '영통 자이 센트럴파크', sido: '경기도', sigungu: '수원시 영통구', addr: '경기도 수원시 영통구 영통동 961 일원', moveMonth: '2027-02', moveDate: '2027-02-22', households: 1580, preCheck: '2027-01-18 ~ 01-20', nearSchool: '영통초·영덕초 도보 5분', lat: 37.2560, lng: 127.0685, checks: { cafe: true, precheck: false, commercial: false }, memo: '삼성 임직원 3040 입주 비중 높음 · 인터넷+IPTV+키즈폰 동시 공략' },
@@ -1011,16 +1079,16 @@ window.NANGMAN = (() => {
         { id: 'mv_gb2', region: '강북도매', name: '고양 장항 제일풍경채', sido: '경기도', sigungu: '고양시 일산동구', addr: '경기도 고양시 일산동구 장항동 680', moveMonth: '2027-03', moveDate: '2027-03-15', households: 1184, preCheck: '2027-02-06 ~ 02-08', nearSchool: '장항초 인접', lat: 37.6540, lng: 126.7660, checks: { cafe: true, precheck: false, commercial: false }, memo: '일산 장항지구 핵심 입주 단지' },
         { id: 'mv_gd1', region: '강동도매', name: '강동 올림픽파크 에비뉴', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 둔촌동 170 일원', moveMonth: '2027-02', moveDate: '2027-02-28', households: 1650, preCheck: '2027-01-24 ~ 01-26', nearSchool: '둔촌초·위례초', lat: 37.5255, lng: 127.1398, checks: { cafe: true, precheck: false, commercial: false }, memo: '강동권 핵심 입주 · 단지내 상가 48호실 소호 동시 공략' },
         { id: 'mv_gd2', region: '강동도매', name: '하남 교산 신도시 e편한세상', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 천현동 일원', moveMonth: '2027-04', moveDate: '2027-04-20', households: 1290, preCheck: '2027-03-14 ~ 03-16', nearSchool: '교산초 예정지', lat: 37.5315, lng: 127.2130, checks: { cafe: false, precheck: false, commercial: false }, memo: '신혼부부 특공 비율 높아 인터넷+IPTV 결합 효율 높음' },
-        { id: 'mv_bg1', region: '부산경남', name: '부산 에코델타시티 푸르지오 린', sido: '부산광역시', sigungu: '강서구', addr: '부산광역시 강서구 강동동 일원', moveMonth: '2027-03', moveDate: '2027-03-20', households: 886, preCheck: '2027-02-12 ~ 02-14', nearSchool: '에코초 예정지', lat: 35.1645, lng: 128.9480, checks: { cafe: true, precheck: false, commercial: false }, memo: '부산 서부권 신축 가족결합 핵심 타깃' },
-        { id: 'mv_bg2', region: '부산경남', name: '창원 성산 롯데캐슬 포레스트', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 사화동 일원', moveMonth: '2027-04', moveDate: '2027-04-05', households: 1965, preCheck: '2027-02-27 ~ 03-01', nearSchool: '사화초 도보 7분', lat: 35.2368, lng: 128.6592, checks: { cafe: false, precheck: false, commercial: false }, memo: '창원 최대 규모 신축 입주 · 공동구매 제안 필수' },
-        { id: 'mv_dg1', region: '대구', name: '수성 범어 어나드 포레스트', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어동 1 일원', moveMonth: '2027-02', moveDate: '2027-02-26', households: 1040, preCheck: '2027-01-23 ~ 01-25', nearSchool: '경동초·범어초', lat: 35.8625, lng: 128.6312, checks: { cafe: true, precheck: false, commercial: false }, memo: '수성 학군지 하이엔드 신축 · 프리미엄 결합 타깃' },
-        { id: 'mv_dg2', region: '대구', name: '달서 월성 더샵 센트럴', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월성동 1280', moveMonth: '2027-03', moveDate: '2027-03-25', households: 920, preCheck: '2027-02-18 ~ 02-20', nearSchool: '월성초 도보 5분', lat: 35.8294, lng: 128.5310, checks: { cafe: false, precheck: false, commercial: false }, memo: '달서구 신축 대단지 키즈폰+인터넷 동시 공략' },
-        { id: 'mv_cc1', region: '충청', name: '대전 둔산 자이 아이파크', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 탄방동 514 일원', moveMonth: '2027-02', moveDate: '2027-02-18', households: 1974, preCheck: '2027-01-15 ~ 01-17', nearSchool: '백운초·탄방초', lat: 36.3468, lng: 127.3865, checks: { cafe: true, precheck: true, commercial: false }, memo: '대전 1,974세대 초대형 입주 · 사전점검 D-17' },
-        { id: 'mv_cc2', region: '충청', name: '청주 테크노폴리스 힐데스하임', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 송절동 일원', moveMonth: '2027-03', moveDate: '2027-03-28', households: 1120, preCheck: '2027-02-20 ~ 02-22', nearSchool: '내곡초 인접', lat: 36.6612, lng: 127.4345, checks: { cafe: false, precheck: false, commercial: false }, memo: 'SK하이닉스 배후 신축 주거단지' },
-        { id: 'mv_hn1', region: '호남', name: '광주 상무 센트럴파크 위파크', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 금호동 일원', moveMonth: '2027-03', moveDate: '2027-03-12', households: 1520, preCheck: '2027-02-07 ~ 02-09', nearSchool: '마재초 도보 6분', lat: 35.1385, lng: 126.8572, checks: { cafe: true, precheck: false, commercial: false }, memo: '광주 서구 대단지 입주 · 상무 스마트통신 연계' },
-        { id: 'mv_hn2', region: '호남', name: '순천 신대지구 중흥S-클래스 에듀하이', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대리', moveMonth: '2027-03', moveDate: '2027-03-10', households: 964, preCheck: '2027-02-05 ~ 02-07', nearSchool: '좌야초·매안초', lat: 34.9345, lng: 127.5515, checks: { cafe: true, precheck: false, commercial: false }, memo: '전남 동부권 학군 대단지 · 키즈폰+인터넷 동시 수요' },
-        { id: 'mv_jj1', region: '제주', name: '제주 연동 더샵 노형센트럴', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노형동 912 일원', moveMonth: '2027-03', moveDate: '2027-03-22', households: 680, preCheck: '2027-02-14 ~ 02-16', nearSchool: '노형초·한라초', lat: 33.4842, lng: 126.4795, checks: { cafe: true, precheck: false, commercial: false }, memo: '제주시 핵심 학군 신축 단지 · 가족결합 수요 집중' },
-        { id: 'mv_jj2', region: '제주', name: '서귀포 중문 오션힐스 포레나', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문동 2120', moveMonth: '2027-04', moveDate: '2027-04-15', households: 540, preCheck: '2027-03-10 ~ 03-12', nearSchool: '중문초 도보 8분', lat: 33.2555, lng: 126.4292, checks: { cafe: false, precheck: false, commercial: false }, memo: '영어교육도시·중문 출퇴근 세대 타깃' }
+        { id: 'mv_bg1', region: '부산경남도매', name: '부산 에코델타시티 푸르지오 린', sido: '부산광역시', sigungu: '강서구', addr: '부산광역시 강서구 강동동 일원', moveMonth: '2027-03', moveDate: '2027-03-20', households: 886, preCheck: '2027-02-12 ~ 02-14', nearSchool: '에코초 예정지', lat: 35.1645, lng: 128.9480, checks: { cafe: true, precheck: false, commercial: false }, memo: '부산 서부권 신축 가족결합 핵심 타깃' },
+        { id: 'mv_bg2', region: '부산경남도매', name: '창원 성산 롯데캐슬 포레스트', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 사화동 일원', moveMonth: '2027-04', moveDate: '2027-04-05', households: 1965, preCheck: '2027-02-27 ~ 03-01', nearSchool: '사화초 도보 7분', lat: 35.2368, lng: 128.6592, checks: { cafe: false, precheck: false, commercial: false }, memo: '창원 최대 규모 신축 입주 · 공동구매 제안 필수' },
+        { id: 'mv_dg1', region: '대구경북도매', name: '수성 범어 어나드 포레스트', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어동 1 일원', moveMonth: '2027-02', moveDate: '2027-02-26', households: 1040, preCheck: '2027-01-23 ~ 01-25', nearSchool: '경동초·범어초', lat: 35.8625, lng: 128.6312, checks: { cafe: true, precheck: false, commercial: false }, memo: '수성 학군지 하이엔드 신축 · 프리미엄 결합 타깃' },
+        { id: 'mv_dg2', region: '대구경북도매', name: '달서 월성 더샵 센트럴', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월성동 1280', moveMonth: '2027-03', moveDate: '2027-03-25', households: 920, preCheck: '2027-02-18 ~ 02-20', nearSchool: '월성초 도보 5분', lat: 35.8294, lng: 128.5310, checks: { cafe: false, precheck: false, commercial: false }, memo: '달서구 신축 대단지 키즈폰+인터넷 동시 공략' },
+        { id: 'mv_cc1', region: '충청도매', name: '대전 둔산 자이 아이파크', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 탄방동 514 일원', moveMonth: '2027-02', moveDate: '2027-02-18', households: 1974, preCheck: '2027-01-15 ~ 01-17', nearSchool: '백운초·탄방초', lat: 36.3468, lng: 127.3865, checks: { cafe: true, precheck: true, commercial: false }, memo: '대전 1,974세대 초대형 입주 · 사전점검 D-17' },
+        { id: 'mv_cc2', region: '충청도매', name: '청주 테크노폴리스 힐데스하임', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 송절동 일원', moveMonth: '2027-03', moveDate: '2027-03-28', households: 1120, preCheck: '2027-02-20 ~ 02-22', nearSchool: '내곡초 인접', lat: 36.6612, lng: 127.4345, checks: { cafe: false, precheck: false, commercial: false }, memo: 'SK하이닉스 배후 신축 주거단지' },
+        { id: 'mv_hn1', region: '호남도매', name: '광주 상무 센트럴파크 위파크', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 금호동 일원', moveMonth: '2027-03', moveDate: '2027-03-12', households: 1520, preCheck: '2027-02-07 ~ 02-09', nearSchool: '마재초 도보 6분', lat: 35.1385, lng: 126.8572, checks: { cafe: true, precheck: false, commercial: false }, memo: '광주 서구 대단지 입주 · 상무 스마트통신 연계' },
+        { id: 'mv_hn2', region: '호남도매', name: '순천 신대지구 중흥S-클래스 에듀하이', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대리', moveMonth: '2027-03', moveDate: '2027-03-10', households: 964, preCheck: '2027-02-05 ~ 02-07', nearSchool: '좌야초·매안초', lat: 34.9345, lng: 127.5515, checks: { cafe: true, precheck: false, commercial: false }, memo: '전남 동부권 학군 대단지 · 키즈폰+인터넷 동시 수요' },
+        { id: 'mv_jj1', region: '제주도매', name: '제주 연동 더샵 노형센트럴', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노형동 912 일원', moveMonth: '2027-03', moveDate: '2027-03-22', households: 680, preCheck: '2027-02-14 ~ 02-16', nearSchool: '노형초·한라초', lat: 33.4842, lng: 126.4795, checks: { cafe: true, precheck: false, commercial: false }, memo: '제주시 핵심 학군 신축 단지 · 가족결합 수요 집중' },
+        { id: 'mv_jj2', region: '제주도매', name: '서귀포 중문 오션힐스 포레나', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문동 2120', moveMonth: '2027-04', moveDate: '2027-04-15', households: 540, preCheck: '2027-03-10 ~ 03-12', nearSchool: '중문초 도보 8분', lat: 33.2555, lng: 126.4292, checks: { cafe: false, precheck: false, commercial: false }, memo: '영어교육도시·중문 출퇴근 세대 타깃' }
       ],
       globalHubs: [
         { id: 'gh_gs1', region: '경수도매', name: '안산 원곡동 다문화특구 · 반월공단', type: '외국인 밀집지', sido: '경기도', sigungu: '안산시 단원구', addr: '경기도 안산시 단원구 원곡동 일원', estPop: '약 38,000명', topLangs: ['zh', 'ru', 'uz', 'vi'], lat: 37.3268, lng: 126.7895, tip: '러시아·우즈벡·중국어 다국어 상담 카드 필수 — 가족 단위 후불 전환율 최상위' },
@@ -1028,12 +1096,12 @@ window.NANGMAN = (() => {
         { id: 'gh_gi1', region: '경인도매', name: '인천 남동국가산단 · 부평 외국인거리', type: '산업단지', sido: '인천광역시', sigungu: '남동구', addr: '인천광역시 남동구 고잔동 · 논현동 일원', estPop: '약 24,000명', topLangs: ['vi', 'uz', 'ru', 'zh'], lat: 37.4065, lng: 126.6982, tip: '남동공단 근로자 주말 구월·부평 상권 방문 집중 — 기숙사 Wi-Fi 결합 추천' },
         { id: 'gh_gb1', region: '강북도매', name: '파주 LCD·월롱·문발 산업단지권', type: '산업단지', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 문발동 · 월롱면 일원', estPop: '약 6,800명', topLangs: ['vi', 'th', 'uz', 'zh'], lat: 37.7680, lng: 126.7420, tip: '주말 금촌·운정역 인근 방문 집중 — 후불 55요금제 + 기숙사 Wi-Fi/라우터 결합 추천' },
         { id: 'gh_gd1', region: '강동도매', name: '건대·천호 중국·동남아 상권 및 유학생권', type: '외국인 밀집지', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 천호동 · 광진구 자양동 일원', estPop: '약 19,200명', topLangs: ['zh', 'vi', 'en', 'th'], lat: 37.5398, lng: 127.0715, tip: '유학생·직장인 1인가구 원룸 인터넷 + 외국인 후불 55 결합 전환율 우수' },
-        { id: 'gh_bg1', region: '부산경남', name: '부산 사상공단 · 부경대·경성대 유학생권', type: '대학·공단', sido: '부산광역시', sigungu: '사상구', addr: '부산광역시 사상구 감전동 · 남구 대연동', estPop: '약 14,200명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 35.1510, lng: 128.9850, tip: '2월 말~3월 초 신학기 유학생 대거 입국 — 원룸 인터넷 + 외국인 후불 동시 유치' },
-        { id: 'gh_bg2', region: '부산경남', name: '창원 국가산단 · 김해 동상동 다문화거리', type: '산업단지', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 외동 · 김해시 동상동', estPop: '약 18,600명', topLangs: ['vi', 'uz', 'th', 'ru'], lat: 35.2115, lng: 128.6650, tip: '제조업 외국인 근로자 단체 개통 — 주말 창원 상남동 매장 프로모션 집중' },
-        { id: 'gh_dg1', region: '대구', name: '대구 성서산업단지 · 계명대 유학생권', type: '대학·공단', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 신당동 · 호산동 일원', estPop: '약 15,800명', topLangs: ['vi', 'uz', 'zh', 'en'], lat: 35.8535, lng: 128.4910, tip: '성서공단 근로자 + 유학생 집중 — 달서 월성 스마트통신 6개국어 카드 활용' },
-        { id: 'gh_cc1', region: '충청', name: '대전 우송대·충남대 유학생 및 청주 오창산단', type: '대학·공단', sido: '대전광역시', sigungu: '동구', addr: '대전광역시 동구 자양동 · 청주시 청원구 오창읍', estPop: '약 16,400명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 36.3378, lng: 127.4455, tip: '신학기 유학생 입국 시즌 37/55 후불 요금제 + 원룸 Wi-Fi 동시 유치' },
-        { id: 'gh_hn1', region: '호남', name: '광주 월곡동 고려인마을 · 영암 대불산단', type: '산업단지', sido: '광주광역시', sigungu: '광산구', addr: '광주광역시 광산구 월곡동 · 전남 영암군 대불산단', estPop: '약 14,900명', topLangs: ['ru', 'uz', 'vi', 'th'], lat: 35.1665, lng: 126.8120, tip: '러시아·우즈벡어 상담 카드 필수 — 가족 단위 후불 전환 및 IPTV 결합 수요 높음' },
-        { id: 'gh_jj1', region: '제주', name: '제주 연동 바오젠거리 · 서귀포 글로벌교육도시', type: '관광·교육', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 연동 · 서귀포시 대정읍', estPop: '약 12,300명', topLangs: ['zh', 'en', 'vi', 'th'], lat: 33.4865, lng: 126.4905, tip: '중국어·영어 상담 수요 최상위 — 장기 체류자·국제학교 학부모 프리미엄 결합 공략' }
+        { id: 'gh_bg1', region: '부산경남도매', name: '부산 사상공단 · 부경대·경성대 유학생권', type: '대학·공단', sido: '부산광역시', sigungu: '사상구', addr: '부산광역시 사상구 감전동 · 남구 대연동', estPop: '약 14,200명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 35.1510, lng: 128.9850, tip: '2월 말~3월 초 신학기 유학생 대거 입국 — 원룸 인터넷 + 외국인 후불 동시 유치' },
+        { id: 'gh_bg2', region: '부산경남도매', name: '창원 국가산단 · 김해 동상동 다문화거리', type: '산업단지', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 외동 · 김해시 동상동', estPop: '약 18,600명', topLangs: ['vi', 'uz', 'th', 'ru'], lat: 35.2115, lng: 128.6650, tip: '제조업 외국인 근로자 단체 개통 — 주말 창원 상남동 매장 프로모션 집중' },
+        { id: 'gh_dg1', region: '대구경북도매', name: '대구 성서산업단지 · 계명대 유학생권', type: '대학·공단', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 신당동 · 호산동 일원', estPop: '약 15,800명', topLangs: ['vi', 'uz', 'zh', 'en'], lat: 35.8535, lng: 128.4910, tip: '성서공단 근로자 + 유학생 집중 — 달서 월성 스마트통신 6개국어 카드 활용' },
+        { id: 'gh_cc1', region: '충청도매', name: '대전 우송대·충남대 유학생 및 청주 오창산단', type: '대학·공단', sido: '대전광역시', sigungu: '동구', addr: '대전광역시 동구 자양동 · 청주시 청원구 오창읍', estPop: '약 16,400명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 36.3378, lng: 127.4455, tip: '신학기 유학생 입국 시즌 37/55 후불 요금제 + 원룸 Wi-Fi 동시 유치' },
+        { id: 'gh_hn1', region: '호남도매', name: '광주 월곡동 고려인마을 · 영암 대불산단', type: '산업단지', sido: '광주광역시', sigungu: '광산구', addr: '광주광역시 광산구 월곡동 · 전남 영암군 대불산단', estPop: '약 14,900명', topLangs: ['ru', 'uz', 'vi', 'th'], lat: 35.1665, lng: 126.8120, tip: '러시아·우즈벡어 상담 카드 필수 — 가족 단위 후불 전환 및 IPTV 결합 수요 높음' },
+        { id: 'gh_jj1', region: '제주도매', name: '제주 연동 바오젠거리 · 서귀포 글로벌교육도시', type: '관광·교육', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 연동 · 서귀포시 대정읍', estPop: '약 12,300명', topLangs: ['zh', 'en', 'vi', 'th'], lat: 33.4865, lng: 126.4905, tip: '중국어·영어 상담 수요 최상위 — 장기 체류자·국제학교 학부모 프리미엄 결합 공략' }
       ],
       bizLeads: [
         { id: 'bz_gs1', region: '경수도매', bizNo: '124-86-51021', name: '(주)세미테크 영통R&D', type: '법인', indCode: 'it', industry: 'IT·반도체', size: '50~99인', addr: '경기도 수원시 영통구 삼성로 168', lat: 37.2552, lng: 127.0585, storeCode: 'DM-21001', channel: '경수도매', marketer: '박현우', tags: ['법인폰 22회선', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-08', logs: [] },
@@ -1044,16 +1112,16 @@ window.NANGMAN = (() => {
         { id: 'bz_gb2', region: '강북도매', bizNo: '128-81-99104', name: '(주)일산테크노솔루션', type: '법인', indCode: 'it', industry: 'IT·SW', size: '10~49인', addr: '경기도 고양시 일산동구 백석로 72', lat: 37.6442, lng: 126.7875, storeCode: 'DM-10488', channel: '강북도매', marketer: '김도현', tags: ['기업전화', '클라우드CCTV'], fav: false, custom: false, nextDate: '2027-01-14', logs: [] },
         { id: 'bz_gd1', region: '강동도매', bizNo: '212-86-60412', name: '(주)강동스마트로지스', type: '법인', indCode: 'logistics', industry: '유통·물류', size: '10~49인', addr: '서울특별시 강동구 고덕비즈밸리로 26', lat: 37.5612, lng: 127.1595, storeCode: 'DM-24001', channel: '강동도매', marketer: '윤서연', tags: ['고덕비즈밸리', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-10', logs: [] },
         { id: 'bz_gd2', region: '강동도매', bizNo: '215-87-30911', name: '미사테크노밸리 (주)넥스트미디어', type: '법인', indCode: 'it', industry: '콘텐츠·IT', size: '10~49인', addr: '경기도 하남시 조정대로 150', lat: 37.5515, lng: 127.1972, storeCode: 'DM-24002', channel: '강동도매', marketer: '윤서연', tags: ['지식산업센터', '기가인터넷'], fav: false, custom: false, nextDate: '2027-01-13', logs: [] },
-        { id: 'bz_bg1', region: '부산경남', bizNo: '605-86-11820', name: '(주)해운마린엔지니어링', type: '법인', indCode: 'manufacturing', industry: '조선·해양', size: '50~99인', addr: '부산광역시 해운대구 센텀중앙로 97', lat: 35.1748, lng: 129.1275, storeCode: 'DM-30219', channel: '부산경남', marketer: '이준호', tags: ['법인폰 25회선', '국제전화'], fav: true, custom: false, nextDate: '2027-01-07', logs: [] },
-        { id: 'bz_bg2', region: '부산경남', bizNo: '609-81-55720', name: '창원오토모티브(주)', type: '법인', indCode: 'manufacturing', industry: '기계·부품', size: '50~99인', addr: '경상남도 창원시 성산구 공단로 103', lat: 35.2098, lng: 128.6590, storeCode: 'DM-30220', channel: '부산경남', marketer: '이준호', tags: ['산단법인', '기업인터넷'], fav: false, custom: false, nextDate: '2027-01-16', logs: [] },
-        { id: 'bz_dg1', region: '대구', bizNo: '502-86-41209', name: '(주)수성메디텍', type: '법인', indCode: 'medical', industry: '의료기기', size: '10~49인', addr: '대구광역시 수성구 알파시티1로 160', lat: 35.8392, lng: 128.6855, storeCode: 'DM-31001', channel: '대구', marketer: '정태민', tags: ['수성알파시티', '법인폰'], fav: true, custom: false, nextDate: '2027-01-11', logs: [] },
-        { id: 'bz_dg2', region: '대구', bizNo: '514-81-77301', name: '성서정밀텍스(주)', type: '법인', indCode: 'manufacturing', industry: '제조·섬유', size: '10~49인', addr: '대구광역시 달서구 성서공단로 217', lat: 35.8412, lng: 128.4965, storeCode: 'DM-31002', channel: '대구', marketer: '정태민', tags: ['성서산단', '외국인단체'], fav: false, custom: false, nextDate: '2027-01-18', logs: [] },
-        { id: 'bz_cc1', region: '충청', bizNo: '314-86-20815', name: '대덕바이오랩(주)', type: '법인', indCode: 'medical', industry: 'R&D·바이오', size: '10~49인', addr: '대전광역시 유성구 테크노2로 187', lat: 36.4255, lng: 127.3920, storeCode: 'DM-41001', channel: '충청', marketer: '한지민', tags: ['대덕연구단지', '전용회선'], fav: true, custom: false, nextDate: '2027-01-08', logs: [] },
-        { id: 'bz_cc2', region: '충청', bizNo: '301-86-66120', name: '(주)청주배터리소재', type: '법인', indCode: 'manufacturing', industry: '2차전지·제조', size: '50~99인', addr: '충청북도 청주시 흥덕구 직지대로 436', lat: 36.6485, lng: 127.4380, storeCode: 'DM-41002', channel: '충청', marketer: '한지민', tags: ['법인폰 20회선', 'CCTV'], fav: false, custom: false, nextDate: '2027-01-17', logs: [] },
-        { id: 'bz_hn1', region: '호남', bizNo: '410-86-33190', name: '(주)광주AI모빌리티', type: '법인', indCode: 'it', industry: 'AI·모빌리티', size: '10~49인', addr: '광주광역시 북구 첨단과기로 123', lat: 35.2285, lng: 126.8432, storeCode: 'DM-51001', channel: '호남', marketer: '오승현', tags: ['첨단지구', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-09', logs: [] },
-        { id: 'bz_hn2', region: '호남', bizNo: '416-81-81204', name: '율촌에코에너지(주)', type: '법인', indCode: 'manufacturing', industry: '에너지·산단', size: '10~49인', addr: '전라남도 순천시 해룡면 율촌산단1로 45', lat: 34.8965, lng: 127.5880, storeCode: 'DM-51002', channel: '호남', marketer: '오승현', tags: ['율촌산단', '기업전화'], fav: false, custom: false, nextDate: '2027-01-19', logs: [] },
-        { id: 'bz_jj1', region: '제주', bizNo: '616-86-51203', name: '(주)탐라에코푸드', type: '법인', indCode: 'retail', industry: '식품·유통', size: '10~49인', addr: '제주특별자치도 제주시 첨단로 213', lat: 33.4508, lng: 126.5705, storeCode: 'DM-61001', channel: '제주', marketer: '강하늘', tags: ['제주첨단단지', '법인폰'], fav: true, custom: false, nextDate: '2027-01-10', logs: [] },
-        { id: 'bz_jj2', region: '제주', bizNo: '616-87-20411', name: '애월 오션스테이 리조트(주)', type: '법인', indCode: 'retail', industry: '숙박·관광', size: '10~49인', addr: '제주특별자치도 서귀포시 중문관광로 72', lat: 33.2495, lng: 126.4125, storeCode: 'DM-61002', channel: '제주', marketer: '강하늘', tags: ['숙박IPTV 24회선', '기가WiFi'], fav: false, custom: false, nextDate: '2027-01-14', logs: [] }
+        { id: 'bz_bg1', region: '부산경남도매', bizNo: '605-86-11820', name: '(주)해운마린엔지니어링', type: '법인', indCode: 'manufacturing', industry: '조선·해양', size: '50~99인', addr: '부산광역시 해운대구 센텀중앙로 97', lat: 35.1748, lng: 129.1275, storeCode: 'DM-30219', channel: '부산경남도매', marketer: '이준호', tags: ['법인폰 25회선', '국제전화'], fav: true, custom: false, nextDate: '2027-01-07', logs: [] },
+        { id: 'bz_bg2', region: '부산경남도매', bizNo: '609-81-55720', name: '창원오토모티브(주)', type: '법인', indCode: 'manufacturing', industry: '기계·부품', size: '50~99인', addr: '경상남도 창원시 성산구 공단로 103', lat: 35.2098, lng: 128.6590, storeCode: 'DM-30220', channel: '부산경남도매', marketer: '이준호', tags: ['산단법인', '기업인터넷'], fav: false, custom: false, nextDate: '2027-01-16', logs: [] },
+        { id: 'bz_dg1', region: '대구경북도매', bizNo: '502-86-41209', name: '(주)수성메디텍', type: '법인', indCode: 'medical', industry: '의료기기', size: '10~49인', addr: '대구광역시 수성구 알파시티1로 160', lat: 35.8392, lng: 128.6855, storeCode: 'DM-31001', channel: '대구경북도매', marketer: '정태민', tags: ['수성알파시티', '법인폰'], fav: true, custom: false, nextDate: '2027-01-11', logs: [] },
+        { id: 'bz_dg2', region: '대구경북도매', bizNo: '514-81-77301', name: '성서정밀텍스(주)', type: '법인', indCode: 'manufacturing', industry: '제조·섬유', size: '10~49인', addr: '대구광역시 달서구 성서공단로 217', lat: 35.8412, lng: 128.4965, storeCode: 'DM-31002', channel: '대구경북도매', marketer: '정태민', tags: ['성서산단', '외국인단체'], fav: false, custom: false, nextDate: '2027-01-18', logs: [] },
+        { id: 'bz_cc1', region: '충청도매', bizNo: '314-86-20815', name: '대덕바이오랩(주)', type: '법인', indCode: 'medical', industry: 'R&D·바이오', size: '10~49인', addr: '대전광역시 유성구 테크노2로 187', lat: 36.4255, lng: 127.3920, storeCode: 'DM-41001', channel: '충청도매', marketer: '한지민', tags: ['대덕연구단지', '전용회선'], fav: true, custom: false, nextDate: '2027-01-08', logs: [] },
+        { id: 'bz_cc2', region: '충청도매', bizNo: '301-86-66120', name: '(주)청주배터리소재', type: '법인', indCode: 'manufacturing', industry: '2차전지·제조', size: '50~99인', addr: '충청북도 청주시 흥덕구 직지대로 436', lat: 36.6485, lng: 127.4380, storeCode: 'DM-41002', channel: '충청도매', marketer: '한지민', tags: ['법인폰 20회선', 'CCTV'], fav: false, custom: false, nextDate: '2027-01-17', logs: [] },
+        { id: 'bz_hn1', region: '호남도매', bizNo: '410-86-33190', name: '(주)광주AI모빌리티', type: '법인', indCode: 'it', industry: 'AI·모빌리티', size: '10~49인', addr: '광주광역시 북구 첨단과기로 123', lat: 35.2285, lng: 126.8432, storeCode: 'DM-51001', channel: '호남도매', marketer: '오승현', tags: ['첨단지구', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-09', logs: [] },
+        { id: 'bz_hn2', region: '호남도매', bizNo: '416-81-81204', name: '율촌에코에너지(주)', type: '법인', indCode: 'manufacturing', industry: '에너지·산단', size: '10~49인', addr: '전라남도 순천시 해룡면 율촌산단1로 45', lat: 34.8965, lng: 127.5880, storeCode: 'DM-51002', channel: '호남도매', marketer: '오승현', tags: ['율촌산단', '기업전화'], fav: false, custom: false, nextDate: '2027-01-19', logs: [] },
+        { id: 'bz_jj1', region: '제주도매', bizNo: '616-86-51203', name: '(주)탐라에코푸드', type: '법인', indCode: 'retail', industry: '식품·유통', size: '10~49인', addr: '제주특별자치도 제주시 첨단로 213', lat: 33.4508, lng: 126.5705, storeCode: 'DM-61001', channel: '제주도매', marketer: '강하늘', tags: ['제주첨단단지', '법인폰'], fav: true, custom: false, nextDate: '2027-01-10', logs: [] },
+        { id: 'bz_jj2', region: '제주도매', bizNo: '616-87-20411', name: '애월 오션스테이 리조트(주)', type: '법인', indCode: 'retail', industry: '숙박·관광', size: '10~49인', addr: '제주특별자치도 서귀포시 중문관광로 72', lat: 33.2495, lng: 126.4125, storeCode: 'DM-61002', channel: '제주도매', marketer: '강하늘', tags: ['숙박IPTV 24회선', '기가WiFi'], fav: false, custom: false, nextDate: '2027-01-14', logs: [] }
       ],
       agentRuns: [
         { id: 'ag_localdata', name: '신규 개업 상가 수집 에이전트 (LOCALDATA)', schedule: '매일 06:00', status: '정상 가동중 (9권역 연동)', lastRun: nowStr(), records: 18, desc: '행정안전부 지방행정인허가 데이터에서 전일 신규 영업신고 상가를 자동 수집해 TOWN·상권프로에 저장합니다.' },
@@ -1066,11 +1134,11 @@ window.NANGMAN = (() => {
         { id: 'vl_gi1', storeCode: 'DM-22001', storeName: '인천 구월 모바일센터', channel: '경인도매', marketerId: 'mk_gi', marketerName: '최지훈', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '남동공단 외국인 상담 카드 6개 국어 매장 비치 완료', createdAt: '2026-12-28 16:30' },
         { id: 'vl_gb1', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '사장님과 인근 신규개업 카페 2곳 동행 방문 완료', createdAt: '2026-12-29 10:15' },
         { id: 'vl_gd1', storeCode: 'DM-24002', storeName: '하남 미사 스마트샵', channel: '강동도매', marketerId: 'mk_gd', marketerName: '윤서연', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '미사 신축상가 소호 패키지 제안서 4곳 전달', createdAt: '2026-12-28 15:40' },
-        { id: 'vl_bg1', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', acts: { place: true, karrot: true, kakao: false, field: true }, memo: '전포동 신규 카페 상권 투어 및 키즈폰 팝업 점검', createdAt: '2026-12-29 11:00' },
-        { id: 'vl_dg1', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구', marketerId: 'mk_dg', marketerName: '정태민', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '수성구 학원가 키즈폰 제휴 미팅 2건 완료', createdAt: '2026-12-28 14:50' },
-        { id: 'vl_cc1', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청', marketerId: 'mk_cc', marketerName: '한지민', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '둔산 자이 아이파크 사전점검 프로모션 배너 점검', createdAt: '2026-12-29 09:45' },
-        { id: 'vl_hn1', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남', marketerId: 'mk_hn', marketerName: '오승현', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '신대지구 태권도장·치과 키즈 제휴 안내', createdAt: '2026-12-28 17:20' },
-        { id: 'vl_jj1', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주', marketerId: 'mk_jj', marketerName: '강하늘', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '연동 외국인 밀집 상권 6개국어 테이블 POP 설치', createdAt: '2026-12-29 10:20' }
+        { id: 'vl_bg1', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남도매', marketerId: 'mk_bg', marketerName: '이준호', acts: { place: true, karrot: true, kakao: false, field: true }, memo: '전포동 신규 카페 상권 투어 및 키즈폰 팝업 점검', createdAt: '2026-12-29 11:00' },
+        { id: 'vl_dg1', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구경북도매', marketerId: 'mk_dg', marketerName: '정태민', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '수성구 학원가 키즈폰 제휴 미팅 2건 완료', createdAt: '2026-12-28 14:50' },
+        { id: 'vl_cc1', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청도매', marketerId: 'mk_cc', marketerName: '한지민', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '둔산 자이 아이파크 사전점검 프로모션 배너 점검', createdAt: '2026-12-29 09:45' },
+        { id: 'vl_hn1', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남도매', marketerId: 'mk_hn', marketerName: '오승현', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '신대지구 태권도장·치과 키즈 제휴 안내', createdAt: '2026-12-28 17:20' },
+        { id: 'vl_jj1', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주도매', marketerId: 'mk_jj', marketerName: '강하늘', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '연동 외국인 밀집 상권 6개국어 테이블 POP 설치', createdAt: '2026-12-29 10:20' }
       ]
     };
   }
@@ -1845,6 +1913,7 @@ window.NANGMAN = (() => {
     let user = null;
 
     if (role === 'ADMIN') {
+      localStorage.setItem(CONFIG.RADIUS_FILTER_KEY, '0');
       const a = db.staff.find(s => s.role === 'ADMIN') || db.staff[0];
       user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appTown: true, appKids: true };
       saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: a.id, name: a.name } });
@@ -1856,6 +1925,7 @@ window.NANGMAN = (() => {
         || db.staff[1] || db.staff[0];
       user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appTown: true, appKids: true };
       setActiveRegion(inferWholesaleRegion(m));
+      localStorage.setItem(CONFIG.RADIUS_FILTER_KEY, '0');
       saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: m.id, name: m.name } });
       recordRecentAccount({ key: `MARKETER:${m.id}`, role: 'MARKETER', id: m.id, name: m.name, title: m.title, channel: m.channel, storeName: m.storeName });
     } else {
@@ -1866,6 +1936,7 @@ window.NANGMAN = (() => {
       user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz !== false, appTown: o.appTown !== false, appKids: o.appKids !== false };
       setActiveRegion(inferWholesaleRegion(o), { syncBaseStore: false });
       if (o.storeCode) saveBaseStoreCode(o.storeCode);
+      localStorage.setItem(CONFIG.RADIUS_FILTER_KEY, '5000');
       saveLoginMemory({ lastTab: 'owner', rememberMe: true, owner: { name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName } });
       recordRecentAccount({ key: `OWNER:${cleanPhone(o.phone || '01012345678')}`, role: 'OWNER', name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName, channel: o.channel });
     }
@@ -2666,7 +2737,7 @@ window.NANGMAN = (() => {
     drawer.innerHTML = `
       <div class="nmd-head">
         <div>
-          <div class="nmd-title">낭만도매 AX 시연 전환기 (v6.0 · 9대 권역)</div>
+          <div class="nmd-title">낭만도매 AX 시연 전환기 (v6.1 · 매장주소 기반 + 9대 도매권역)</div>
           <div style="font-size:11px; color:#64748B;">현재: <strong>${user ? `${user.name} (${roleLabel(user.role)})` : '미로그인'}</strong> · 권역: <strong>${activeRegion}</strong></div>
         </div>
         <button type="button" class="nmd-close" onclick="NANGMAN.toggleDemoBar(false)">✕</button>
@@ -2689,7 +2760,7 @@ window.NANGMAN = (() => {
       </div>
 
       <div class="nmd-sec">
-        <div class="nmd-lbl"><span>2. 1클릭 계정 체험 전환 (${focusRegion} 기준)</span></div>
+        <div class="nmd-lbl"><span>2. 1클릭 계정 체험 전환 (${focusRegion} · 사장님 전환 시 매장주소 5km 고정)</span></div>
         <button type="button" class="nmd-acc ${user?.role === 'ADMIN' ? 'is-cur' : ''}" onclick="NANGMAN.switchDemoAccount({role:'ADMIN', region:'${activeRegion}'})">
           <div><strong style="font-size:12.5px;">정기선</strong> <span style="font-size:11px; color:#64748B;">전국 총괄 CM (전체 관제)</span></div>
           <span class="nmd-badge admin">총괄</span>
@@ -2777,9 +2848,895 @@ window.NANGMAN = (() => {
   }
   mountDemoSwitcherBar();
 
+
+  /* ========================================================================
+     v6.1 UNIFIED MULTILINGUAL ENGINE (KO / EN / ZH) — ALL 7 PAGES + CHART.JS
+     ======================================================================== */
+  const UI_LANG_KEY = 'nangman_ui_lang_v1';
+  const I18N_ORIG = new WeakMap();
+  let _i18nLock = false;
+  let _i18nTimer = null;
+  let _i18nObs = null;
+  let _origTitle = '';
+
+  const I18N_EXACT_EN = {
+    '통합 대시보드': 'Main Dashboard',
+    'MAIN HUB · 오늘할일·승인': 'MAIN HUB · Tasks & Approvals',
+    '★ 핵심 3대 SEG': '★ Core 3 SEGs',
+    '추가 SEG 활동': 'Additional SEGs',
+    '⇄ 순서변경': '⇄ Reorder',
+    '⇄ 타겟변경': '⇄ Reorder',
+    '⇄ 주/보조 변경': '⇄ Reorder',
+    '⇄ 3대SEG': '⇄ 3 SEGs',
+    '허브': 'Hub', '법인': 'BIZ', '타운': 'Town', '키즈': 'Kids',
+    '글로벌': 'Global', '인구': 'Life', '시장': 'Market',
+    '낭만': 'NM', '낭만도매': 'Nangman', '낭만도매 AX': 'Nangman AX',
+    '통합 관제 허브 · v6.1': 'Control Hub · v6.1',
+    '통합 관제 허브 · v5.6': 'Control Hub · v6.1',
+    'BIZ · 소규모법인 전용': 'BIZ · Corporate Sales',
+    'TOWN · 소호 · 입주 전용': 'TOWN · SOHO & Move-in',
+    'KIDS · 초등 · 제휴 전용': 'KIDS · School & Partner',
+    'GLOBAL · 외국인 · 유학': 'GLOBAL · Foreign & Campus',
+    'LIFE · 시니어 · 주거': 'LIFE · Senior & Housing',
+    'MARKET · MS · GAP맵': 'MARKET · MS & GAP Map',
+    '📍 기준 매장 (시·도 검색)': '📍 Base Store (Region)',
+    '변경 ▾': 'Change ▾', '내 매장 고정': 'My Store Fixed',
+    '● 현재': '● Active', '열기 ›': 'Open ›',
+    '실시간': 'Live', '연결중': 'Syncing', '동기화중': 'Syncing', '오프라인': 'Offline',
+    '관리자 센터': 'Admin Center', '메뉴안내': 'Guide', '? 메뉴안내': '? Guide', '? 안내': '? Guide', '? 자세히 보기': '? Details',
+    'PC보기': 'PC View', '모바일': 'Mobile', '권한 전환': 'Switch Role', '로그아웃': 'Logout',
+    '관리': 'Admin', '메뉴': 'Menu', '닫기': 'Close', '저장': 'Save', '취소': 'Cancel',
+    '확인했어요!': 'Got it!', '확인': 'OK', '초기화': 'Reset', '삭제': 'Delete', '수정': 'Edit', '전체': 'All',
+    '전체 (9권역)': 'All (9 Regions)', '전국 전체': 'Nationwide', '전국 9대 도매': 'All 9 Wholesale Regions',
+    '경수도매': 'Gyeongsu Wholesale', '경인도매': 'Gyeongin Wholesale', '강북도매': 'Gangbuk Wholesale',
+    '강동도매': 'Gangdong Wholesale', '부산경남도매': 'Busan-Gyeongnam', '대구경북도매': 'Daegu-Gyeongbuk',
+    '충청도매': 'Chungcheong Wholesale', '호남도매': 'Honam Wholesale', '제주도매': 'Jeju Wholesale',
+    '총괄 관리자': 'Super Admin', '채널 마케터': 'Channel Marketer', '판매점 사장님': 'Store Owner',
+    '마케터 · 관리자': 'Marketer · Admin', '🏬 판매점 사장님': '🏬 Store Owner', '🧭 마케터 · 관리자': '🧭 Marketer · Admin',
+    '사장님 성함': 'Owner Name', '생년월일 6자리': 'DOB (YYMMDD)', '휴대전화번호': 'Mobile Phone',
+    '아이디 (사번)': 'Staff ID', '비밀번호': 'Password', '바로 입장하기': 'Sign In Now',
+    '마케터 · 관리자 로그인': 'Staff Sign In', '전국 도매영업 통합 포털': 'Nationwide Wholesale Sales Portal',
+    '이 기기에서 로그인 유지 & 기록 저장': 'Keep signed in on this device',
+    '이 기기에서 로그인 유지 & 아이디 저장': 'Keep signed in & remember ID',
+    '👑 총괄 관리자': '👑 Super Admin', '🧭 마케터': '🧭 Marketer', '🏬 사장님': '🏬 Store Owner',
+    '바로 입장': 'Enter', '기록 전체 삭제': 'Clear all',
+    '오늘 할 일 홈': 'Today Home', '전국 관제 홈': 'Control Home', '오늘 마케터 홈': 'Marketer Home',
+    '사장님 초대 · 승인': 'Owner Invites', '마케터 도움 요청함': 'Marketer SOS Inbox', '사장님 도움 요청함': 'Owner SOS Inbox',
+    '글로벌 상담 보드': 'Global Consult Board', '접속 · 활동 통계': 'Access & Activity', '영업자료 · 공지': 'Resources & Notice',
+    '낭만도매 통합 허브': 'Nangman Control Hub',
+    '소규모법인 지도': 'Corporate Map', '주변 회사 찾기': 'Nearby Companies', '지식산업센터': 'Knowledge Centers',
+    '법인 장부 · 등록': 'Corp Ledger & Add', '내가 찜한 회사': 'Saved Companies', '법인 영업 현황': 'BIZ Pipeline',
+    '법인지도': 'BIZ Map', '지산센터': 'Centers', '찜·등록': 'Saved', '영업현황': 'Pipeline', '회사찾기': 'Find Biz', '찜한회사': 'Saved',
+    '우리동네 기회지도': 'Town Radar Map', '새로 연 가게 (우리가게)': 'New Openings (SOHO)',
+    '곧 입주할 아파트': 'Upcoming Move-in Apts', '주변 소호 가게': 'Nearby SOHO Shops',
+    '타운지도': 'Town Map', '신규개업': 'New Shops', '신축입주': 'Move-in', '소호상권': 'SOHO',
+    '키즈레이더 소식': 'Kids Radar News', '채널·권역별': 'By Region', '판매점별 학교': 'Schools by Store',
+    '주변 초등학교': 'Nearby Schools', '소아과·학원 제휴': 'Clinic & Academy Partners',
+    '4대 홍보 체크': '4-Point Marketing Check', '네이버 순위·블로그': 'Naver Rank & Blog',
+    '자료실 · 가이드': 'Resources & Guides', '접속현황': 'Access Stats',
+    '외국인·다문화 밀집도': 'Foreign Density', '출입국·방한객 트렌드': 'Inbound Tourists', '유학생·대학가 공략': 'Campus Students',
+    '시니어·효도폰 (통·반)': 'Senior Zones', '1인가구·MZ (원룸촌)': 'Solo Households', '대단지·K-APT (약정·입주)': 'K-APT Move-in & Cycle',
+    '대단지·K-APT (약정주기)': 'K-APT Contract Cycle',
+    '통신사 MS 현황': 'Carrier MS Share', '신축·신규개업 선점': 'New Openings & Permits', '신축·인허가 선점': 'New Permits',
+    '사업자 생존체크': 'Biz Survival Check', '상권 갭(GAP)맵': 'Market GAP Map',
+    '다문화': 'Foreign', '출입국': 'Inbound', '유학생': 'Campus', '시니어': 'Senior', '1인가구': 'Solo',
+    '통신MS': 'MS', '신축선점': 'Permits', '생존체크': 'Status', 'GAP맵': 'GAP Map',
+    '⭐ 주타겟 3대 핵심 영업': '⭐ Core 3 Target Sales Hubs',
+    '📊 보조타겟 3대 데이터 허브': '📊 Additional 3 Data Hubs',
+    '⇄ 주/보조 타겟 변경': '⇄ Reorder Targets',
+    '상권·인구 10개 모듈': '10 Market & Demo Modules',
+    '🎯 낭만도매 BIZ': '🎯 Nangman BIZ', '🏘️ 낭만도매 TOWN': '🏘️ Nangman TOWN', '🎓 낭만도매 KIDS': '🎓 Nangman KIDS',
+    '🌏 글로벌 · 외국인': '🌏 Global · Foreign', '🏡 인구 · 주거 타깃': '🏡 Life & Housing', '📊 상권 · 시장 분석': '📊 Market Analysis',
+    '법인 지도 열기 →': 'Open BIZ Map →', '소호·입주 열기 →': 'Open TOWN →', '초등·제휴 열기 →': 'Open KIDS →',
+    '글로벌 허브 열기 →': 'Open Global →', '인구·주거 열기 →': 'Open Life →', '시장분석 열기 →': 'Open Market →',
+    '입장 가능 ✓': 'Active ✓', '권한 잠김': 'Locked', '가장 인기!': 'Popular!', '← 허브 홈': '← Hub Home',
+    '글로벌 · 외국인 타깃 인텔리전스': 'Global & Foreign Customer Intelligence',
+    '인구 · 주거 타깃 마이크로 분석': 'Demographics & Housing Micro-Targeting',
+    '상권 · 시장 전략 인텔리전스': 'Market Share & Commercial GAP Intelligence',
+    '소규모법인 · 지식산업센터 기업영업 관제': 'Small Corp & Knowledge Center B2B Radar',
+    '신축 입주 아파트 · 신규개업 소호 상권 레이더': 'New Move-in Apts & New SOHO Radar',
+    '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 Elementary School · Partners · Naver Rank',
+    '조회 범위 체류 외국인': 'Foreign Residents in Scope', '매장 최인접 거점': 'Nearest Hub to Store', '주변 대학 유학생': 'Nearby Intl. Students',
+    '주변 시니어 구역': 'Nearby Senior Zones', '2030 1인가구': '2030 Solo Households', '입주·만기 대단지': 'Move-in / Expiring Apts',
+    '인터넷 LGU+ MS': 'LGU+ Internet MS', '주변 신규개업': 'Nearby New Shops', '휴·폐업 감지': 'Closed / Paused Alerts',
+    '순위': 'Rank', '매장 거리': 'Distance', '권역': 'Region', '밀집 거점': 'Density Hub', '외국인 수': 'Foreign Pop.',
+    '주요 국적 1·2위': 'Top 2 Nationalities', '핵심 체류유형': 'Primary Visa', '추천 매장 액션': 'Recommended Action',
+    '추천 액션': 'Recommended Action', '선점 액션': 'Priority Action', '실행': 'Action',
+    '대학가 거점': 'Campus Hub', '추정 유학생': 'Est. Students', '주력 국적': 'Main Nationalities', '추천 결합': 'Recommended Bundle', '캠페인 상태': 'Campaign Status',
+    '행정동 / 통': 'District / Zone', '65세 이상 인구': 'Age 65+ Pop.', '고령화 비중': 'Senior Ratio', '인접 거점': 'Nearby Landmark',
+    '단지명': 'Apt Complex', '세대수': 'Households', '입주/승인일': 'Move-in / Built', '일정·주기': 'Schedule / Cycle', '영업 우선도': 'Sales Priority',
+    '상호 / 건물명': 'Shop / Building', '소재지': 'Address', '업종': 'Category', '인허가일': 'Permit Date',
+    '상호 / 거래처': 'Business / Client', '사업자번호': 'Biz Reg. No.', '과세유형': 'Tax Type', '상태': 'Status', '최근 점검일': 'Last Checked',
+    '최우선': 'Top Priority', '필수': 'Essential', '권장': 'Recommended',
+    '다국어 POP 매칭': 'Multilingual POP Match', '경로당·복지관 인접': 'Near Senior Centers',
+    '점장 브리핑용': 'Store Manager Brief', '미개척 블루오션': 'Untapped Blue Ocean', '최근 6개월': 'Last 6 Months',
+    '중국': 'China', '베트남': 'Vietnam', '태국·우즈벡·기타': 'Thailand·Uzbek·Other',
+    '단기 방한객 (천명)': 'Short-term Visitors (K)', '유심/eSIM 수요지수': 'USIM/eSIM Demand Index',
+    '65세 이상 비중 (%)': 'Age 65+ Share (%)', '신혼·2인가구': 'Couples / 2-Person', '3~4인 가족': '3-4 Person Family', '시니어 1~2인': 'Senior 1-2 Person',
+    '초고속인터넷 MS (%)': 'Broadband MS (%)', '무선(MNO 기준) MS (%)': 'Mobile MNO MS (%)', '기타·지역SO': 'Others / Local SO',
+    '종합 수요지수': 'Demand Index', '현재 공략률': 'Current Coverage',
+    '7월': 'Jul', '8월': 'Aug', '9월': 'Sep', '10월': 'Oct', '11월': 'Nov', '12월': 'Dec',
+    '지도': 'Map', '목록': 'List', '반경': 'Radius', '유형': 'Type', '소기업': 'Small Biz',
+    '전체 법인 업종': 'All Industries', '전체 시·도': 'All Provinces', '전체 시·군·구': 'All Districts',
+    '전체 채널': 'All Channels', '전체 도매 채널': 'All Channels', '시·도 / 기준매장 변경': 'Change Base Store',
+    '🗺️ 길찾기': '🗺️ Navigate', '🗺️ 지도': '🗺️ Map', '3분체크': '3m Check', '3분 체크': '3m Check',
+    '접수': 'Received', '진행중': 'In Progress', '완료': 'Completed',
+    '미방문': 'Unvisited', '명함전달': 'Card Dropped', '견적협의': 'Quoting', '개통완료': 'Activated',
+    '정상': 'Active', '휴업': 'Paused', '폐업': 'Closed', '정상 가동중': 'Running',
+    '데이터 업로드 센터': 'Data Upload Center', '외부 인프라 바로가기': 'Ops Links', '자동화 에이전트 · 설정': 'Automation & Settings',
+    '메일 다시 보내기': 'Resend Email', '📧 메일 다시 보내기': '📧 Resend Email',
+    '+ 마케터 메일 문의하기': '+ Email Marketer', '🆘 마케터에게 바로 도움 요청': '🆘 Request Marketer SOS',
+    '내 계정 관리': 'My Account', '오늘': 'Today', '최근 7일': 'Last 7 Days', '이번 달': 'This Month', '누적': 'All Time',
+    '예비소집일': 'Orientation', '입학식': 'Entrance', '입학예정순': 'By Incoming', '달성률순': 'By Progress',
+    '정확도순': 'Relevance', '최신순': 'Latest', '신규 법인 저장': 'Save New Corp'
+  };
+
+  const I18N_EXACT_ZH = {
+    '통합 대시보드': '综合主看板',
+    'MAIN HUB · 오늘할일·승인': 'MAIN HUB · 待办与审批',
+    '★ 핵심 3대 SEG': '★ 核心三大业务',
+    '추가 SEG 활동': '扩展业务模块',
+    '⇄ 순서변경': '⇄ 调整顺序', '⇄ 타겟변경': '⇄ 调整顺序', '⇄ 주/보조 변경': '⇄ 调整顺序', '⇄ 3대SEG': '⇄ 核心业务',
+    '허브': '主看板', '법인': '企业', '타운': '商圈', '키즈': '儿童',
+    '글로벌': '国际', '인구': '人口', '시장': '市场',
+    '낭만': '浪漫', '낭만도매': '浪漫批发', '낭만도매 AX': '浪漫批发 AX',
+    '통합 관제 허브 · v6.1': '综合管控中心 · v6.1',
+    '통합 관제 허브 · v5.6': '综合管控中心 · v6.1',
+    'BIZ · 소규모법인 전용': 'BIZ · 小微企业专线',
+    'TOWN · 소호 · 입주 전용': 'TOWN · 新店与新房',
+    'KIDS · 초등 · 제휴 전용': 'KIDS · 小学与合作',
+    'GLOBAL · 외국인 · 유학': 'GLOBAL · 外国人与留学',
+    'LIFE · 시니어 · 주거': 'LIFE · 银发与居住',
+    'MARKET · MS · GAP맵': 'MARKET · 份额与机会图',
+    '📍 기준 매장 (시·도 검색)': '📍 基准门店 (地区筛选)',
+    '변경 ▾': '切换 ▾', '내 매장 고정': '固定本店',
+    '● 현재': '● 当前', '열기 ›': '进入 ›',
+    '실시간': '实时', '연결중': '同步中', '동기화중': '同步中', '오프라인': '离线',
+    '관리자 센터': '管理中心', '메뉴안내': '菜单指南', '? 메뉴안내': '? 指南', '? 안내': '? 指南', '? 자세히 보기': '? 查看详情',
+    'PC보기': '电脑版', '모바일': '手机版', '권한 전환': '切换角色', '로그아웃': '退出登录',
+    '관리': '管理', '메뉴': '菜单', '닫기': '关闭', '저장': '保存', '취소': '取消',
+    '확인했어요!': '知道了！', '확인': '确认', '초기화': '重置', '삭제': '删除', '수정': '编辑', '전체': '全部',
+    '전체 (9권역)': '全部 (9大区)', '전국 전체': '全国总览', '전국 9대 도매': '全国9大批发区',
+    '경수도매': '京水批发', '경인도매': '京仁批发', '강북도매': '江北批发',
+    '강동도매': '江东批发', '부산경남도매': '釜山庆南批发', '대구경북도매': '大邱庆北批发',
+    '충청도매': '忠清批发', '호남도매': '湖南批发', '제주도매': '济州批发',
+    '총괄 관리자': '总管理员', '채널 마케터': '渠道营销员', '판매점 사장님': '门店老板',
+    '마케터 · 관리자': '营销员 · 管理员', '🏬 판매점 사장님': '🏬 门店老板', '🧭 마케터 · 관리자': '🧭 营销员 · 管理员',
+    '사장님 성함': '老板姓名', '생년월일 6자리': '出生日期 (6位)', '휴대전화번호': '手机号码',
+    '아이디 (사번)': '账号 (工号)', '비밀번호': '密码', '바로 입장하기': '立即登录',
+    '마케터 · 관리자 로그인': '员工登录', '전국 도매영업 통합 포털': '全国批发销售综合门户',
+    '이 기기에서 로그인 유지 & 기록 저장': '在此设备保持登录并保存记录',
+    '이 기기에서 로그인 유지 & 아이디 저장': '在此设备保持登录并记住账号',
+    '👑 총괄 관리자': '👑 总管理员', '🧭 마케터': '🧭 营销员', '🏬 사장님': '🏬 门店老板',
+    '바로 입장': '快速登录', '기록 전체 삭제': '清除全部记录',
+    '오늘 할 일 홈': '今日待办首页', '전국 관제 홈': '全国管控首页', '오늘 마케터 홈': '营销员首页',
+    '사장님 초대 · 승인': '老板邀请与审批', '마케터 도움 요청함': '营销员咨询箱', '사장님 도움 요청함': '门店求助信箱',
+    '글로벌 상담 보드': '多语接待看板', '접속 · 활동 통계': '访问与活动统计', '영업자료 · 공지': '销售资料与公告',
+    '낭만도매 통합 허브': '浪漫批发综合中心',
+    '소규모법인 지도': '企业商机地图', '주변 회사 찾기': '查找周边企业', '지식산업센터': '知识产业中心',
+    '법인 장부 · 등록': '企业客户簿·录入', '내가 찜한 회사': '收藏的企业', '법인 영업 현황': '企业销售进度',
+    '법인지도': '企业地图', '지산센터': '产业园区', '찜·등록': '收藏录入', '영업현황': '销售进度', '회사찾기': '找企业', '찜한회사': '已收藏',
+    '우리동네 기회지도': '周边商机地图', '새로 연 가게 (우리가게)': '新开店铺 (店铺套餐)',
+    '곧 입주할 아파트': '即将入住新小区', '주변 소호 가게': '周边个体商铺',
+    '타운지도': '商圈地图', '신규개업': '新开商铺', '신축입주': '新房入住', '소호상권': '周边商铺',
+    '키즈레이더 소식': '儿童雷达资讯', '채널·권역별': '按渠道/大区', '판매점별 학교': '门店周边学校',
+    '주변 초등학교': '周边小学', '소아과·학원 제휴': '儿科与培训合作',
+    '4대 홍보 체크': '4大推广打卡', '네이버 순위·블로그': 'Naver排名与博客',
+    '자료실 · 가이드': '资料库与指南', '접속현황': '访问统计',
+    '외국인·다문화 밀집도': '外籍人口分布', '출입국·방한객 트렌드': '入境旅客趋势', '유학생·대학가 공략': '大学城留学生',
+    '시니어·효도폰 (통·반)': '银发社区分析', '1인가구·MZ (원룸촌)': '单人户与公寓区', '대단지·K-APT (약정·입주)': '大社区入住与合约',
+    '대단지·K-APT (약정주기)': '大社区合约周期',
+    '통신사 MS 현황': '运营商份额 MS', '신축·신규개업 선점': '新店与新建抢先', '신축·인허가 선점': '新建审批抢先',
+    '사업자 생존체크': '商户存续核查', '상권 갭(GAP)맵': '商圈机会图(GAP)',
+    '다문화': '外籍分布', '출입국': '入境趋势', '유학생': '留学生', '시니어': '银发族', '1인가구': '单人户',
+    '통신MS': '市场份额', '신축선점': '新建审批', '생존체크': '存续核查', 'GAP맵': '机会图',
+    '⭐ 주타겟 3대 핵심 영업': '⭐ 核心三大重点业务',
+    '📊 보조타겟 3대 데이터 허브': '📊 扩展三大数据中心',
+    '⇄ 주/보조 타겟 변경': '⇄ 调整主辅顺序',
+    '상권·인구 10개 모듈': '10项商圈人口模块',
+    '🎯 낭만도매 BIZ': '🎯 浪漫批发 BIZ (企业)', '🏘️ 낭만도매 TOWN': '🏘️ 浪漫批发 TOWN (商圈)', '🎓 낭만도매 KIDS': '🎓 浪漫批发 KIDS (儿童)',
+    '🌏 글로벌 · 외국인': '🌏 国际 · 外籍客群', '🏡 인구 · 주거 타깃': '🏡 人口 · 居住分析', '📊 상권 · 시장 분석': '📊 商圈 · 市场分析',
+    '법인 지도 열기 →': '打开企业地图 →', '소호·입주 열기 →': '打开商圈新房 →', '초등·제휴 열기 →': '打开小学合作 →',
+    '글로벌 허브 열기 →': '进入国际中心 →', '인구·주거 열기 →': '进入人口分析 →', '시장분석 열기 →': '进入市场分析 →',
+    '입장 가능 ✓': '可访问 ✓', '권한 잠김': '未授权', '가장 인기!': '最热门！', '← 허브 홈': '← 返回主看板',
+    '글로벌 · 외국인 타깃 인텔리전스': '国际 · 外籍客户精准分析中心',
+    '인구 · 주거 타깃 마이크로 분석': '人口与居住社区精细化分析',
+    '상권 · 시장 전략 인텔리전스': '运营商份额与商圈机会战略分析',
+    '소규모법인 · 지식산업센터 기업영업 관제': '小微企业 · 知识产业中心 B2B 商机雷达',
+    '신축 입주 아파트 · 신규개업 소호 상권 레이더': '新房入住小区 · 新开商铺商圈雷达',
+    '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 小学入学日程 · 异业合作 · 门店竞争力',
+    '조회 범위 체류 외국인': '范围内外籍人口', '매장 최인접 거점': '距门店最近聚居点', '주변 대학 유학생': '周边高校留学生',
+    '주변 시니어 구역': '周边银发社区', '2030 1인가구': '2030 单人户', '입주·만기 대단지': '新入住/到期大社区',
+    '인터넷 LGU+ MS': 'LGU+ 宽带份额', '주변 신규개업': '周边新开店铺', '휴·폐업 감지': '停业/注销预警',
+    '순위': '排名', '매장 거리': '距门店', '권역': '大区', '밀집 거점': '密集聚居区', '외국인 수': '外籍人数',
+    '주요 국적 1·2위': '主要国籍前2位', '핵심 체류유형': '主要签证类型', '추천 매장 액션': '推荐门店动作',
+    '추천 액션': '推荐动作', '선점 액션': '抢先动作', '실행': '操作',
+    '대학가 거점': '高校商圈', '추정 유학생': '预计留学生', '주력 국적': '主要国籍', '추천 결합': '推荐融合方案', '캠페인 상태': '活动状态',
+    '행정동 / 통': '行政洞 / 片区', '65세 이상 인구': '65岁以上人口', '고령화 비중': '老龄化比例', '인접 거점': '邻近地标',
+    '단지명': '小区名称', '세대수': '总户数', '입주/승인일': '入住/建成', '일정·주기': '日程/合约周期', '영업 우선도': '销售优先级',
+    '상호 / 건물명': '商铺 / 楼宇名称', '소재지': '地址', '업종': '行业', '인허가일': '审批日期',
+    '상호 / 거래처': '商户 / 客户', '사업자번호': '营业执照号', '과세유형': '纳税类型', '상태': '状态', '최근 점검일': '最近核查日',
+    '최우선': '最优先', '필수': '必备', '권장': '推荐',
+    '다국어 POP 매칭': '多语海报匹配', '경로당·복지관 인접': '邻近老年福祉馆',
+    '점장 브리핑용': '店长简报专用', '미개척 블루오션': '蓝海机会区', '최근 6개월': '近6个月',
+    '중국': '中国', '베트남': '越南', '태국·우즈벡·기타': '泰国·乌兹别克·其他',
+    '단기 방한객 (천명)': '短期访韩游客 (千人)', '유심/eSIM 수요지수': 'SIM/eSIM 需求指数',
+    '65세 이상 비중 (%)': '65岁以上占比 (%)', '신혼·2인가구': '新婚·2人户', '3~4인 가족': '3~4人家庭', '시니어 1~2인': '银发1~2人户',
+    '초고속인터넷 MS (%)': '高速宽带份额 (%)', '무선(MNO 기준) MS (%)': '移动通信份额 (%)', '기타·지역SO': '其他·地方广电',
+    '종합 수요지수': '综合需求指数', '현재 공략률': '当前覆盖率',
+    '7월': '7月', '8월': '8月', '9월': '9月', '10월': '10月', '11월': '11月', '12월': '12月',
+    '지도': '地图', '목록': '列表', '반경': '半径', '유형': '类型', '소기업': '小企业',
+    '전체 법인 업종': '全部企业行业', '전체 시·도': '全部省/市', '전체 시·군·구': '全部区/县',
+    '전체 채널': '全部渠道', '전체 도매 채널': '全部批发渠道', '시·도 / 기준매장 변경': '切换基准门店',
+    '🗺️ 길찾기': '🗺️ 导航', '🗺️ 지도': '🗺️ 地图', '3분체크': '3分钟打卡', '3분 체크': '3分钟打卡',
+    '접수': '已受理', '진행중': '处理中', '완료': '已完成',
+    '미방문': '未拜访', '명함전달': '已递名片', '견적협의': '报价沟通', '개통완료': '已开通',
+    '정상': '正常营业', '휴업': '暂停营业', '폐업': '已注销', '정상 가동중': '运行正常',
+    '데이터 업로드 센터': '数据上传中心', '외부 인프라 바로가기': '外部系统直达', '자동화 에이전트 · 설정': '自动化与系统设置',
+    '메일 다시 보내기': '重发邮件', '📧 메일 다시 보내기': '📧 重发邮件',
+    '+ 마케터 메일 문의하기': '+ 邮件咨询营销员', '🆘 마케터에게 바로 도움 요청': '🆘 一键联系营销员协助',
+    '내 계정 관리': '我的账号管理', '오늘': '今日', '최근 7일': '近7天', '이번 달': '本月', '누적': '累计',
+    '예비소집일': '新生报到日', '입학식': '开学典礼', '입학예정순': '按入学人数', '달성률순': '按完成率',
+    '정확도순': '按相关度', '최신순': '按最新', '신규 법인 저장': '保存新企业'
+  };
+
+  const I18N_PHRASES_EN = [
+    ['주변 다문화 밀집도, 방한객 유심 피크, 인근 대학가 유학생 데이터를 거리순으로 분석합니다.', 'Analyzes nearby multicultural density, inbound USIM peaks, and campus international students sorted by distance.'],
+    ['주변 시니어 통·반, 2030 1인가구 원룸촌, 2027 신축 대단지 세대수를 거리순으로 추적합니다.', 'Tracks nearby senior blocks, 2030 solo-living studio zones, and 2027 new apartment move-ins by distance.'],
+    ['통신 3사 MS, 주변 신규 개업 상가 선점, 사업자 생존체크, 상권 GAP 스코어보드를 제공합니다.', 'Provides carrier market share, nearby new-shop leads, NTS business status checks, and commercial GAP scoreboards.'],
+    ['반경 법인·소기업 약정만료와 의사결정자(키맨)를 체계적으로 공략합니다.', 'Systematically targets corporate/SME contract renewals and key decision-makers around your store.'],
+    ['인근 신규 영업신고 상가(우리가게패키지)와 입주 예정 대단지를 한눈에 선점하세요.', 'Capture newly licensed shops (Store Package) and upcoming move-in apartment complexes at a glance.'],
+    ['반경 초등학교 예비소집일과 소아과·태권도 제휴, 네이버 순위를 한 번에 관리합니다.', 'Manage nearby elementary orientation dates, clinic/academy partnerships, and Naver search rankings together.'],
+    ['산업단지 인접 E9 근로자 밀집 구역 — 선불 데이터 무제한 + 국제전화 결합 강조', 'Industrial complex E9 worker cluster — highlight unlimited prepaid data + international call bundles.'],
+    ['F4/H2 장기체류자 중심 — 가족 결합 인터넷 + IPTV 프로모션 추천', 'F4/H2 long-term residents — recommend family bundle internet + IPTV promotions.'],
+    ['고려인마을·다문화 가족(F6) 및 대학가 인근 — eSIM 즉시 개통 안내 배너', 'Multicultural families (F6) & campus areas — display instant eSIM activation banners.'],
+    ['매장 반경 65세 이상 비중 30%+ 구역에 시니어 요금제 & 스팸 차단 무료 세팅 전단 집중 배포', 'Distribute senior plan & free spam-blocking setup flyers in zones with 30%+ age 65+ population.'],
+    ['주말 가족 방문 시간대에 맞춰 부모님 단말 교체 + 가족결합 할인 통합 상담', 'Offer parent phone upgrade + family bundle discount consults during weekend family visits.'],
+    ['자급제+알뜰폰 고객 대상 가족결합·인터넷 동시 할인 제안으로 회선 이탈 방어', 'Defend MVNO churn with family bundle + home internet combined discount proposals.'],
+    ['신규 입주·소호·법인 수요 급증 대비 현재 공략률', 'Rapidly growing move-in/SOHO/B2B demand vs. current coverage'],
+    ['부족 — 최우선 투입 권고', 'gap — Top priority deployment recommended'],
+    ['보강 필요 — 마케터 합동 판촉 추천', 'needs reinforcement — Joint marketer promo recommended'],
+    ['전면 쇼윈도에 5일/10일/30일 선불 eSIM QR 스탠드 배치를 권장합니다.', 'Place 5/10/30-day prepaid eSIM QR stands at the front showcase window.'],
+    ['선택하신 반경(', 'Within your selected radius ('],
+    [') 내 직접 매칭된 거점이 적어, 기준 매장(', '), direct matches are sparse; showing nearest hubs from base store ('],
+    [')에서 가장 가까운 ', ') sorted by distance in '],
+    [' 거점 순으로 안내합니다.', '.'],
+    [' 생활권 순으로 안내합니다.', '.'],
+    [' 상권 순으로 안내합니다.', '.'],
+    ['으로 자동 정렬됩니다. 반경(1~10km)을 조절해 내 매장 도보·차량 생활권 외국인 거점을 바로 확인하세요!', '. Adjust radius (1–10km) to check nearby foreign hubs within walking or driving reach!'],
+    ['순으로 자동 정렬됩니다.', ' sorted automatically by distance.'],
+    ['를 거리순(m/km)으로 확인하세요!', ' sorted by straight-line distance (m/km)!'],
+    ['판매점을 누르면 해당 사장님 매장 주소 기준으로 즉시 바뀝니다.', 'Click a store to immediately switch to that owner\'s address view.'],
+    ['※ 매장 클릭 시 해당 사장님 주소 반경(5km) 화면으로 전환', '* Click a store to switch to that owner\'s 5km radius view'],
+    ['행안부 외국인 주민 + 법무부 체류데이터 · 매장 가까운 순', 'MOIS Foreign Residents + MOJ Visa Data · Nearest First'],
+    ['매장 인접 거점 국적 비중 기준 자동 처방', 'Auto-prescribed based on nearby nationality mix'],
+    ['법무부 장단기체류외국인 + 한국관광공사 목적별 집계', 'MOJ Stay Data + KTO Visitor Purpose Stats'],
+    ['행안부 통반단위 성/연령별 주민등록 인구 · 매장 가까운 순', 'MOIS Block-level Age Demographics · Nearest First'],
+    ['인구 대비 세대수 비율이 높은 원룸·오피스텔 집중 권역', 'Studio & officetel clusters with high solo-household ratio'],
+    ['과기정통부 유·무선통신서비스 가입 현황 권역별 브리핑', 'MSIT Wired & Wireless Carrier Share Regional Briefing'],
+    ['api.odcloud.kr 사업자등록 상태조회 일괄 검증', 'NTS Business Registration Status Batch Verification'],
+    ['으로부터의 직선 거리를 자동 계산해 표시합니다.', ' — straight-line distance auto-calculated.'],
+    ['전국 9대 도매 권역 · 마케터 9명 · 거점 판매점 18곳 통합 관제', 'All 9 Wholesale Regions · 9 Marketers · 18 Hub Stores Control'],
+    ['전국 9대 도매 권역 & 판매점 드릴다운', '9 Wholesale Regions & Store Drill-Down'],
+    ['전국 9대 도매 권역 관제 & 판매점 드릴다운', '9 Wholesale Regions Control & Store Drill-Down'],
+    ['외국인·다문화 밀집도', 'Foreign Density'],
+    ['출입국·방한객 트렌드', 'Inbound Tourists'],
+    ['유학생·대학가 공략', 'Campus Students'],
+    ['시니어·효도폰 (통·반)', 'Senior Zones'],
+    ['1인가구·MZ (원룸촌)', 'Solo Households'],
+    ['대단지·K-APT (약정·입주)', 'K-APT Move-in & Cycle'],
+    ['대단지·K-APT (약정주기)', 'K-APT Contract Cycle'],
+    ['통신사 MS 현황', 'Carrier MS Share'],
+    ['신축·신규개업 선점', 'New Openings & Permits'],
+    ['사업자 생존체크', 'Biz Survival Check'],
+    ['상권 갭(GAP)맵', 'Market GAP Map'],
+    ['소규모법인 · 지식산업센터', 'Small Corp & Knowledge Centers'],
+    ['새로 연 가게 · 신축 입주 아파트', 'New Shops & Move-in Apts'],
+    ['2027 초등 학사 · 제휴 · 네이버 순위', '2027 School · Partners · Naver Rank'],
+    ['전국 9대 도매 권역 통합 포털', '9-Region Wholesale Control Portal'],
+    ['내 매장 주소 기반 주변 레이더', 'My Store Address Local Radar'],
+    ['내 매장 주소 기준', 'My Store Address Base'],
+    ['사장님 전용 · 내 매장 GPS 고정', 'Owner Only · Store GPS Locked'],
+    ['내 매장 GPS 고정 · 주변 거리순', 'Store GPS Locked · Nearest First'],
+    ['내 매장 GPS 고정 · 거리순', 'Store GPS Locked · By Distance'],
+    ['내 매장 GPS 고정 · 가까운 순', 'Store GPS Locked · Nearest First'],
+    ['내 매장 GPS 고정 · 주변 학교·제휴', 'Store GPS Locked · Schools & Partners'],
+    ['담당 권역 ', 'Assigned Region '],
+    [' 판매점 주소 전환', ' Store Switcher'],
+    [' 판매점별 전환', ' Store Switcher'],
+    ['판매점 시점 보기:', 'Store View:'],
+    ['판매점 시점:', 'Store View:'],
+    ['현재 기준 매장:', 'Base Store:'],
+    ['기준 매장 주소:', 'Base Store Address:'],
+    ['기준 매장', 'Base Store'],
+    ['기준 거래선', 'Base Store'],
+    ['좌표 기준 —', 'GPS base —'],
+    ['거리 반경:', 'Radius:'],
+    ['매장 주소 기반 활용법:', 'Store-GPS Guide:'],
+    ['가장 가까운 시니어 구역·원룸촌·신축 대단지', 'nearest senior zones, studio areas, and new apartments'],
+    ['가장 가까운 신규 개업 상가와 미개척 GAP 동네', 'nearest newly opened shops and untapped GAP districts'],
+    ['가까운 거리(m/km) 순', 'nearest distance (m/km)'],
+    ['거점별 국적 비중 & 체류 유형', 'Nationality Mix & Visa Types by Hub'],
+    ['추천 다국어 POP 배치 가이드', 'Recommended Multilingual POP Guide'],
+    ['외국인 밀집 거점', 'Foreign Density Hubs'],
+    ['관광·단기방문 (B1/B2/C3)', 'Tourism & Short Visit (B1/B2/C3)'],
+    ['단기취업·상용 (C4)', 'Short Work / Business (C4)'],
+    ['전월 대비 단기 입국 추이', 'MoM Short-term Arrival Trend'],
+    ['권역별 방한 유입 모멘텀', 'Regional Inbound Momentum'],
+    ['월별 단기 체류자 · 방한 외래관광객 추이', 'Monthly Short-term Visitors & Tourists'],
+    ['유심/eSIM 프로모션 타이밍 알림', 'USIM/eSIM Promo Timing Alert'],
+    ['단기 방한객 급증 구간 돌입', 'Inbound Visitor Surge Window'],
+    ['eSIM 홍보물·QR 스탠드 요청', 'Request eSIM Flyers & QR Stand'],
+    ['신규 유학생 입국 피크', 'New Intl. Student Arrival Peak'],
+    ['개강 2주 전 원룸 입주 동시 발생', 'Studio move-ins peak 2 weeks pre-semester'],
+    ['어학연수(D4) → 학부(D2) 전환', 'Language (D4) → Degree (D2) Upgrade'],
+    ['유학생 규모', 'Intl. Students'],
+    ['최인접 대학 거점', 'Nearest Campus Hub'],
+    ['대학가별 유학생 집중 공략 리스트', 'Campus Intl. Student Target List'],
+    ['통·반 단위 65세 이상 고령 인구 비중', 'Age 65+ Population Share by Block'],
+    ['시니어 특화 세일즈 포인트', 'Senior-Focused Sales Points'],
+    ['포인트 01 · 큰글씨·보이스피싱 안심', 'Point 01 · Large Font & Anti-Phishing'],
+    ['포인트 02 · 주말 자녀 결합(효도폰)', 'Point 02 · Weekend Family Bundle'],
+    ['시니어 밀집 통·반', 'High-Density Senior Blocks'],
+    ['2030 1인가구 비율 & 세대 구성', '2030 Solo Ratio & Household Mix'],
+    ['1인가구 공략 구역', 'Solo Household Target Zones'],
+    ['신축·만기 단지', 'Move-in / Expiring Apts'],
+    ['입주·약정 데이터 연동', 'Live Move-in & Contract Data'],
+    ['대상 총 세대수', 'Total Target Households'],
+    ['인터넷·IPTV·키즈폰 결합 잠재수요', 'Internet · IPTV · Kids Phone Bundle Potential'],
+    ['매장 최인접 대단지', 'Nearest Major Apt Complex'],
+    ['대단지 신축 입주 · K-APT 랭킹', 'Major Move-in & K-APT Ranking'],
+    ['초고속인터넷 · 무선 통신 3사 MS 추이', 'Broadband & Mobile 3-Carrier Market Share'],
+    ['이달의 점장 브리핑 요약', 'Monthly Store Manager Brief'],
+    ['핵심 전략 인사이트', 'Key Strategy Insight'],
+    ['MVNO(알뜰폰) 이탈 방어 전략', 'MVNO Churn Defense Strategy'],
+    ['신규 개업·신축 상가 선점 리스트', 'New Shop & Commercial Permit Leads'],
+    ['주소 기반 직선거리 자동 정렬', 'auto-sorted by straight-line distance'],
+    ['거리순 자동 정렬', 'auto-sorted by distance'],
+    ['거리순 정렬', 'sorted by distance'],
+    ['정상 영업', 'Active Businesses'],
+    ['국세청 상태조회 정상', 'Verified Active by NTS'],
+    ['휴업 감지 (방문 보류)', 'Paused Detected (Hold Visit)'],
+    ['영업 재개 여부 확인 필요', 'Verify reopening status'],
+    ['폐업 감지 (방문 자동 제외)', 'Closed Detected (Auto-Excluded)'],
+    ['헛걸음 방지 자동 필터링', 'Auto-filtered to save wasted visits'],
+    ['국세청 사업자 상태조회', 'NTS Business Status Check'],
+    ['수요 지수 vs 현재 공략률', 'Demand Index vs. Current Coverage'],
+    ['주변 상권 미개척 지수', 'Nearby Untapped Opportunity Index'],
+    ['GAP 최상위 집중 공략 처방', 'Top GAP Priority Action Plan'],
+    ['GAP 1위 상권 합동 공략 요청', 'Request Joint Push for #1 GAP Area'],
+    ['베트남어 · 태국어 POP', 'Vietnamese · Thai POP'],
+    ['중국어(간체) POP', 'Simplified Chinese POP'],
+    ['러시아 · 우즈벡 · 영어', 'Russian · Uzbek · English'],
+    ['오늘 바로 돈 되는 기회예요!', 'today\'s high-value opportunities are ready!'],
+    ['사장님,', 'Owner,'],
+    ['AI 오늘 추천', 'AI Daily Brief'],
+    ['3줄 펼치기 ▾', 'Expand 3 Lines ▾'],
+    ['접기 ▲', 'Collapse ▲'],
+    ['10초 사용법:', '10-Sec Quick Guide:'],
+    ['BIZ 쉬운 사용법:', 'BIZ Quick Tip:'],
+    ['TOWN 쉬운 사용법:', 'TOWN Quick Tip:'],
+    ['KIDS 쉬운 사용법:', 'KIDS Quick Tip:'],
+    ['어제 새로 문 연 가게', 'Newly Opened Shops'],
+    ['곧 입주할 새 아파트', 'Upcoming Move-in Apts'],
+    ['외국인 손님 왔을 때', 'Foreign Customer Help'],
+    ['오늘 꼭 챙길 3가지', 'Top 3 Priorities Today'],
+    ['오늘 방문할 매장 길찾기 · 3분 체크', 'Today\'s Store Visits & 3m Check'],
+    ['승인대기', 'Pending Approvals'],
+    ['도움요청', 'SOS Requests'],
+    ['핵심 법인', 'Target Corps'],
+    ['법인 타깃', 'Corp Targets'],
+    ['입주·개업', 'Move-in & New'],
+    ['4대 활동', '4-Pt Activity'],
+    ['외국인 거점', 'Foreign Hubs'],
+    ['입주·주거', 'Housing'],
+    ['상권 기회', 'Market Leads'],
+    ['상권 타깃', 'Market Targets'],
+    ['27년 입주', '2027 Move-ins'],
+    ['활동매장', 'Active Stores'],
+    ['신규 개업', 'New Shops'],
+    ['입주 예정', 'Move-in'],
+    ['반경 법인', 'Nearby Corps'],
+    ['관심 법인', 'Saved Corps'],
+    ['인근 입주단지', 'Nearby Apts'],
+    ['인근 예정세대', 'Expected Units'],
+    ['전국 입학예정', 'Est. Incoming'],
+    ['인근 입학예정', 'Nearby Incoming'],
+    ['우리 매장 4대홍보', 'My 4-Pt Promo'],
+    ['4대 활동 이행률', '4-Pt Activity Rate'],
+    ['주변 추천 제휴처', 'Nearby Partners'],
+    ['추천 제휴처', 'Top Partners'],
+    ['전국 9대 도매권역', 'All 9 Wholesale Regions'],
+    ['전국 9대 도매', 'All 9 Wholesale Regions'],
+    ['경수도매', 'Gyeongsu Wholesale'],
+    ['경인도매', 'Gyeongin Wholesale'],
+    ['강북도매', 'Gangbuk Wholesale'],
+    ['강동도매', 'Gangdong Wholesale'],
+    ['부산경남도매', 'Busan-Gyeongnam'],
+    ['대구경북도매', 'Daegu-Gyeongbuk'],
+    ['충청도매', 'Chungcheong'],
+    ['호남도매', 'Honam'],
+    ['제주도매', 'Jeju'],
+    ['글로벌 · 외국인 데이터 허브', 'Global & Foreign Data Hub'],
+    ['인구 · 주거 타깃 데이터 허브', 'Demographics & Housing Data Hub'],
+    ['상권 · 시장 분석 데이터 허브', 'Market & Commercial Data Hub'],
+    ['글로벌 · 외국인', 'Global · Foreign'],
+    ['인구 · 주거 타깃', 'Life & Housing'],
+    ['상권 · 시장 분석', 'Market Analysis'],
+    ['낭만도매 법인 (BIZ)', 'Nangman BIZ'],
+    ['낭만도매 타운 (TOWN)', 'Nangman TOWN'],
+    ['낭만도매 KIDS', 'Nangman KIDS'],
+    ['낭만도매 AX 시연 전환기', 'Nangman AX Demo Switcher'],
+    ['매장주소 기반 + 9대 도매권역', 'Store-GPS + 9 Wholesale Regions'],
+    ['시연 · ', 'Demo · '],
+    ['담당 마케터 ', 'Marketer '],
+    ['소속 판매점 ', 'Stores '],
+    ['가까운 순', 'Nearest First'],
+    ['반경 ', 'Radius '],
+    [' 전체', ' All'],
+    ['좌측 3개 메뉴', '3 Sub-menus'],
+    ['좌측 4개 메뉴', '4 Sub-menus'],
+    ['다국어 POP 매칭', 'Multilingual POP'],
+    ['통·반 정밀 타깃', 'Block-Level Target'],
+    ['점장 브리핑용', 'Manager Brief'],
+    ['4대 홍보 체크', '4-Pt Promo Check'],
+    ['거래선 ', 'Stores '],
+    ['개 구역', ' zones'],
+    ['개 단지', ' apts'],
+    ['개 거점', ' hubs'],
+    ['거점', ' hubs'],
+    ['대학', ' univs'],
+    ['개점', ' stores'],
+    ['개사', ' firms'],
+    ['단지', ' apts'],
+    ['세대', ' units'],
+    ['의심', ' alerts'],
+    ['통', ' blks'],
+    ['곳', ''],
+    ['건', ''],
+    ['명', ' ppl'],
+    ['1위 · ', '#1 · '],
+    ['2위 · ', '#2 · '],
+    ['사장님', 'Owner'],
+    ['님', ''],
+    ['검색...', 'Search...'],
+    ['검색', 'Search']
+  ];
+
+  const I18N_PHRASES_ZH = [
+    ['주변 다문화 밀집도, 방한객 유심 피크, 인근 대학가 유학생 데이터를 거리순으로 분석합니다.', '按距离分析周边外籍人口密度、访韩游客电话卡旺季及附近高校留学生数据。'],
+    ['주변 시니어 통·반, 2030 1인가구 원룸촌, 2027 신축 대단지 세대수를 거리순으로 추적합니다.', '按距离追踪周边银发社区、2030单人公寓区及2027年新房大社区户数。'],
+    ['통신 3사 MS, 주변 신규 개업 상가 선점, 사업자 생존체크, 상권 GAP 스코어보드를 제공합니다.', '提供三大运营商份额、周边新开商铺抢先名单、商户存续核查及商圈机会评分。'],
+    ['반경 법인·소기업 약정만료와 의사결정자(키맨)를 체계적으로 공략합니다.', '系统化开发周边企业/小微商户合约到期及关键决策人商机。'],
+    ['인근 신규 영업신고 상가(우리가게패키지)와 입주 예정 대단지를 한눈에 선점하세요.', '一目了然抢先锁定周边新开业商铺（店铺套餐）与即将入住大社区。'],
+    ['반경 초등학교 예비소집일과 소아과·태권도 제휴, 네이버 순위를 한 번에 관리합니다.', '一站式管理周边小学新生报到日、儿科/跆拳道合作与Naver搜索排名。'],
+    ['산업단지 인접 E9 근로자 밀집 구역 — 선불 데이터 무제한 + 국제전화 결합 강조', '产业园区E9劳工密集区 — 主推预付费无限流量 + 国际长途融合套餐。'],
+    ['F4/H2 장기체류자 중심 — 가족 결합 인터넷 + IPTV 프로모션 추천', 'F4/H2长期居留群体为主 — 推荐家庭融合宽带 + IPTV优惠活动。'],
+    ['고려인마을·다문화 가족(F6) 및 대학가 인근 — eSIM 즉시 개통 안내 배너', '多元文化家庭(F6)及高校周边 — 推荐张贴eSIM即时开通引导海报。'],
+    ['매장 반경 65세 이상 비중 30%+ 구역에 시니어 요금제 & 스팸 차단 무료 세팅 전단 집중 배포', '在65岁以上占比30%+片区重点投放银发套餐及免费防诈骗设置传单。'],
+    ['주말 가족 방문 시간대에 맞춰 부모님 단말 교체 + 가족결합 할인 통합 상담', '结合周末子女探访时段，提供父母换机 + 家庭融合折扣一站式咨询。'],
+    ['자급제+알뜰폰 고객 대상 가족결합·인터넷 동시 할인 제안으로 회선 이탈 방어', '针对裸机+虚拟运营商客户，以家庭融合+宽带联动优惠防止流失。'],
+    ['신규 입주·소호·법인 수요 급증 대비 현재 공략률', '对比新房入住/个体/企业需求激增，当前覆盖率'],
+    ['부족 — 최우선 투입 권고', '偏低 — 建议最优先投入资源'],
+    ['보강 필요 — 마케터 합동 판촉 추천', '需加强 — 建议营销员联合推广'],
+    ['전면 쇼윈도에 5일/10일/30일 선불 eSIM QR 스탠드 배치를 권장합니다.', '建议在门店橱窗醒目位置摆放5天/10天/30天预付费eSIM扫码立牌。'],
+    ['선택하신 반경(', '所选半径（'],
+    [') 내 직접 매칭된 거점이 적어, 기준 매장(', '）内直接匹配点较少，已按距基准门店（'],
+    [')에서 가장 가까운 ', '）最近的'],
+    [' 거점 순으로 안내합니다.', '聚居点顺序展示。'],
+    [' 생활권 순으로 안내합니다.', '生活圈顺序展示。'],
+    [' 상권 순으로 안내합니다.', '商圈顺序展示。'],
+    ['으로 자동 정렬됩니다. 반경(1~10km)을 조절해 내 매장 도보·차량 생활권 외국인 거점을 바로 확인하세요!', '自动排序。调节半径（1~10km）即可查看门店步行/车行生活圈内的外籍客群！'],
+    ['순으로 자동 정렬됩니다.', '自动按距离排序。'],
+    ['를 거리순(m/km)으로 확인하세요!', '按直线距离（m/km）排序查看！'],
+    ['판매점을 누르면 해당 사장님 매장 주소 기준으로 즉시 바뀝니다.', '点击门店即可立即切换为该老板门店地址视角。'],
+    ['※ 매장 클릭 시 해당 사장님 주소 반경(5km) 화면으로 전환', '※ 点击门店立即切换至该门店地址5km半径视角'],
+    ['행안부 외국인 주민 + 법무부 체류데이터 · 매장 가까운 순', '行政安全部外籍居民 + 法务部居留数据 · 按距门店最近排序'],
+    ['매장 인접 거점 국적 비중 기준 자동 처방', '基于门店邻近聚居区国籍占比自动匹配'],
+    ['법무부 장단기체류외국인 + 한국관광공사 목적별 집계', '法务部居留统计 + 韩国旅游发展局入境数据'],
+    ['행안부 통반단위 성/연령별 주민등록 인구 · 매장 가까운 순', '行政安全部片区年龄结构数据 · 按距门店最近排序'],
+    ['인구 대비 세대수 비율이 높은 원룸·오피스텔 집중 권역', '单人户占比高的公寓/单间集中区域'],
+    ['과기정통부 유·무선통신서비스 가입 현황 권역별 브리핑', '科技部固网/移动通信用户份额大区简报'],
+    ['api.odcloud.kr 사업자등록 상태조회 일괄 검증', '国税厅商户营业状态批量核验'],
+    ['으로부터의 직선 거리를 자동 계산해 표시합니다.', '的直线距离已自动计算显示。'],
+    ['전국 9대 도매 권역 · 마케터 9명 · 거점 판매점 18곳 통합 관제', '全国9大批发区 · 9名营销员 · 18家核心门店统一管控'],
+    ['전국 9대 도매 권역 & 판매점 드릴다운', '全国9大批发大区与门店下钻'],
+    ['전국 9대 도매 권역 관제 & 판매점 드릴다운', '全国9大批发大区管控与门店下钻'],
+    ['외국인·다문화 밀집도', '外籍人口分布'],
+    ['출입국·방한객 트렌드', '入境旅客趋势'],
+    ['유학생·대학가 공략', '大学城留学生'],
+    ['시니어·효도폰 (통·반)', '银发社区分析'],
+    ['1인가구·MZ (원룸촌)', '单人户与公寓区'],
+    ['대단지·K-APT (약정·입주)', '大社区入住与合约'],
+    ['대단지·K-APT (약정주기)', '大社区合约周期'],
+    ['통신사 MS 현황', '运营商份额 MS'],
+    ['신축·신규개업 선점', '新店与新建抢先'],
+    ['사업자 생존체크', '商户存续核查'],
+    ['상권 갭(GAP)맵', '商圈机会图(GAP)'],
+    ['소규모법인 · 지식산업센터', '小微企业 · 知识产业中心'],
+    ['새로 연 가게 · 신축 입주 아파트', '新开商铺 · 新房入住小区'],
+    ['2027 초등 학사 · 제휴 · 네이버 순위', '2027 小学日程 · 异业合作 · 排名'],
+    ['전국 9대 도매 권역 통합 포털', '全国9大批发大区综合门户'],
+    ['내 매장 주소 기반 주변 레이더', '本店地址周边商机雷达'],
+    ['내 매장 주소 기준', '以本店地址为基准'],
+    ['사장님 전용 · 내 매장 GPS 고정', '老板专用 · 锁定本店GPS'],
+    ['내 매장 GPS 고정 · 주변 거리순', '锁定本店GPS · 按距离排序'],
+    ['내 매장 GPS 고정 · 거리순', '锁定本店GPS · 按距离排序'],
+    ['내 매장 GPS 고정 · 가까운 순', '锁定本店GPS · 按最近排序'],
+    ['내 매장 GPS 고정 · 주변 학교·제휴', '锁定本店GPS · 周边学校与合作'],
+    ['담당 권역 ', '负责大区 '],
+    [' 판매점 주소 전환', ' 门店视角切换'],
+    [' 판매점별 전환', ' 门店视角切换'],
+    ['판매점 시점 보기:', '切换门店视角:'],
+    ['판매점 시점:', '门店视角:'],
+    ['현재 기준 매장:', '当前基准门店:'],
+    ['기준 매장 주소:', '基准门店地址:'],
+    ['기준 매장', '基准门店'],
+    ['기준 거래선', '基准门店'],
+    ['좌표 기준 —', '坐标基准 —'],
+    ['거리 반경:', '距离半径:'],
+    ['매장 주소 기반 활용법:', '门店地址使用指南:'],
+    ['가장 가까운 시니어 구역·원룸촌·신축 대단지', '最近的银发社区、单人公寓区与新房大社区'],
+    ['가장 가까운 신규 개업 상가와 미개척 GAP 동네', '最近的新开商铺与蓝海机会商圈'],
+    ['가까운 거리(m/km) 순', '最近距离(m/km)顺序'],
+    ['거점별 국적 비중 & 체류 유형', '各聚居区国籍占比与签证类型'],
+    ['추천 다국어 POP 배치 가이드', '推荐多语种海报布置指南'],
+    ['외국인 밀집 거점', '外籍人口密集聚居区'],
+    ['관광·단기방문 (B1/B2/C3)', '旅游·短期访问 (B1/B2/C3)'],
+    ['단기취업·상용 (C4)', '短期就业·商务 (C4)'],
+    ['전월 대비 단기 입국 추이', '环比短期入境趋势'],
+    ['권역별 방한 유입 모멘텀', '各大区访韩客流势头'],
+    ['월별 단기 체류자 · 방한 외래관광객 추이', '月度短期居留及访韩游客趋势'],
+    ['유심/eSIM 프로모션 타이밍 알림', '电话卡/eSIM 营销时机提醒'],
+    ['단기 방한객 급증 구간 돌입', '进入短期游客激增窗口期'],
+    ['eSIM 홍보물·QR 스탠드 요청', '申请eSIM宣传物料与二维码立牌'],
+    ['신규 유학생 입국 피크', '新生留学生入境高峰'],
+    ['개강 2주 전 원룸 입주 동시 발생', '开学前2周同步迎来租房入住高峰'],
+    ['어학연수(D4) → 학부(D2) 전환', '语学院(D4) → 本科(D2) 转化'],
+    ['유학생 규모', '留学生规模'],
+    ['최인접 대학 거점', '最近高校聚居区'],
+    ['대학가별 유학생 집중 공략 리스트', '高校商圈留学生重点开发名单'],
+    ['통·반 단위 65세 이상 고령 인구 비중', '片区级65岁以上高龄人口占比'],
+    ['시니어 특화 세일즈 포인트', '银发客群核心营销要点'],
+    ['포인트 01 · 큰글씨·보이스피싱 안심', '要点 01 · 大字体与防诈骗安全'],
+    ['포인트 02 · 주말 자녀 결합(효도폰)', '要点 02 · 周末家庭融合（孝心机）'],
+    ['시니어 밀집 통·반', '银发高密度片区'],
+    ['2030 1인가구 비율 & 세대 구성', '2030单人户比例与家庭构成'],
+    ['1인가구 공략 구역', '单人户重点开发片区'],
+    ['신축·만기 단지', '新入住/到期小区'],
+    ['입주·약정 데이터 연동', '入住与合约数据联动'],
+    ['대상 총 세대수', '目标总户数'],
+    ['인터넷·IPTV·키즈폰 결합 잠재수요', '宽带·IPTV·儿童手表融合潜力'],
+    ['매장 최인접 대단지', '距门店最近大社区'],
+    ['대단지 신축 입주 · K-APT 랭킹', '大社区新房入住 · K-APT 排行'],
+    ['초고속인터넷 · 무선 통신 3사 MS 추이', '三大运营商宽带与移动份额对比'],
+    ['이달의 점장 브리핑 요약', '本月店长简报摘要'],
+    ['핵심 전략 인사이트', '核心战略洞察'],
+    ['MVNO(알뜰폰) 이탈 방어 전략', '虚拟运营商(MVNO)流失防御策略'],
+    ['신규 개업·신축 상가 선점 리스트', '新开商铺与新建商业抢先名单'],
+    ['주소 기반 직선거리 자동 정렬', '按门店直线距离自动排序'],
+    ['거리순 자동 정렬', '按距离自动排序'],
+    ['거리순 정렬', '按距离排序'],
+    ['정상 영업', '正常营业'],
+    ['국세청 상태조회 정상', '国税厅核验正常营业'],
+    ['휴업 감지 (방문 보류)', '检测到停业（暂缓拜访）'],
+    ['영업 재개 여부 확인 필요', '需确认是否恢复营业'],
+    ['폐업 감지 (방문 자동 제외)', '检测到注销（自动排除拜访）'],
+    ['헛걸음 방지 자동 필터링', '自动过滤避免空跑'],
+    ['국세청 사업자 상태조회', '国税厅商户状态核查'],
+    ['수요 지수 vs 현재 공략률', '需求指数 vs 当前覆盖率'],
+    ['주변 상권 미개척 지수', '周边商圈蓝海潜力指数'],
+    ['GAP 최상위 집중 공략 처방', 'GAP 榜首重点开发建议'],
+    ['GAP 1위 상권 합동 공략 요청', '申请联合攻坚 GAP 第1名商圈'],
+    ['베트남어 · 태국어 POP', '越南语 · 泰语海报'],
+    ['중국어(간체) POP', '简体中文海报'],
+    ['러시아 · 우즈벡 · 영어', '俄语 · 乌兹别克语 · 英语'],
+    ['오늘 바로 돈 되는 기회예요!', '今日高价值商机已为您备好！'],
+    ['사장님,', '老板，'],
+    ['AI 오늘 추천', 'AI 今日推荐'],
+    ['3줄 펼치기 ▾', '展开3条建议 ▾'],
+    ['접기 ▲', '收起 ▲'],
+    ['10초 사용법:', '10秒上手指南:'],
+    ['BIZ 쉬운 사용법:', 'BIZ 使用提示:'],
+    ['TOWN 쉬운 사용법:', 'TOWN 使用提示:'],
+    ['KIDS 쉬운 사용법:', 'KIDS 使用提示:'],
+    ['어제 새로 문 연 가게', '昨日新开店铺'],
+    ['곧 입주할 새 아파트', '即将入住新小区'],
+    ['외국인 손님 왔을 때', '外籍顾客到店接待'],
+    ['오늘 꼭 챙길 3가지', '今日必办3项重点'],
+    ['오늘 방문할 매장 길찾기 · 3분 체크', '今日门店拜访导航 · 3分钟打卡'],
+    ['승인대기', '待审批'],
+    ['도움요청', '求助工单'],
+    ['핵심 법인', '核心企业'],
+    ['법인 타깃', '企业目标'],
+    ['입주·개업', '新房与新店'],
+    ['4대 활동', '4项活动'],
+    ['외국인 거점', '外籍聚居区'],
+    ['입주·주거', '新房居住'],
+    ['상권 기회', '商圈机会'],
+    ['상권 타깃', '商圈目标'],
+    ['27년 입주', '27年入住'],
+    ['활동매장', '活跃门店'],
+    ['신규 개업', '新开商铺'],
+    ['입주 예정', '预计入住'],
+    ['반경 법인', '周边企业'],
+    ['관심 법인', '收藏企业'],
+    ['인근 입주단지', '周边新小区'],
+    ['인근 예정세대', '预计入住户数'],
+    ['전국 입학예정', '全国预计入学'],
+    ['인근 입학예정', '周边预计入学'],
+    ['우리 매장 4대홍보', '本店4项推广'],
+    ['4대 활동 이행률', '4项活动完成率'],
+    ['주변 추천 제휴처', '周边推荐合作'],
+    ['추천 제휴처', '推荐合作商户'],
+    ['전국 9대 도매권역', '全国9大批发区'],
+    ['전국 9대 도매', '全国9大批发区'],
+    ['경수도매', '京水批发'],
+    ['경인도매', '京仁批发'],
+    ['강북도매', '江北批发'],
+    ['강동도매', '江东批发'],
+    ['부산경남도매', '釜山庆南批发'],
+    ['대구경북도매', '大邱庆北批发'],
+    ['충청도매', '忠清批发'],
+    ['호남도매', '湖南批发'],
+    ['제주도매', '济州批发'],
+    ['글로벌 · 외국인 데이터 허브', '国际 · 外籍数据中心'],
+    ['인구 · 주거 타깃 데이터 허브', '人口 · 居住数据中心'],
+    ['상권 · 시장 분석 데이터 허브', '商圈 · 市场数据中心'],
+    ['글로벌 · 외국인', '国际 · 外籍客群'],
+    ['인구 · 주거 타깃', '人口 · 居住分析'],
+    ['상권 · 시장 분석', '商圈 · 市场分析'],
+    ['낭만도매 법인 (BIZ)', '浪漫批发 企业版 (BIZ)'],
+    ['낭만도매 타운 (TOWN)', '浪漫批发 商圈版 (TOWN)'],
+    ['낭만도매 KIDS', '浪漫批发 儿童版 (KIDS)'],
+    ['낭만도매 AX 시연 전환기', '浪漫批发 AX 演示切换器'],
+    ['매장주소 기반 + 9대 도매권역', '门店地址定位 + 9大批发区'],
+    ['시연 · ', '演示 · '],
+    ['담당 마케터 ', '负责营销员 '],
+    ['소속 판매점 ', '下属门店 '],
+    ['가까운 순', '按最近排序'],
+    ['반경 ', '半径 '],
+    [' 전체', ' 全部'],
+    ['좌측 3개 메뉴', '左侧3项菜单'],
+    ['좌측 4개 메뉴', '左侧4项菜单'],
+    ['다국어 POP 매칭', '多语海报匹配'],
+    ['통·반 정밀 타깃', '片区精准定位'],
+    ['점장 브리핑용', '店长简报专用'],
+    ['4대 홍보 체크', '4大推广打卡'],
+    ['거래선 ', '门店 '],
+    ['개 구역', '个片区'],
+    ['개 단지', '个小区'],
+    ['개 거점', '个聚居区'],
+    ['거점', '个点'],
+    ['대학', '所高校'],
+    ['개점', '家门店'],
+    ['개사', '家企业'],
+    ['단지', '个小区'],
+    ['세대', '户'],
+    ['의심', '预警'],
+    ['통', '片区'],
+    ['곳', '处'],
+    ['건', '条'],
+    ['명', '人'],
+    ['1위 · ', '第1名 · '],
+    ['2위 · ', '第2名 · '],
+    ['사장님', '老板'],
+    ['님', ''],
+    ['검색...', '搜索...'],
+    ['검색', '搜索']
+  ];
+
+  // Sort phrase arrays longest-key-first so multi-word phrases always take precedence
+  I18N_PHRASES_EN.sort((a, b) => b[0].length - a[0].length);
+  I18N_PHRASES_ZH.sort((a, b) => b[0].length - a[0].length);
+
+  function getUiLang() {
+    const saved = (localStorage.getItem(UI_LANG_KEY) || 'ko').trim();
+    return ['ko', 'en', 'zh'].includes(saved) ? saved : 'ko';
+  }
+
+  function translateUiString(orig, lang) {
+    if (!orig || lang === 'ko') return orig;
+    const trimmed = orig.trim();
+    if (!trimmed || !/[가-힣]/.test(trimmed)) return orig;
+    const dict = lang === 'en' ? I18N_EXACT_EN : I18N_EXACT_ZH;
+    if (dict[trimmed]) return orig.replace(trimmed, dict[trimmed]);
+    const phrases = lang === 'en' ? I18N_PHRASES_EN : I18N_PHRASES_ZH;
+    let out = orig;
+    for (let i = 0; i < phrases.length; i++) {
+      const k = phrases[i][0];
+      if (out.includes(k)) {
+        out = out.split(k).join(phrases[i][1]);
+      }
+    }
+    return out;
+  }
+
+  function isI18nSkippedEl(el) {
+    if (!el) return true;
+    const tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return true;
+    if (el.closest && el.closest('.nm-lang-switch, .gl-customer-box, .gl-phrase-row, [data-no-i18n="1"]')) return true;
+    return false;
+  }
+
+  function refreshActiveChartsForLang() {
+    if (typeof window === 'undefined' || !window.Chart || !window.Chart.instances) return;
+    try {
+      const insts = Object.values(window.Chart.instances);
+      insts.forEach(ch => {
+        if (ch && typeof ch.update === 'function') ch.update('none');
+      });
+    } catch {}
+  }
+
+  function registerChartI18nPlugin() {
+    if (typeof window === 'undefined' || !window.Chart || window.__NM_CHART_I18N_REG) return;
+    window.__NM_CHART_I18N_REG = true;
+    try {
+      window.Chart.register({
+        id: 'nangmanI18n',
+        beforeUpdate(chart) {
+          const lang = getUiLang();
+          if (chart.data && Array.isArray(chart.data.labels)) {
+            if (!chart.$nmOrigLabels || chart.$nmOrigLabels.length !== chart.data.labels.length) {
+              chart.$nmOrigLabels = chart.data.labels.map(x => String(x));
+            }
+            chart.data.labels = lang === 'ko'
+              ? [...chart.$nmOrigLabels]
+              : chart.$nmOrigLabels.map(l => translateUiString(l, lang));
+          }
+          if (chart.data && Array.isArray(chart.data.datasets)) {
+            if (!chart.$nmOrigDs || chart.$nmOrigDs.length !== chart.data.datasets.length) {
+              chart.$nmOrigDs = chart.data.datasets.map(d => (d && d.label != null ? String(d.label) : ''));
+            }
+            chart.data.datasets.forEach((ds, idx) => {
+              const origLbl = chart.$nmOrigDs[idx];
+              if (!origLbl) return;
+              ds.label = lang === 'ko' ? origLbl : translateUiString(origLbl, lang);
+            });
+          }
+        }
+      });
+    } catch {}
+  }
+
+  function applyUiLanguageToDOM(root) {
+    if (_i18nLock || typeof document === 'undefined') return;
+    _i18nLock = true;
+    try {
+      const lang = getUiLang();
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      if (!_origTitle && document.title) _origTitle = document.title;
+      if (_origTitle) {
+        const nextTitle = lang === 'ko' ? _origTitle : translateUiString(_origTitle, lang);
+        if (document.title !== nextTitle) document.title = nextTitle;
+      }
+
+      document.querySelectorAll('.nm-lang-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-lang') === lang);
+      });
+
+      const base = root || document.body;
+      if (!base) return;
+
+      const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || isI18nSkippedEl(parent)) continue;
+        const curVal = node.nodeValue || '';
+        if (!curVal.trim()) continue;
+        let orig = I18N_ORIG.get(node);
+        if (orig === undefined) {
+          if (!/[가-힣]/.test(curVal)) continue;
+          orig = curVal;
+          I18N_ORIG.set(node, orig);
+        }
+        const nextVal = lang === 'ko' ? orig : translateUiString(orig, lang);
+        if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+      }
+
+      base.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(inp => {
+        if (isI18nSkippedEl(inp)) return;
+        let origPh = inp.getAttribute('data-orig-ph');
+        if (origPh === null) {
+          origPh = inp.getAttribute('placeholder') || '';
+          if (!/[가-힣]/.test(origPh)) return;
+          inp.setAttribute('data-orig-ph', origPh);
+        }
+        const nextPh = lang === 'ko' ? origPh : translateUiString(origPh, lang);
+        if (inp.getAttribute('placeholder') !== nextPh) inp.setAttribute('placeholder', nextPh);
+      });
+
+      base.querySelectorAll('[title]').forEach(el => {
+        if (isI18nSkippedEl(el)) return;
+        let origT = el.getAttribute('data-orig-title');
+        if (origT === null) {
+          origT = el.getAttribute('title') || '';
+          if (!/[가-힣]/.test(origT)) return;
+          el.setAttribute('data-orig-title', origT);
+        }
+        const nextT = lang === 'ko' ? origT : translateUiString(origT, lang);
+        if (el.getAttribute('title') !== nextT) el.setAttribute('title', nextT);
+      });
+    } finally {
+      _i18nLock = false;
+    }
+  }
+
+  function setUiLang(lang) {
+    if (!['ko', 'en', 'zh'].includes(lang)) return;
+    localStorage.setItem(UI_LANG_KEY, lang);
+    applyUiLanguageToDOM(document.body);
+    refreshActiveChartsForLang();
+    const msg = lang === 'en' ? 'Language switched to English (applies across all 7 pages).'
+      : lang === 'zh' ? '界面语言已切换为简体中文（全站7个页面同步生效）。'
+      : '화면 언어가 한국어로 변경되었습니다.';
+    toast(msg);
+  }
+
+  function initUiLangEngine() {
+    if (typeof document === 'undefined') return;
+    registerChartI18nPlugin();
+    applyUiLanguageToDOM(document.body);
+    if (_i18nObs || !document.body) return;
+    _i18nObs = new MutationObserver(() => {
+      if (_i18nLock || getUiLang() === 'ko') return;
+      clearTimeout(_i18nTimer);
+      _i18nTimer = setTimeout(() => applyUiLanguageToDOM(document.body), 35);
+    });
+    _i18nObs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function installUnifiedI18nGlobal() {
+    if (typeof window === 'undefined') return;
+    registerChartI18nPlugin();
+
+    if (window.applyUiLanguageToDOM && window.applyUiLanguageToDOM !== applyUiLanguageToDOM) {
+      const legacyApply = window.applyUiLanguageToDOM;
+      const savedLang = getUiLang();
+      if (window._nmI18nObs && typeof window._nmI18nObs.disconnect === 'function') {
+        try { window._nmI18nObs.disconnect(); } catch {}
+        window._nmI18nObs = null;
+      }
+      if (savedLang !== 'ko') {
+        try {
+          localStorage.setItem(UI_LANG_KEY, 'ko');
+          legacyApply(document.body);
+        } catch {}
+        localStorage.setItem(UI_LANG_KEY, savedLang);
+      }
+    }
+
+    window.getUiLang = getUiLang;
+    window.translateUiString = translateUiString;
+    window.applyUiLanguageToDOM = applyUiLanguageToDOM;
+    window.setUiLang = setUiLang;
+    window.initUiLangEngine = initUiLangEngine;
+
+    initUiLangEngine();
+    refreshActiveChartsForLang();
+  }
+
+  if (typeof window !== 'undefined') {
+    window.getUiLang = getUiLang;
+    window.translateUiString = translateUiString;
+    window.applyUiLanguageToDOM = applyUiLanguageToDOM;
+    window.setUiLang = setUiLang;
+    window.initUiLangEngine = initUiLangEngine;
+    registerChartI18nPlugin();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(installUnifiedI18nGlobal, 0));
+    } else {
+      setTimeout(installUnifiedI18nGlobal, 0);
+    }
+    window.addEventListener('load', () => setTimeout(installUnifiedI18nGlobal, 40));
+  }
+
   return {
     CONFIG, REGIONS_9, HUB_SEGS, OPS_LINKS, GLOBAL_PACK, GLOBAL_PHRASES_30, sb,
-    inferWholesaleRegion, getActiveRegion, setActiveRegion, filterByRegion,
+    inferWholesaleRegion, getActiveRegion, setActiveRegion, getActiveRadius, setActiveRadius, formatDist, filterByRegion, filterAndSortByStore,
     getRegionDashboardSummary, fetchHubLiveData,
     resetLocalToNineRegions, cloudSeedNineRegionsToSupabase,
     switchDemoAccount, selectDemoRegion, runDemoSupabaseSeed, toggleDemoBar, mountDemoSwitcherBar,
@@ -2805,6 +3762,7 @@ window.NANGMAN = (() => {
     openPapago, openGoogleTranslate, showBigPhraseModal, openUniversalModal, closeUniversalModal,
     parseTicketNote, formatTicketNote, buildCopilotPrompt, copyCopilotPrompt, cloudReplyTicket,
     checkTicketAlerts, submitPopupTicketReply, ackOwnerAnswers, openPlaceDetailModal,
+    getUiLang, setUiLang, translateUiString, applyUiLanguageToDOM, initUiLangEngine,
     ic, icBox, roleLabel, nowStr, cleanPhone, toast, exportCSV
   };
 })();
