@@ -1,29 +1,53 @@
 /* ============================================================================
-   낭만도매 AX 포털 — 공통 코어 모듈 v3.1 (Triple Hub: BIZ · TOWN · KIDS)
-   (Supabase Cloud DB + KakaoMap + Hierarchical Region Parser + Shared 6-Lang Global Card)
+   낭만도매 AX 포털 — 공통 코어 모듈 v6.0 (1-3-3 Hub + 9대 권역 + 1클릭 시연 전환)
+   (Supabase Cloud DB + KakaoMap + 9-Region Master + 6-SEG Live Fallback + Demo Switcher)
    ============================================================================ */
 
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v5.6.0',
+    VERSION: 'v6.0.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
     SUPABASE_URL: 'https://bpwkoirrogvfelazqril.supabase.co',
     SUPABASE_KEY: 'sb_publishable_ipeEW7uuD0kb2mQq2f_GSg_Wvybn4Hn',
     GITHUB_REPO: 'https://github.com/uplusdm/nangman',
-    STORAGE_KEY: 'nangman_domae_db_v31',
-    BIZ_KEY: 'nangman_biz_fullspec_v31',
-    TOWN_KEY: 'nangman_town_fullspec_v31',
-    KIDS_KEY: 'nangman_kids_fullspec_v31',
+    STORAGE_KEY: 'nangman_domae_db_v60',
+    BIZ_KEY: 'nangman_biz_fullspec_v60',
+    TOWN_KEY: 'nangman_town_fullspec_v60',
+    KIDS_KEY: 'nangman_kids_fullspec_v60',
     SESSION_KEY: 'nangman_domae_session_v1',
     REMEMBER_KEY: 'nangman_domae_login_memory_v1',
     HISTORY_KEY: 'nangman_domae_recent_accounts_v1',
     VIEW_KEY: 'nangman_domae_view_v1',
     BASE_STORE_KEY: 'nangman_domae_base_store_v1',
+    REGION_FILTER_KEY: 'nangman_domae_region_v60',
+    DEMO_BAR_KEY: 'nangman_domae_demobar_v60',
     SETTINGS_KEY: 'nangman_domae_settings_v3'
   };
+
+  const REGIONS_9 = [
+    { key: '경수도매', short: '경수', team: '경수도매팀', cities: '수원·화성', sido: '경기도', sidos: ['경기도'], keywords: ['수원', '화성', '용인', '성남', '평택', '안산', '안양', '오산', '시흥', '광명', '과천', '군포', '의왕', '경수'], lat: 37.2636, lng: 127.0286, marketerId: 'mk_gs', marketerName: '박현우', kidsRegionId: 'r_metro' },
+    { key: '경인도매', short: '경인', team: '경인도매팀', cities: '인천·부천', sido: '인천광역시', sidos: ['인천광역시'], keywords: ['인천', '부천', '김포', '강화', '경인'], lat: 37.4563, lng: 126.7052, marketerId: 'mk_gi', marketerName: '최지훈', kidsRegionId: 'r_metro' },
+    { key: '강북도매', short: '강북', team: '강북도매팀', cities: '파주·고양(일산)', sido: '경기도', sidos: ['경기도', '서울특별시'], keywords: ['파주', '고양', '일산', '의정부', '양주', '동두천', '포천', '구리', '남양주', '강북', '노원', '도봉', '은평', '마포', '서대문', '종로', '중구', '용산', '성북', '수도권'], lat: 37.7135, lng: 126.7520, marketerId: 'mk_gb', marketerName: '김도현', kidsRegionId: 'r_metro' },
+    { key: '강동도매', short: '강동', team: '강동도매팀', cities: '서울 강동·하남', sido: '서울특별시', sidos: ['서울특별시', '경기도', '강원특별자치도'], keywords: ['강동', '천호', '송파', '강남', '서초', '하남', '미사', '이천', '여주', '강원', '춘천', '원주'], lat: 37.5385, lng: 127.1238, marketerId: 'mk_gd', marketerName: '윤서연', kidsRegionId: 'r_metro' },
+    { key: '부산경남', short: '부경', team: '부산경남도매팀', cities: '부산·창원', sido: '부산광역시', sidos: ['부산광역시', '경상남도', '울산광역시'], keywords: ['부산', '창원', '김해', '양산', '진주', '거제', '울산', '경남', '영남', '부경'], lat: 35.1578, lng: 129.0600, marketerId: 'mk_bg', marketerName: '이준호', kidsRegionId: 'r_youngnam' },
+    { key: '대구', short: '대구', team: '대구경북도매팀', cities: '대구 수성·달서', sido: '대구광역시', sidos: ['대구광역시', '경상북도'], keywords: ['대구', '수성', '달서', '경산', '구미', '포항', '경주', '안동', '경북'], lat: 35.8581, lng: 128.6306, marketerId: 'mk_dg', marketerName: '정태민', kidsRegionId: 'r_youngnam' },
+    { key: '충청', short: '충청', team: '충청도매팀', cities: '대전·청주', sido: '대전광역시', sidos: ['대전광역시', '세종특별자치시', '충청북도', '충청남도'], keywords: ['대전', '청주', '천안', '아산', '세종', '충주', '충북', '충남', '충청'], lat: 36.3504, lng: 127.3845, marketerId: 'mk_cc', marketerName: '한지민', kidsRegionId: 'r_chungcheong' },
+    { key: '호남', short: '호남', team: '호남도매팀', cities: '광주·순천', sido: '광주광역시', sidos: ['광주광역시', '전라남도', '전북특별자치도'], keywords: ['광주', '순천', '여수', '목포', '영암', '전주', '익산', '군산', '전남', '전북', '호남'], lat: 35.1595, lng: 126.8526, marketerId: 'mk_hn', marketerName: '오승현', kidsRegionId: 'r_chungcheong' },
+    { key: '제주', short: '제주', team: '제주도매팀', cities: '제주시·서귀포', sido: '제주특별자치도', sidos: ['제주특별자치도'], keywords: ['제주', '서귀포', '연동', '중문', '노형'], lat: 33.4890, lng: 126.4983, marketerId: 'mk_jj', marketerName: '강하늘', kidsRegionId: 'r_chungcheong' }
+  ];
+
+  const HUB_SEGS = [
+    { key: 'hub', group: 'MAIN', name: '메인 허브', short: 'HUB', file: 'index.html', desc: '6대 SEG 통합 대시보드 · 권역 관제', icon: 'hub', tone: 'blue' },
+    { key: 'biz', group: 'CORE', name: '법인 · BIZ', short: 'BIZ', file: 'biz.html', desc: '소규모 법인 · 기업인터넷 · 단체개통', icon: 'biz', tone: 'blue' },
+    { key: 'town', group: 'CORE', name: '타운 · TOWN', short: 'TOWN', file: 'town.html', desc: '신규개업 상가 · 소호 · 신축입주 아파트', icon: 'town', tone: 'emerald' },
+    { key: 'kids', group: 'CORE', name: '키즈 · KIDS', short: 'KIDS', file: 'kids.html', desc: '초등 학사일정 · 소아과·학원 제휴 · 키즈폰', icon: 'kids', tone: 'sky' },
+    { key: 'global', group: 'DATA', name: '글로벌 허브', short: 'GLOBAL', file: 'hub-global.html', desc: '외국인 밀집지 · 6개 국어 상담 · 산단/유학생', icon: 'globe', tone: 'indigo' },
+    { key: 'lifeTown', group: 'DATA', name: '인구·주거 허브', short: 'LIFE', file: 'hub-life-town.html', desc: '신축입주·학군·1인가구·시니어 주거 분석', icon: 'building', tone: 'purple' },
+    { key: 'marketPro', group: 'DATA', name: '상권프로 허브', short: 'MARKET', file: 'hub-market-pro.html', desc: '신규 인허가 상권 · 유동인구 · 경쟁력 분석', icon: 'chart', tone: 'amber' }
+  ];
 
   const OPS_LINKS = {
     supabaseHome: `https://supabase.com/dashboard/project/${CONFIG.SUPABASE_PROJECT_REF}`,
@@ -108,14 +132,64 @@ window.NANGMAN = (() => {
     }
 
     if (!sido && fallbackChannel) {
-      if (fallbackChannel.includes('수도권')) sido = '경기도';
+      const hit = REGIONS_9.find(r => fallbackChannel.includes(r.key) || fallbackChannel.includes(r.short));
+      if (hit) sido = hit.sido;
+      else if (fallbackChannel.includes('수도권')) sido = '경기도';
       else if (fallbackChannel.includes('서울') || fallbackChannel.includes('집단상가')) sido = '서울특별시';
       else if (fallbackChannel.includes('영남') || fallbackChannel.includes('부산')) sido = '부산광역시';
       else if (fallbackChannel.includes('충청')) sido = '대전광역시';
       else if (fallbackChannel.includes('호남') || fallbackChannel.includes('전남')) sido = '전라남도';
+      else if (fallbackChannel.includes('제주')) sido = '제주특별자치도';
       else sido = '기타 지역';
     }
     return { sido: sido || '기타 지역', sigungu: sigungu || '전체' };
+  }
+
+  function inferWholesaleRegion(item) {
+    if (!item) return '강북도매';
+    if (typeof item === 'string') {
+      const exactStr = REGIONS_9.find(r => r.key === item || item.includes(r.key));
+      if (exactStr) return exactStr.key;
+      const kwStr = REGIONS_9.find(r => r.keywords.some(k => item.includes(k)));
+      return kwStr ? kwStr.key : '강북도매';
+    }
+    const ch = String(item.region || item.channel || item.team || '').trim();
+    const exact = REGIONS_9.find(r => ch === r.key || ch.includes(r.key));
+    if (exact) return exact.key;
+    const text = `${ch} ${item.sido || ''} ${item.sigungu || ''} ${item.addr || item.address || ''} ${item.name || ''}`;
+    for (const r of REGIONS_9) {
+      if (r.keywords.some(k => text.includes(k))) return r.key;
+    }
+    if (item.sido) {
+      const bySido = REGIONS_9.find(r => r.sidos.includes(item.sido));
+      if (bySido) return bySido.key;
+    }
+    return '강북도매';
+  }
+
+  function getActiveRegion() {
+    const saved = localStorage.getItem(CONFIG.REGION_FILTER_KEY);
+    if (saved && (saved === '전체' || REGIONS_9.some(r => r.key === saved))) return saved;
+    const u = getSession();
+    if (u && u.role !== 'ADMIN') {
+      const inf = inferWholesaleRegion(u);
+      if (REGIONS_9.some(r => r.key === inf)) return inf;
+    }
+    return '전체';
+  }
+
+  function setActiveRegion(regionKey, opts = {}) {
+    const valid = regionKey === '전체' || REGIONS_9.some(r => r.key === regionKey) ? regionKey : '전체';
+    localStorage.setItem(CONFIG.REGION_FILTER_KEY, valid);
+    if (valid !== '전체' && opts.syncBaseStore !== false) {
+      const db = getDB();
+      const firstStore = (db.stores || []).find(s => inferWholesaleRegion(s) === valid);
+      if (firstStore) saveBaseStoreCode(firstStore.code);
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('nangman:regionchange', { detail: { region: valid } }));
+    } catch {}
+    return valid;
   }
 
   function calcDist(lat1, lng1, lat2, lng2) {
@@ -816,72 +890,187 @@ window.NANGMAN = (() => {
   function createDefaultPortalDB() {
     return {
       staff: [
-        { id: 'admin01', pw: '1234', name: '정기선', role: 'ADMIN', title: '전국 총괄 CM · 도매채널혁신팀', channel: '전국 도매 전체', storeName: '전국 도매 관제센터' },
-        { id: 'mk01', pw: '1234', name: '김도현', role: 'MARKETER', title: '수도권 일반판매점 마케터', channel: '수도권 판매점', storeName: '파주·일산 권역 거점' },
-        { id: 'mk02', pw: '1234', name: '박서연', role: 'MARKETER', title: '대형유통 채널 마케터', channel: '대형유통(이마트·삼성)', storeName: '수도권 대형유통 거점' },
-        { id: 'mk03', pw: '1234', name: '이준호', role: 'MARKETER', title: '영남·호남권 마케터', channel: '영남권 판매점', storeName: '부산·경남 권역 거점' }
+        { id: 'admin01', pw: '1234', name: '정기선', role: 'ADMIN', title: '전국 총괄 CM · 도매채널혁신팀', channel: '전국 도매 전체', storeName: '전국 9대 도매 관제센터' },
+        { id: 'mk_gs', pw: '1234', name: '박현우', role: 'MARKETER', title: '경수도매 채널 마케터', channel: '경수도매', storeName: '수원·화성 권역 거점' },
+        { id: 'mk_gi', pw: '1234', name: '최지훈', role: 'MARKETER', title: '경인도매 채널 마케터', channel: '경인도매', storeName: '인천·부천 권역 거점' },
+        { id: 'mk_gb', pw: '1234', name: '김도현', role: 'MARKETER', title: '강북도매 채널 마케터', channel: '강북도매', storeName: '파주·고양(일산) 권역 거점' },
+        { id: 'mk_gd', pw: '1234', name: '윤서연', role: 'MARKETER', title: '강동도매 채널 마케터', channel: '강동도매', storeName: '서울 강동·하남 권역 거점' },
+        { id: 'mk_bg', pw: '1234', name: '이준호', role: 'MARKETER', title: '부산경남 채널 마케터', channel: '부산경남', storeName: '부산·창원 권역 거점' },
+        { id: 'mk_dg', pw: '1234', name: '정태민', role: 'MARKETER', title: '대구 권역 마케터', channel: '대구', storeName: '대구 수성·달서 권역 거점' },
+        { id: 'mk_cc', pw: '1234', name: '한지민', role: 'MARKETER', title: '충청 권역 마케터', channel: '충청', storeName: '대전·청주 권역 거점' },
+        { id: 'mk_hn', pw: '1234', name: '오승현', role: 'MARKETER', title: '호남 권역 마케터', channel: '호남', storeName: '광주·순천 권역 거점' },
+        { id: 'mk_jj', pw: '1234', name: '강하늘', role: 'MARKETER', title: '제주 권역 마케터', channel: '제주', storeName: '제주시·서귀포 권역 거점' }
       ],
       stores: [
-        { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '파주시', dong: '와동동', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
-        { code: 'DM-10488', name: '일산 스마트통신', channel: '수도권 판매점', team: '경기북부도매', marketer: '김도현', sido: '경기도', sigungu: '고양시 일산동구', dong: '장항동', addr: '경기도 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: false, field: false } },
-        { code: 'LR-20105', name: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', team: '대형유통1팀', marketer: '박서연', sido: '경기도', sigungu: '고양시 일산서구', dong: '대화동', addr: '경기도 고양시 일산서구 대화동 2703', lat: 37.6689, lng: 126.7460, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
-        { code: 'DM-30219', name: '서면 모바일프라자', channel: '영남권 판매점', team: '부산경남도매', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } }
+        { code: 'DM-21001', name: '수원 영통 스마트존', channel: '경수도매', team: '경수도매팀', marketer: '박현우', sido: '경기도', sigungu: '수원시 영통구', dong: '영통동', addr: '경기도 수원시 영통구 영통동 996-4', lat: 37.2512, lng: 127.0715, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-21002', name: '화성 동탄 하이퍼통신', channel: '경수도매', team: '경수도매팀', marketer: '박현우', sido: '경기도', sigungu: '화성시', dong: '오산동', addr: '경기도 화성시 동탄대로 469', lat: 37.2006, lng: 127.0972, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
+        { code: 'DM-22001', name: '인천 구월 모바일센터', channel: '경인도매', team: '경인도매팀', marketer: '최지훈', sido: '인천광역시', sigungu: '남동구', dong: '구월동', addr: '인천광역시 남동구 인하로 497', lat: 37.4488, lng: 126.7015, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-22002', name: '부천 중동 플러스통신', channel: '경인도매', team: '경인도매팀', marketer: '최지훈', sido: '경기도', sigungu: '부천시 원미구', dong: '중동', addr: '경기도 부천시 원미구 길주로 280', lat: 37.5038, lng: 126.7662, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } },
+        { code: 'DM-10421', name: '운정 하이퍼모바일', channel: '강북도매', team: '강북도매팀', marketer: '김도현', sido: '경기도', sigungu: '파주시', dong: '와동동', addr: '경기도 파주시 와동동 1421', lat: 37.7135, lng: 126.7520, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-10488', name: '일산 스마트통신', channel: '강북도매', team: '강북도매팀', marketer: '김도현', sido: '경기도', sigungu: '고양시 일산동구', dong: '장항동', addr: '경기도 고양시 일산동구 장항동 756', lat: 37.6584, lng: 126.7712, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: false } },
+        { code: 'DM-24001', name: '천호 로데오모바일', channel: '강동도매', team: '강동도매팀', marketer: '윤서연', sido: '서울특별시', sigungu: '강동구', dong: '천호동', addr: '서울특별시 강동구 천호대로 1005', lat: 37.5387, lng: 127.1239, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-24002', name: '하남 미사 스마트샵', channel: '강동도매', team: '강동도매팀', marketer: '윤서연', sido: '경기도', sigungu: '하남시', dong: '망월동', addr: '경기도 하남시 미사강변중앙로 181', lat: 37.5632, lng: 127.1924, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-30219', name: '서면 모바일프라자', channel: '부산경남', team: '부산경남도매팀', marketer: '이준호', sido: '부산광역시', sigungu: '부산진구', dong: '부전동', addr: '부산광역시 부산진구 부전동 503-15', lat: 35.1578, lng: 129.0600, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
+        { code: 'DM-30220', name: '창원 상남 통신관', channel: '부산경남', team: '부산경남도매팀', marketer: '이준호', sido: '경상남도', sigungu: '창원시 성산구', dong: '상남동', addr: '경상남도 창원시 성산구 마디미로 28', lat: 35.2227, lng: 128.6816, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: true } },
+        { code: 'DM-31001', name: '수성 범어 모바일허브', channel: '대구', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '수성구', dong: '범어동', addr: '대구광역시 수성구 달구벌대로 2410', lat: 35.8591, lng: 128.6246, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-31002', name: '달서 월성 스마트통신', channel: '대구', team: '대구경북도매팀', marketer: '정태민', sido: '대구광역시', sigungu: '달서구', dong: '월성동', addr: '대구광역시 달서구 조암로 32', lat: 35.8266, lng: 128.5256, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: false } },
+        { code: 'DM-41001', name: '대전 둔산 텔레콤', channel: '충청', team: '충청도매팀', marketer: '한지민', sido: '대전광역시', sigungu: '서구', dong: '둔산동', addr: '대전광역시 서구 둔산로 121', lat: 36.3519, lng: 127.3782, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-41002', name: '청주 복대 모바일존', channel: '충청', team: '충청도매팀', marketer: '한지민', sido: '충청북도', sigungu: '청주시 흥덕구', dong: '복대동', addr: '충청북도 청주시 흥덕구 대농로 47', lat: 36.6428, lng: 127.4272, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } },
+        { code: 'DM-51001', name: '광주 상무 스마트통신', channel: '호남', team: '호남도매팀', marketer: '오승현', sido: '광주광역시', sigungu: '서구', dong: '치평동', addr: '광주광역시 서구 상무중앙로 78', lat: 35.1531, lng: 126.8514, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: false, field: true } },
+        { code: 'DM-51002', name: '순천 신대 모바일관', channel: '호남', team: '호남도매팀', marketer: '오승현', sido: '전라남도', sigungu: '순천시', dong: '해룡면', addr: '전라남도 순천시 해룡면 매안로 126', lat: 34.9352, lng: 127.5528, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: false } },
+        { code: 'DM-61001', name: '제주 연동 하이퍼샵', channel: '제주', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '제주시', dong: '연동', addr: '제주특별자치도 제주시 신대로 104', lat: 33.4888, lng: 126.4912, status: '활성', must: true, kidsActs: { place: true, karrot: true, kakao: true, field: true } },
+        { code: 'DM-61002', name: '서귀포 중문 통신센터', channel: '제주', team: '제주도매팀', marketer: '강하늘', sido: '제주특별자치도', sigungu: '서귀포시', dong: '중문동', addr: '제주특별자치도 서귀포시 천제연로 188', lat: 33.2512, lng: 126.4241, status: '활성', must: true, kidsActs: { place: true, karrot: false, kakao: true, field: false } }
       ],
       owners: [
-        { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', address: '경기도 파주시 와동동 1421', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-26 09:40', visits7d: 5, bizHits: 12, kidsHits: 8 },
-        { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'LR-20105', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', address: '경기도 고양시 일산서구 대화동 2703', marketerId: 'mk02', marketerName: '박서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-25 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 }
+        { id: 'ow_gs1', name: '이정훈', dob: '840512', phone: '01021010001', storeCode: 'DM-21001', storeName: '수원 영통 스마트존', channel: '경수도매', address: '경기도 수원시 영통구 영통동 996-4', marketerId: 'mk_gs', marketerName: '박현우', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:15', visits7d: 7, bizHits: 19, kidsHits: 14 },
+        { id: 'ow_gs2', name: '김지현', dob: '870821', phone: '01021010002', storeCode: 'DM-21002', storeName: '화성 동탄 하이퍼통신', channel: '경수도매', address: '경기도 화성시 동탄대로 469', marketerId: 'mk_gs', marketerName: '박현우', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 18:20', visits7d: 6, bizHits: 15, kidsHits: 17 },
+        { id: 'ow_gi1', name: '박성민', dob: '830903', phone: '01022010001', storeCode: 'DM-22001', storeName: '인천 구월 모바일센터', channel: '경인도매', address: '인천광역시 남동구 인하로 497', marketerId: 'mk_gi', marketerName: '최지훈', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:05', visits7d: 5, bizHits: 14, kidsHits: 11 },
+        { id: 'ow_gi2', name: '정유진', dob: '881214', phone: '01022010002', storeCode: 'DM-22002', storeName: '부천 중동 플러스통신', channel: '경인도매', address: '경기도 부천시 원미구 길주로 280', marketerId: 'mk_gi', marketerName: '최지훈', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 16:40', visits7d: 4, bizHits: 11, kidsHits: 9 },
+        { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '강북도매', address: '경기도 파주시 와동동 1421', marketerId: 'mk_gb', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:40', visits7d: 7, bizHits: 22, kidsHits: 16 },
+        { id: 'ow02', name: '윤성호', dob: '821104', phone: '01023456789', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '강북도매', address: '경기도 고양시 일산동구 장항동 756', marketerId: 'mk_gb', marketerName: '김도현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 17:15', visits7d: 6, bizHits: 18, kidsHits: 14 },
+        { id: 'ow_gd1', name: '강태우', dob: '810719', phone: '01024010001', storeCode: 'DM-24001', storeName: '천호 로데오모바일', channel: '강동도매', address: '서울특별시 강동구 천호대로 1005', marketerId: 'mk_gd', marketerName: '윤서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 11:10', visits7d: 6, bizHits: 16, kidsHits: 12 },
+        { id: 'ow_gd2', name: '서미연', dob: '890402', phone: '01024010002', storeCode: 'DM-24002', storeName: '하남 미사 스마트샵', channel: '강동도매', address: '경기도 하남시 미사강변중앙로 181', marketerId: 'mk_gd', marketerName: '윤서연', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 08:50', visits7d: 7, bizHits: 13, kidsHits: 20 },
+        { id: 'ow_bg1', name: '송민재', dob: '830618', phone: '01030010001', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', address: '부산광역시 부산진구 부전동 503-15', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:30', visits7d: 6, bizHits: 17, kidsHits: 13 },
+        { id: 'ow_bg2', name: '한소희', dob: '860925', phone: '01030010002', storeCode: 'DM-30220', storeName: '창원 상남 통신관', channel: '부산경남', address: '경상남도 창원시 성산구 마디미로 28', marketerId: 'mk_bg', marketerName: '이준호', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 15:10', visits7d: 5, bizHits: 14, kidsHits: 10 },
+        { id: 'ow_dg1', name: '조현석', dob: '801011', phone: '01031010001', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구', address: '대구광역시 수성구 달구벌대로 2410', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:22', visits7d: 5, bizHits: 12, kidsHits: 18 },
+        { id: 'ow_dg2', name: '임수빈', dob: '880227', phone: '01031010002', storeCode: 'DM-31002', storeName: '달서 월성 스마트통신', channel: '대구', address: '대구광역시 달서구 조암로 32', marketerId: 'mk_dg', marketerName: '정태민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 14:45', visits7d: 4, bizHits: 10, kidsHits: 12 },
+        { id: 'ow_cc1', name: '백승우', dob: '841122', phone: '01041010001', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청', address: '대전광역시 서구 둔산로 121', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:15', visits7d: 6, bizHits: 16, kidsHits: 15 },
+        { id: 'ow_cc2', name: '신혜진', dob: '870309', phone: '01041010002', storeCode: 'DM-41002', storeName: '청주 복대 모바일존', channel: '충청', address: '충청북도 청주시 흥덕구 대농로 47', marketerId: 'mk_cc', marketerName: '한지민', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 19:05', visits7d: 5, bizHits: 13, kidsHits: 11 },
+        { id: 'ow_hn1', name: '권도윤', dob: '850714', phone: '01051010001', storeCode: 'DM-51001', storeName: '광주 상무 스마트통신', channel: '호남', address: '광주광역시 서구 상무중앙로 78', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 09:50', visits7d: 5, bizHits: 15, kidsHits: 12 },
+        { id: 'ow_hn2', name: '유나영', dob: '890605', phone: '01051010002', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남', address: '전라남도 순천시 해룡면 매안로 126', marketerId: 'mk_hn', marketerName: '오승현', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 17:55', visits7d: 6, bizHits: 11, kidsHits: 16 },
+        { id: 'ow_jj1', name: '고은우', dob: '830130', phone: '01061010001', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주', address: '제주특별자치도 제주시 신대로 104', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-29 10:42', visits7d: 6, bizHits: 14, kidsHits: 13 },
+        { id: 'ow_jj2', name: '문지아', dob: '880819', phone: '01061010002', storeCode: 'DM-61002', storeName: '서귀포 중문 통신센터', channel: '제주', address: '제주특별자치도 서귀포시 천제연로 188', marketerId: 'mk_jj', marketerName: '강하늘', appBiz: true, appTown: true, appKids: true, active: true, lastLogin: '2026-12-28 16:30', visits7d: 4, bizHits: 9, kidsHits: 10 }
       ],
       ownerRequests: [
-        { id: 'req_seed1', name: '강현우', dob: '870418', phone: '01087654321', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', status: '대기', createdAt: '2026-12-26 11:20' }
+        { id: 'req_seed1', name: '강현우', dob: '870418', phone: '01087654321', storeCode: 'DM-10488', storeName: '일산 스마트통신', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', status: '대기', createdAt: '2026-12-28 11:20' },
+        { id: 'req_seed2', name: '장민규', dob: '860211', phone: '01077123456', storeCode: 'DM-21001', storeName: '수원 영통 스마트존', channel: '경수도매', marketerId: 'mk_gs', marketerName: '박현우', status: '대기', createdAt: '2026-12-29 09:05' },
+        { id: 'req_seed3', name: '배수진', dob: '900522', phone: '01066554433', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', status: '대기', createdAt: '2026-12-29 10:12' }
       ],
       tickets: [
-        { id: 'tk_seed1', ownerId: 'ow01', ownerName: '최민수', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', bizName: '(주)한빛정밀기계', type: '법인폰·기업인터넷', note: '기존 타사 15회선 1월 약정 만료. 법인 결합 견적표 요청드립니다.', status: '접수', createdAt: '2026-12-25 14:20' },
-        { id: 'tk_seed2', ownerId: 'ow02', ownerName: '윤성호', storeName: '이마트 킨텍스점 통신관', channel: '대형유통(이마트·삼성)', marketerId: 'mk02', marketerName: '박서연', bizName: '오브제 브런치카페 (신규개업)', type: '우리가게패키지', note: '인테리어 공사중 신규 카페. 결제안심인터넷+CCTV 4대+포스 결합 견적 요청', status: '진행중', createdAt: '2026-12-26 10:15' }
+        { id: 'tk_gs1', ownerId: 'ow_gs1', ownerName: '이정훈', storeName: '수원 영통 스마트존', channel: '경수도매', marketerId: 'mk_gs', marketerName: '박현우', bizName: '(주)세미테크 영통R&D', type: '법인폰·기업인터넷', note: '반도체 협력사 임직원 22회선 법인 전환 및 기가 오피스넷 견적 요청합니다.', status: '접수', createdAt: '2026-12-29 09:20' },
+        { id: 'tk_gi1', ownerId: 'ow_gi1', ownerName: '박성민', storeName: '인천 구월 모바일센터', channel: '경인도매', marketerId: 'mk_gi', marketerName: '최지훈', bizName: '남동공단 (주)한성물류', type: '외국인 단체개통', note: '베트남·우즈벡 근로자 14명 후불 전환 및 기숙사 와이파이 상담 지원 요청', status: '진행중', createdAt: '2026-12-28 16:40' },
+        { id: 'tk_gb1', ownerId: 'ow01', ownerName: '최민수', storeName: '운정 하이퍼모바일', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', bizName: '(주)한빛정밀기계', type: '법인폰·기업인터넷', note: '기존 타사 15회선 1월 약정 만료. 법인 결합 견적표 요청드립니다.', status: '접수', createdAt: '2026-12-29 09:50' },
+        { id: 'tk_gd1', ownerId: 'ow_gd2', ownerName: '서미연', storeName: '하남 미사 스마트샵', channel: '강동도매', marketerId: 'mk_gd', marketerName: '윤서연', bizName: '미사 브런치라운지', type: '우리가게패키지', note: '신규 개업 대형 카페 결제안심인터넷+CCTV 6대+테이블오더 15대 견적 문의', status: '진행중', createdAt: '2026-12-28 15:10' },
+        { id: 'tk_bg1', ownerId: 'ow_bg1', ownerName: '송민재', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', bizName: '센텀 블루베이커리', type: '우리가게패키지', note: '신규 오픈 베이커리 인터넷+AI전화+포스 결합 동행 상담 요청', status: '접수', createdAt: '2026-12-29 10:35' },
+        { id: 'tk_dg1', ownerId: 'ow_dg1', ownerName: '조현석', storeName: '수성 범어 모바일허브', channel: '대구', marketerId: 'mk_dg', marketerName: '정태민', bizName: '범어 바른수학학원', type: '키즈·제휴 프로모션', note: '예비초등 학부모 설명회 키즈폰 공동 부스 홍보물 지원 요청', status: '접수', createdAt: '2026-12-28 14:20' },
+        { id: 'tk_cc1', ownerId: 'ow_cc1', ownerName: '백승우', storeName: '대전 둔산 텔레콤', channel: '충청', marketerId: 'mk_cc', marketerName: '한지민', bizName: '대덕바이오랩(주)', type: '법인폰·기업인터넷', note: '연구단지 입주 법인 기업전용회선 및 임직원 법인폰 18대 제안서 요청', status: '진행중', createdAt: '2026-12-29 08:45' },
+        { id: 'tk_hn1', ownerId: 'ow_hn2', ownerName: '유나영', storeName: '순천 신대 모바일관', channel: '호남', marketerId: 'mk_hn', marketerName: '오승현', bizName: '신대지구 에듀하이 입주예정자', type: '신축입주 공동구매', note: '사전점검일 인터넷+IPTV+키즈폰 공동구매 혜택 안내표 요청드립니다.', status: '접수', createdAt: '2026-12-28 17:30' },
+        { id: 'tk_jj1', ownerId: 'ow_jj1', ownerName: '고은우', storeName: '제주 연동 하이퍼샵', channel: '제주', marketerId: 'mk_jj', marketerName: '강하늘', bizName: '애월 오션스테이 리조트', type: '소호·숙박 IPTV/와이파이', note: '객실 24개 기가와이파이 + IPTV 일괄 교체 견적 문의', status: '접수', createdAt: '2026-12-29 11:05' }
       ],
       news: [
-        { id: 'nw_v31_1', appScope: 'ALL', category: 'v3.1 트리플 허브', title: '낭만도매 3대 핵심 축 개편: BIZ(법인) · TOWN(소호·입주) · KIDS(학사)', body: '소규모법인(BIZ)과 소호·신축입주 아파트(TOWN), 학사·제휴(KIDS)를 3개 독립 서비스로 분리하고, 3곳 모두에 맞춤 6개 국어 외국인 다국어 상담 카드를 탑재했습니다.', readBy: [], createdAt: '2026-12-26 21:30' },
-        { id: 'nw_v3_2', appScope: 'ALL', category: '관리자 기능', title: '총괄 CM 전용 [관리자 센터] 및 마케터 초대링크 1클릭 승인 오픈', body: '전국 POS 엑셀 업로드(시·도/시·군·구 자동 분리), 팀별 마케터 계정 관리, Supabase·GitHub·카카오 바로가기가 우측 상단 관리자 센터로 통합되었습니다.', readBy: [], createdAt: '2026-12-26 20:30' }
+        { id: 'nw_v60_1', appScope: 'ALL', category: 'v6.0 전국 9권역 개편', title: '낭만도매 AX v6.0 오픈 — 1 허브 + 6 SEG + 전국 9대 도매 권역 시연 모드', body: '경수·경인·강북·강동·부산경남·대구·충청·호남·제주 9개 권역별 마케터 및 판매점 샘플과 우측 하단 [1클릭 권역·계정 전환 바]가 탑재되었습니다.', readBy: [], createdAt: '2026-12-29 14:00' },
+        { id: 'nw_v60_2', appScope: 'ALL', category: '데이터 허브 3종', title: '글로벌 · 인구주거 · 상권프로 데이터 허브 Supabase 실시간 연동 지원', body: '신규 3대 데이터 허브와 6대 SEG 대시보드가 권역 선택에 따라 실시간으로 지표·지도·추천 리스트를 자동 전환합니다.', readBy: [], createdAt: '2026-12-29 12:30' },
+        { id: 'nw_v60_3', appScope: 'ALL', category: '자동화 에이전트', title: '공공데이터·네이버·학사일정 자동 수집 에이전트 정상 가동중', body: '매일 06:00 GitHub Actions 파이프라인이 Supabase DB를 자동 최신화하며, 네트워크 지연 시 로컬 폴백으로 현장 끊김을 방지합니다.', readBy: [], createdAt: '2026-12-28 21:30' }
       ],
       newOpenings: [
-        { id: 'no1', name: '오브제 로스터리 브런치카페', category: '음식점·카페', permitDate: '2026-12-24', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 가람로 112 1층', lat: 37.7410, lng: 126.7538, packageRec: '우리가게패키지 (결제안심인터넷 500M + CCTV 4대 + 테이블오더)', status: '미방문', memo: '내부 인테리어 70% 완료 · 1월 초 오픈 예정' },
-        { id: 'no2', name: '운정 스마일 소아치과의원', category: '병의원·약국', permitDate: '2026-12-23', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 청석로 268 3층', lat: 37.7248, lng: 126.7205, packageRec: '기업인터넷 + AI 전화응대 + 지능형 CCTV 6대', status: '미방문', memo: '원무데스크 인터넷/전화 개통 전 선점 필요' },
-        { id: 'no3', name: '살롱 드 메종 헤어스튜디오', category: '미용·뷰티', permitDate: '2026-12-25', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1425 2층', lat: 37.7146, lng: 126.7542, packageRec: '결제안심인터넷 + AI 예약전화 + 와이파이', status: '명함전달', memo: '원장님 12/28 재방문 약속' },
-        { id: 'no4', name: '바른체형 필라테스 운정점', category: '체육·학원', permitDate: '2026-12-22', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 미래로 528 4층', lat: 37.7565, lng: 126.7740, packageRec: '기가인터넷 + CCTV + 학부모 안심번호', status: '미방문', memo: '신규 인허가 확인 (인테리어 진행중)' },
-        { id: 'no5', name: '킨텍스 고기연구소 1호점', category: '음식점·카페', permitDate: '2026-12-24', sido: '경기도', sigungu: '고양시 일산서구', addr: '경기도 고양시 일산서구 대화동 2690', lat: 37.6672, lng: 126.7488, packageRec: '결제안심인터넷 + 테이블오더 18대 + CCTV', status: '미방문', memo: '대형 고기집 · 테이블오더 결합 수요 높음' },
-        { id: 'no6', name: '센텀 블루베이커리 카페', category: '음식점·카페', permitDate: '2026-12-25', sido: '부산광역시', sigungu: '해운대구', addr: '부산광역시 해운대구 센텀남대로 41', lat: 35.1695, lng: 129.1310, packageRec: '우리가게패키지 + AI 전화 + IPTV', status: '미방문', memo: '센텀 상가 1층 신규 영업신고' },
-        { id: 'no7', name: '서면 튼튼정형외과', category: '병의원·약국', permitDate: '2026-12-21', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 512', lat: 35.1588, lng: 129.0615, packageRec: '기업전용회선 + 기업전화 10대 + CCTV', status: '견적협의', memo: '담당 마케터 동행 견적 준비중' }
+        { id: 'no_gs1', region: '경수도매', name: '영통 어반로스터스 카페', category: '음식점·카페', permitDate: '2026-12-27', sido: '경기도', sigungu: '수원시 영통구', addr: '경기도 수원시 영통구 청명남로 34 1층', lat: 37.2535, lng: 127.0748, packageRec: '우리가게패키지 (결제안심인터넷 + CCTV 4대 + 테이블오더)', status: '미방문', memo: '삼성 디지털시티 인근 신규 대형 카페 · 1월 초 오픈' },
+        { id: 'no_gs2', region: '경수도매', name: '동탄 키즈웰 소아청소년과', category: '병의원·약국', permitDate: '2026-12-26', sido: '경기도', sigungu: '화성시', addr: '경기도 화성시 동탄대로 485 3층', lat: 37.2028, lng: 127.0994, packageRec: '기업인터넷 + AI 전화응대 + CCTV 6대', status: '명함전달', memo: '동탄역 신축 메디컬빌딩 · 키즈폰 제휴 동시 제안' },
+        { id: 'no_gi1', region: '경인도매', name: '구월동 프라임 필라테스', category: '체육·학원', permitDate: '2026-12-27', sido: '인천광역시', sigungu: '남동구', addr: '인천광역시 남동구 예술로 138 4층', lat: 37.4502, lng: 126.7031, packageRec: '기가인터넷 + AI 예약전화 + 와이파이', status: '미방문', memo: '구월 로데오 신규 개업 · 인테리어 마감 단계' },
+        { id: 'no_gi2', region: '경인도매', name: '중동 화덕피자 브런치하우스', category: '음식점·카페', permitDate: '2026-12-25', sido: '경기도', sigungu: '부천시 원미구', addr: '경기도 부천시 원미구 중동로 248 1층', lat: 37.5051, lng: 126.7689, packageRec: '결제안심인터넷 + 테이블오더 14대 + CCTV', status: '미방문', memo: '신중동역 상권 신규 영업신고 포착' },
+        { id: 'no_gb1', region: '강북도매', name: '오브제 로스터리 브런치카페', category: '음식점·카페', permitDate: '2026-12-27', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 가람로 112 1층', lat: 37.7410, lng: 126.7538, packageRec: '우리가게패키지 (결제안심인터넷 500M + CCTV 4대)', status: '미방문', memo: '운정신도시 1층 코너 상가 · 1월 초 오픈 예정' },
+        { id: 'no_gb2', region: '강북도매', name: '일산 킨텍스 고기연구소', category: '음식점·카페', permitDate: '2026-12-26', sido: '경기도', sigungu: '고양시 일산동구', addr: '경기도 고양시 일산동구 정발산로 31', lat: 37.6598, lng: 126.7731, packageRec: '결제안심인터넷 + 테이블오더 18대 + CCTV', status: '견적협의', memo: '대형 육류전문점 · 테이블오더 결합 수요 높음' },
+        { id: 'no_gd1', region: '강동도매', name: '천호 스마일 교정치과', category: '병의원·약국', permitDate: '2026-12-27', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 올림픽로 664 5층', lat: 37.5401, lng: 127.1255, packageRec: '기업인터넷 + AI 전화응대 + 지능형 CCTV', status: '미방문', memo: '천호역 5번출구 신축 상가 개원 준비' },
+        { id: 'no_gd2', region: '강동도매', name: '미사강변 모닝베이커리', category: '음식점·카페', permitDate: '2026-12-26', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 미사강변동로 85 1층', lat: 37.5648, lng: 127.1942, packageRec: '우리가게패키지 + AI 예약전화 + IPTV', status: '명함전달', memo: '사장님 1/2 방문 상담 확정' },
+        { id: 'no_bg1', region: '부산경남', name: '서면 블루베이커리 로스터리', category: '음식점·카페', permitDate: '2026-12-27', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 서전로 38 1층', lat: 35.1589, lng: 129.0622, packageRec: '우리가게패키지 + 테이블오더 + CCTV 4대', status: '미방문', memo: '전포카페거리 초입 신규 인허가' },
+        { id: 'no_bg2', region: '부산경남', name: '상남 튼튼정형외과', category: '병의원·약국', permitDate: '2026-12-25', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 중앙대로 94 4층', lat: 35.2241, lng: 128.6838, packageRec: '기업전용회선 + 기업전화 10대 + CCTV', status: '견적협의', memo: '마케터 동행 기업인터넷 제안 예정' },
+        { id: 'no_dg1', region: '대구', name: '범어 에듀프리미엄 스터디카페', category: '체육·학원', permitDate: '2026-12-27', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어로 112 3층', lat: 35.8608, lng: 128.6274, packageRec: '기가인터넷 1G + 지능형 CCTV 8대 + 무인출입', status: '미방문', memo: '수성구 학원가 중심 · 24시 무인 보안 수요' },
+        { id: 'no_dg2', region: '대구', name: '월성 살롱드뷰티 헤어', category: '미용·뷰티', permitDate: '2026-12-26', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월배로 180 2층', lat: 35.8281, lng: 128.5282, packageRec: '결제안심인터넷 + AI 예약전화 + 와이파이', status: '미방문', memo: '신규 미용실 오픈 준비중' },
+        { id: 'no_cc1', region: '충청', name: '둔산 오크우드 다이닝펍', category: '음식점·카페', permitDate: '2026-12-27', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산중로 54 1층', lat: 36.3532, lng: 127.3812, packageRec: '결제안심인터넷 + 테이블오더 16대 + CCTV', status: '미방문', memo: '둔산 중심상권 신규 매장' },
+        { id: 'no_cc2', region: '충청', name: '복대 스마트 키즈치과', category: '병의원·약국', permitDate: '2026-12-25', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 55 3층', lat: 36.6442, lng: 127.4295, packageRec: '기업인터넷 + AI 전화 + 키즈폰 제휴배너', status: '명함전달', memo: '지웰시티 인근 학부모 밀집 상권' },
+        { id: 'no_hn1', region: '호남', name: '상무지구 루프탑 브런치', category: '음식점·카페', permitDate: '2026-12-27', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무평화로 89 2층', lat: 35.1548, lng: 126.8535, packageRec: '우리가게패키지 + CCTV 4대 + 와이파이', status: '미방문', memo: '상무지구 직장인 밀집 구역 신규 오픈' },
+        { id: 'no_hn2', region: '호남', name: '신대 바른태권도장', category: '체육·학원', permitDate: '2026-12-26', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대로 98 4층', lat: 34.9368, lng: 127.5542, packageRec: '기가인터넷 + 안심번호 + 키즈폰 공동홍보', status: '미방문', memo: '신대지구 초등생 밀집 · 키즈폰 제휴 최적' },
+        { id: 'no_jj1', region: '제주', name: '연동 제주감귤 디저트카페', category: '음식점·카페', permitDate: '2026-12-27', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노연로 72 1층', lat: 33.4899, lng: 126.4932, packageRec: '우리가게패키지 + 다국어 메뉴판 + 테이블오더', status: '미방문', memo: '외국인 관광객·유학생 유동 많은 연동 중심가' },
+        { id: 'no_jj2', region: '제주', name: '중문 오션뷰 스테이펜션', category: '생활·서비스', permitDate: '2026-12-25', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문관광로 120', lat: 33.2528, lng: 126.4265, packageRec: '숙박용 기가와이파이 + IPTV 12회선 + CCTV', status: '견적협의', memo: '신축 독채 스테이 12객실 일괄 설치 협의중' }
       ],
       sohoSpots: [
-        { id: 'sh1', name: '카페 로스터리 블루', category: '음식점·카페', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1428', lat: 37.7121, lng: 126.7538, rec: '우리가게패키지 + 테이블오더', fav: false, note: '약정 만료 3개월 전 재방문 타깃' },
-        { id: 'sh2', name: '모던스페이스 인테리어', category: '생활·서비스', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 동패동 1759', lat: 37.7112, lng: 126.7495, rec: '소호인터넷 + AI 전화 + 포스결합', fav: true, note: '신축 입주 인테리어 연계 협업 가능' },
-        { id: 'sh3', name: '해솔키즈치과의원', category: '병의원·약국', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 945', lat: 37.7082, lng: 126.7485, rec: '소호인터넷 + AI 예약전화 + CCTV', fav: false, note: '키즈폰 제휴 영업 동시 제안 가능' },
-        { id: 'sh4', name: '운정 프라임어학원', category: '체육·학원', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 931', lat: 37.7118, lng: 126.7568, rec: '기가와이파이 + 학부모 안심번호', fav: false, note: '수강생 학부모 대상 키즈폰 공동 홍보' },
-        { id: 'sh5', name: '대화동 황금손헤어', category: '미용·뷰티', sido: '경기도', sigungu: '고양시 일산서구', addr: '경기도 고양시 일산서구 대화동 2698', lat: 37.6698, lng: 126.7445, rec: '결제안심인터넷 + IPTV + CCTV', fav: false, note: '이마트 킨텍스점 인근 상권' },
-        { id: 'sh6', name: '부전동 마린커피 본점', category: '음식점·카페', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 508', lat: 35.1569, lng: 129.0592, rec: '우리가게패키지 + 테이블오더', fav: false, note: '서면 메인 상권 유동인구 밀집' }
+        { id: 'sh_gs1', region: '경수도매', name: '영통 블루빈 커피랩', category: '음식점·카페', sido: '경기도', sigungu: '수원시 영통구', addr: '경기도 수원시 영통구 영통동 998-2', lat: 37.2521, lng: 127.0728, rec: '우리가게패키지 + 테이블오더', fav: true, note: '약정 만료 2개월 전 재방문 타깃' },
+        { id: 'sh_gs2', region: '경수도매', name: '동탄 프라임영어학원', category: '체육·학원', sido: '경기도', sigungu: '화성시', addr: '경기도 화성시 동탄대로 472', lat: 37.2014, lng: 127.0981, rec: '기가와이파이 + 학부모 안심번호', fav: false, note: '초등 수강생 키즈폰 제휴 협업 가능' },
+        { id: 'sh_gi1', region: '경인도매', name: '구월동 미소치과의원', category: '병의원·약국', sido: '인천광역시', sigungu: '남동구', addr: '인천광역시 남동구 인하로 505', lat: 37.4494, lng: 126.7024, rec: '소호인터넷 + AI 예약전화 + CCTV', fav: true, note: '구월 중심가 병원 결합 제안' },
+        { id: 'sh_gi2', region: '경인도매', name: '중동 더스타일 헤어샵', category: '미용·뷰티', sido: '경기도', sigungu: '부천시 원미구', addr: '경기도 부천시 원미구 길주로 288', lat: 37.5044, lng: 126.7675, rec: '결제안심인터넷 + AI 전화', fav: false, note: '단골 예약 자동응대 관심 높음' },
+        { id: 'sh_gb1', region: '강북도매', name: '카페 로스터리 블루 운정', category: '음식점·카페', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1428', lat: 37.7121, lng: 126.7538, rec: '우리가게패키지 + 테이블오더', fav: true, note: '운정 하이퍼모바일 도보 2분' },
+        { id: 'sh_gb2', region: '강북도매', name: '해솔키즈치과의원', category: '병의원·약국', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 945', lat: 37.7082, lng: 126.7485, rec: '소호인터넷 + CCTV + 키즈제휴', fav: false, note: '키즈폰 홍보 배너 설치 협의' },
+        { id: 'sh_gd1', region: '강동도매', name: '천호 로데오 베이커리', category: '음식점·카페', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 천호대로 1012', lat: 37.5392, lng: 127.1246, rec: '우리가게패키지 + 포스백업', fav: true, note: '유동인구 밀집 상권' },
+        { id: 'sh_gd2', region: '강동도매', name: '미사 인테리어 디자인랩', category: '생활·서비스', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 미사강변중앙로 188', lat: 37.5639, lng: 127.1931, rec: '소호인터넷 + 입주고객 연계', fav: false, note: '신축 입주 인테리어 연계 영업' },
+        { id: 'sh_bg1', region: '부산경남', name: '부전동 마린커피 본점', category: '음식점·카페', sido: '부산광역시', sigungu: '부산진구', addr: '부산광역시 부산진구 부전동 508', lat: 35.1569, lng: 129.0592, rec: '우리가게패키지 + 테이블오더', fav: true, note: '서면 메인 상권' },
+        { id: 'sh_bg2', region: '부산경남', name: '상남동 스마트정육식당', category: '음식점·카페', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 마디미로 34', lat: 35.2233, lng: 128.6822, rec: '결제안심인터넷 + 테이블오더 20대', fav: false, note: '회식 상권 테이블오더 니즈 높음' },
+        { id: 'sh_dg1', region: '대구', name: '범어동 탑클래스 수학학원', category: '체육·학원', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 달구벌대로 2418', lat: 35.8598, lng: 128.6254, rec: '기가와이파이 + 학부모 안심번호', fav: true, note: '수성구 학부모 키즈폰 제휴 최적' },
+        { id: 'sh_dg2', region: '대구', name: '월성동 햇살소아과', category: '병의원·약국', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 조암로 38', lat: 35.8272, lng: 128.5264, rec: '소호인터넷 + AI 전화 + 키즈배너', fav: false, note: '인근 초등 학군 밀집' },
+        { id: 'sh_cc1', region: '충청', name: '둔산 어반헤어 스튜디오', category: '미용·뷰티', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 둔산로 129', lat: 36.3524, lng: 127.3792, rec: '결제안심인터넷 + AI 예약전화', fav: true, note: '둔산 오피스 상권' },
+        { id: 'sh_cc2', region: '충청', name: '복대동 키즈태권도스쿨', category: '체육·학원', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 대농로 51', lat: 36.6435, lng: 127.4281, rec: '기가인터넷 + 키즈폰 공동홍보', fav: false, note: '복대동 대단지 학부모 밀집' },
+        { id: 'sh_hn1', region: '호남', name: '상무지구 모던브런치', category: '음식점·카페', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 상무중앙로 84', lat: 35.1538, lng: 126.8522, rec: '우리가게패키지 + CCTV 4대', fav: true, note: '타사 약정 만료 임박 매장' },
+        { id: 'sh_hn2', region: '호남', name: '신대지구 리틀스타영어', category: '체육·학원', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 매안로 132', lat: 34.9359, lng: 127.5535, rec: '기가와이파이 + 키즈폰 제휴', fav: false, note: '좌야초·매안초 학부모 밀집' },
+        { id: 'sh_jj1', region: '제주', name: '연동 흑돼지 명가', category: '음식점·카페', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 신대로 112', lat: 33.4892, lng: 126.4920, rec: '결제안심인터넷 + 테이블오더 16대', fav: true, note: '외국어 메뉴판 연동 수요 높음' },
+        { id: 'sh_jj2', region: '제주', name: '중문 오션커피 로스터리', category: '음식점·카페', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 천제연로 195', lat: 33.2519, lng: 126.4250, rec: '우리가게패키지 + 와이파이', fav: false, note: '관광객·체류 외국인 방문 다수' }
       ],
       moveInApts: [
-        { id: 'mv1', name: '운정신도시 디에트르 센트럴', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 동패동 1820 일원', moveMonth: '2027-02', moveDate: '2027-02-20', households: 1248, preCheck: '2027-01-16 ~ 01-18', nearSchool: '해솔초·한빛초 도보 6분', lat: 37.7118, lng: 126.7445, checks: { cafe: true, precheck: false, commercial: false }, memo: '사전점검 D-21! 젊은 3040 입주 비중 높아 인터넷+IPTV+키즈폰 동시 공략' },
-        { id: 'mv2', name: '파주 운정3 제일풍경채 그랑퍼스트', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 목동동 980 일원', moveMonth: '2027-03', moveDate: '2027-03-15', households: 1926, preCheck: '2027-02-06 ~ 02-08', nearSchool: '신설 초등학교 인접', lat: 37.7215, lng: 126.7260, checks: { cafe: false, precheck: false, commercial: false }, memo: '1,926세대 초대형 단지 — 이마트·삼성스토어 가전 고객 결합 제안 최우선' },
-        { id: 'mv3', name: 'GTX 운정역 서희스타힐스', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 와동동 1510 일원', moveMonth: '2027-04', moveDate: '2027-04-10', households: 1499, preCheck: '2027-03-05 ~ 03-07', nearSchool: '가람초 도보 8분', lat: 37.7375, lng: 126.7580, checks: { cafe: false, precheck: false, commercial: false }, memo: 'GTX 역세권 신혼부부 대거 입주 예정 · 단지 내 신규 상가 42호실 포함' },
-        { id: 'mv4', name: '고양 장항 제일풍경채', sido: '경기도', sigungu: '고양시 일산동구', addr: '경기도 고양시 일산동구 장항동 680', moveMonth: '2027-02', moveDate: '2027-02-28', households: 1184, preCheck: '2027-01-23 ~ 01-25', nearSchool: '장항초 인접', lat: 37.6540, lng: 126.7660, checks: { cafe: true, precheck: false, commercial: false }, memo: '킨텍스·장항지구 핵심 입주 물량' },
-        { id: 'mv5', name: '부산 에코델타시티 푸르지오 린', sido: '부산광역시', sigungu: '강서구', addr: '부산광역시 강서구 강동동 일원', moveMonth: '2027-03', moveDate: '2027-03-20', households: 886, preCheck: '2027-02-12 ~ 02-14', nearSchool: '에코초 예정지', lat: 35.1645, lng: 128.9480, checks: { cafe: false, precheck: false, commercial: false }, memo: '부산 서부권 신축 가족결합 핵심 타깃' },
-        { id: 'mv6', name: '순천 신대지구 중흥S-클래스 에듀하이', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대리', moveMonth: '2027-03', moveDate: '2027-03-10', households: 964, preCheck: '2027-02-05 ~ 02-07', nearSchool: '좌야초·매안초', lat: 34.9345, lng: 127.5515, checks: { cafe: false, precheck: false, commercial: false }, memo: '전남 동부권 학군 대단지 — 키즈폰+인터넷 동시 수요' }
+        { id: 'mv_gs1', region: '경수도매', name: '영통 자이 센트럴파크', sido: '경기도', sigungu: '수원시 영통구', addr: '경기도 수원시 영통구 영통동 961 일원', moveMonth: '2027-02', moveDate: '2027-02-22', households: 1580, preCheck: '2027-01-18 ~ 01-20', nearSchool: '영통초·영덕초 도보 5분', lat: 37.2560, lng: 127.0685, checks: { cafe: true, precheck: false, commercial: false }, memo: '삼성 임직원 3040 입주 비중 높음 · 인터넷+IPTV+키즈폰 동시 공략' },
+        { id: 'mv_gs2', region: '경수도매', name: '동탄2 신주거문화타운 푸르지오', sido: '경기도', sigungu: '화성시', addr: '경기도 화성시 신동 일원', moveMonth: '2027-03', moveDate: '2027-03-18', households: 1420, preCheck: '2027-02-10 ~ 02-12', nearSchool: '신설 초등학교 인접', lat: 37.1945, lng: 127.1180, checks: { cafe: false, precheck: false, commercial: false }, memo: '신도시 대단지 · 사전점검 공동구매 최우선' },
+        { id: 'mv_gi1', region: '경인도매', name: '인천 구월 한화포레나 시티', sido: '인천광역시', sigungu: '남동구', addr: '인천광역시 남동구 구월동 1145 일원', moveMonth: '2027-02', moveDate: '2027-02-25', households: 1115, preCheck: '2027-01-22 ~ 01-24', nearSchool: '구월서초 도보 4분', lat: 37.4525, lng: 126.7082, checks: { cafe: true, precheck: false, commercial: false }, memo: '구월 중심 재건축 대단지 · 가족결합 수요 우수' },
+        { id: 'mv_gi2', region: '경인도매', name: '부천 대장신도시 힐스테이트', sido: '경기도', sigungu: '부천시 오정구', addr: '경기도 부천시 오정구 대장동 일원', moveMonth: '2027-04', moveDate: '2027-04-12', households: 1340, preCheck: '2027-03-06 ~ 03-08', nearSchool: '대장초 예정지', lat: 37.5260, lng: 126.7610, checks: { cafe: false, precheck: false, commercial: false }, memo: '3기 신도시 첫 입주 물량 선점' },
+        { id: 'mv_gb1', region: '강북도매', name: '운정신도시 디에트르 센트럴', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 동패동 1820 일원', moveMonth: '2027-02', moveDate: '2027-02-20', households: 1248, preCheck: '2027-01-16 ~ 01-18', nearSchool: '해솔초·한빛초 도보 6분', lat: 37.7118, lng: 126.7445, checks: { cafe: true, precheck: true, commercial: false }, memo: '사전점검 임박 · 젊은 3040 입주 비중 최상위' },
+        { id: 'mv_gb2', region: '강북도매', name: '고양 장항 제일풍경채', sido: '경기도', sigungu: '고양시 일산동구', addr: '경기도 고양시 일산동구 장항동 680', moveMonth: '2027-03', moveDate: '2027-03-15', households: 1184, preCheck: '2027-02-06 ~ 02-08', nearSchool: '장항초 인접', lat: 37.6540, lng: 126.7660, checks: { cafe: true, precheck: false, commercial: false }, memo: '일산 장항지구 핵심 입주 단지' },
+        { id: 'mv_gd1', region: '강동도매', name: '강동 올림픽파크 에비뉴', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 둔촌동 170 일원', moveMonth: '2027-02', moveDate: '2027-02-28', households: 1650, preCheck: '2027-01-24 ~ 01-26', nearSchool: '둔촌초·위례초', lat: 37.5255, lng: 127.1398, checks: { cafe: true, precheck: false, commercial: false }, memo: '강동권 핵심 입주 · 단지내 상가 48호실 소호 동시 공략' },
+        { id: 'mv_gd2', region: '강동도매', name: '하남 교산 신도시 e편한세상', sido: '경기도', sigungu: '하남시', addr: '경기도 하남시 천현동 일원', moveMonth: '2027-04', moveDate: '2027-04-20', households: 1290, preCheck: '2027-03-14 ~ 03-16', nearSchool: '교산초 예정지', lat: 37.5315, lng: 127.2130, checks: { cafe: false, precheck: false, commercial: false }, memo: '신혼부부 특공 비율 높아 인터넷+IPTV 결합 효율 높음' },
+        { id: 'mv_bg1', region: '부산경남', name: '부산 에코델타시티 푸르지오 린', sido: '부산광역시', sigungu: '강서구', addr: '부산광역시 강서구 강동동 일원', moveMonth: '2027-03', moveDate: '2027-03-20', households: 886, preCheck: '2027-02-12 ~ 02-14', nearSchool: '에코초 예정지', lat: 35.1645, lng: 128.9480, checks: { cafe: true, precheck: false, commercial: false }, memo: '부산 서부권 신축 가족결합 핵심 타깃' },
+        { id: 'mv_bg2', region: '부산경남', name: '창원 성산 롯데캐슬 포레스트', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 사화동 일원', moveMonth: '2027-04', moveDate: '2027-04-05', households: 1965, preCheck: '2027-02-27 ~ 03-01', nearSchool: '사화초 도보 7분', lat: 35.2368, lng: 128.6592, checks: { cafe: false, precheck: false, commercial: false }, memo: '창원 최대 규모 신축 입주 · 공동구매 제안 필수' },
+        { id: 'mv_dg1', region: '대구', name: '수성 범어 어나드 포레스트', sido: '대구광역시', sigungu: '수성구', addr: '대구광역시 수성구 범어동 1 일원', moveMonth: '2027-02', moveDate: '2027-02-26', households: 1040, preCheck: '2027-01-23 ~ 01-25', nearSchool: '경동초·범어초', lat: 35.8625, lng: 128.6312, checks: { cafe: true, precheck: false, commercial: false }, memo: '수성 학군지 하이엔드 신축 · 프리미엄 결합 타깃' },
+        { id: 'mv_dg2', region: '대구', name: '달서 월성 더샵 센트럴', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 월성동 1280', moveMonth: '2027-03', moveDate: '2027-03-25', households: 920, preCheck: '2027-02-18 ~ 02-20', nearSchool: '월성초 도보 5분', lat: 35.8294, lng: 128.5310, checks: { cafe: false, precheck: false, commercial: false }, memo: '달서구 신축 대단지 키즈폰+인터넷 동시 공략' },
+        { id: 'mv_cc1', region: '충청', name: '대전 둔산 자이 아이파크', sido: '대전광역시', sigungu: '서구', addr: '대전광역시 서구 탄방동 514 일원', moveMonth: '2027-02', moveDate: '2027-02-18', households: 1974, preCheck: '2027-01-15 ~ 01-17', nearSchool: '백운초·탄방초', lat: 36.3468, lng: 127.3865, checks: { cafe: true, precheck: true, commercial: false }, memo: '대전 1,974세대 초대형 입주 · 사전점검 D-17' },
+        { id: 'mv_cc2', region: '충청', name: '청주 테크노폴리스 힐데스하임', sido: '충청북도', sigungu: '청주시 흥덕구', addr: '충청북도 청주시 흥덕구 송절동 일원', moveMonth: '2027-03', moveDate: '2027-03-28', households: 1120, preCheck: '2027-02-20 ~ 02-22', nearSchool: '내곡초 인접', lat: 36.6612, lng: 127.4345, checks: { cafe: false, precheck: false, commercial: false }, memo: 'SK하이닉스 배후 신축 주거단지' },
+        { id: 'mv_hn1', region: '호남', name: '광주 상무 센트럴파크 위파크', sido: '광주광역시', sigungu: '서구', addr: '광주광역시 서구 금호동 일원', moveMonth: '2027-03', moveDate: '2027-03-12', households: 1520, preCheck: '2027-02-07 ~ 02-09', nearSchool: '마재초 도보 6분', lat: 35.1385, lng: 126.8572, checks: { cafe: true, precheck: false, commercial: false }, memo: '광주 서구 대단지 입주 · 상무 스마트통신 연계' },
+        { id: 'mv_hn2', region: '호남', name: '순천 신대지구 중흥S-클래스 에듀하이', sido: '전라남도', sigungu: '순천시', addr: '전라남도 순천시 해룡면 신대리', moveMonth: '2027-03', moveDate: '2027-03-10', households: 964, preCheck: '2027-02-05 ~ 02-07', nearSchool: '좌야초·매안초', lat: 34.9345, lng: 127.5515, checks: { cafe: true, precheck: false, commercial: false }, memo: '전남 동부권 학군 대단지 · 키즈폰+인터넷 동시 수요' },
+        { id: 'mv_jj1', region: '제주', name: '제주 연동 더샵 노형센트럴', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 노형동 912 일원', moveMonth: '2027-03', moveDate: '2027-03-22', households: 680, preCheck: '2027-02-14 ~ 02-16', nearSchool: '노형초·한라초', lat: 33.4842, lng: 126.4795, checks: { cafe: true, precheck: false, commercial: false }, memo: '제주시 핵심 학군 신축 단지 · 가족결합 수요 집중' },
+        { id: 'mv_jj2', region: '제주', name: '서귀포 중문 오션힐스 포레나', sido: '제주특별자치도', sigungu: '서귀포시', addr: '제주특별자치도 서귀포시 중문동 2120', moveMonth: '2027-04', moveDate: '2027-04-15', households: 540, preCheck: '2027-03-10 ~ 03-12', nearSchool: '중문초 도보 8분', lat: 33.2555, lng: 126.4292, checks: { cafe: false, precheck: false, commercial: false }, memo: '영어교육도시·중문 출퇴근 세대 타깃' }
       ],
       globalHubs: [
-        { id: 'gh1', name: '파주 LCD·월롱·문발 산업단지권', type: '산업단지', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 문발동 · 월롱면 일원', estPop: '약 6,800명', topLangs: ['vi', 'th', 'uz', 'zh'], lat: 37.7680, lng: 126.7420, tip: '주말 금촌·운정역 인근 방문 집중 — 후불 55요금제 + 기숙사 Wi-Fi/라우터 결합 추천' },
-        { id: 'gh2', name: '안산 원곡동 다문화특구 · 반월공단', type: '외국인 밀집지', sido: '경기도', sigungu: '안산시 단원구', addr: '경기도 안산시 단원구 원곡동 일원', estPop: '약 38,000명', topLangs: ['zh', 'ru', 'uz', 'vi'], lat: 37.3268, lng: 126.7895, tip: '러시아·우즈벡·중국어 다국어 상담 카드 필수 — 가족 단위 후불 전환율 최상위' },
-        { id: 'gh3', name: '화성 발안·향남 산업단지권', type: '산업단지', sido: '경기도', sigungu: '화성시', addr: '경기도 화성시 향남읍 발안리 일원', estPop: '약 21,500명', topLangs: ['vi', 'th', 'zh', 'en'], lat: 37.1318, lng: 126.9210, tip: '선불 알뜰폰 → U+ 외국인 후불 37/55 전환 시 국제전화 무료 혜택 소구' },
-        { id: 'gh4', name: '부산 사상공단 · 부경대·경성대 유학생권', type: '대학·공단', sido: '부산광역시', sigungu: '사상구', addr: '부산광역시 사상구 감전동 · 남구 대연동', estPop: '약 14,200명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 35.1510, lng: 128.9850, tip: '2월 말~3월 초 신학기 유학생 대거 입국 — 원룸 인터넷 + 외국인 후불 동시 유치' },
-        { id: 'gh5', name: '전남 영암 대불국가산업단지', type: '산업단지', sido: '전라남도', sigungu: '영암군', addr: '전라남도 영암군 삼호읍 대불산단 일원', estPop: '약 9,400명', topLangs: ['vi', 'th', 'uz', 'en'], lat: 34.7640, lng: 126.4410, tip: '조선업 협력사 외국인 근로자 집중 — 주말 목포·삼호 판매점 다국어 카드 활용' }
+        { id: 'gh_gs1', region: '경수도매', name: '안산 원곡동 다문화특구 · 반월공단', type: '외국인 밀집지', sido: '경기도', sigungu: '안산시 단원구', addr: '경기도 안산시 단원구 원곡동 일원', estPop: '약 38,000명', topLangs: ['zh', 'ru', 'uz', 'vi'], lat: 37.3268, lng: 126.7895, tip: '러시아·우즈벡·중국어 다국어 상담 카드 필수 — 가족 단위 후불 전환율 최상위' },
+        { id: 'gh_gs2', region: '경수도매', name: '화성 발안·향남 산업단지권', type: '산업단지', sido: '경기도', sigungu: '화성시', addr: '경기도 화성시 향남읍 발안리 일원', estPop: '약 21,500명', topLangs: ['vi', 'th', 'zh', 'en'], lat: 37.1318, lng: 126.9210, tip: '선불 알뜰폰 → U+ 외국인 후불 37/55 전환 시 국제전화 무료 혜택 소구' },
+        { id: 'gh_gi1', region: '경인도매', name: '인천 남동국가산단 · 부평 외국인거리', type: '산업단지', sido: '인천광역시', sigungu: '남동구', addr: '인천광역시 남동구 고잔동 · 논현동 일원', estPop: '약 24,000명', topLangs: ['vi', 'uz', 'ru', 'zh'], lat: 37.4065, lng: 126.6982, tip: '남동공단 근로자 주말 구월·부평 상권 방문 집중 — 기숙사 Wi-Fi 결합 추천' },
+        { id: 'gh_gb1', region: '강북도매', name: '파주 LCD·월롱·문발 산업단지권', type: '산업단지', sido: '경기도', sigungu: '파주시', addr: '경기도 파주시 문발동 · 월롱면 일원', estPop: '약 6,800명', topLangs: ['vi', 'th', 'uz', 'zh'], lat: 37.7680, lng: 126.7420, tip: '주말 금촌·운정역 인근 방문 집중 — 후불 55요금제 + 기숙사 Wi-Fi/라우터 결합 추천' },
+        { id: 'gh_gd1', region: '강동도매', name: '건대·천호 중국·동남아 상권 및 유학생권', type: '외국인 밀집지', sido: '서울특별시', sigungu: '강동구', addr: '서울특별시 강동구 천호동 · 광진구 자양동 일원', estPop: '약 19,200명', topLangs: ['zh', 'vi', 'en', 'th'], lat: 37.5398, lng: 127.0715, tip: '유학생·직장인 1인가구 원룸 인터넷 + 외국인 후불 55 결합 전환율 우수' },
+        { id: 'gh_bg1', region: '부산경남', name: '부산 사상공단 · 부경대·경성대 유학생권', type: '대학·공단', sido: '부산광역시', sigungu: '사상구', addr: '부산광역시 사상구 감전동 · 남구 대연동', estPop: '약 14,200명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 35.1510, lng: 128.9850, tip: '2월 말~3월 초 신학기 유학생 대거 입국 — 원룸 인터넷 + 외국인 후불 동시 유치' },
+        { id: 'gh_bg2', region: '부산경남', name: '창원 국가산단 · 김해 동상동 다문화거리', type: '산업단지', sido: '경상남도', sigungu: '창원시 성산구', addr: '경상남도 창원시 성산구 외동 · 김해시 동상동', estPop: '약 18,600명', topLangs: ['vi', 'uz', 'th', 'ru'], lat: 35.2115, lng: 128.6650, tip: '제조업 외국인 근로자 단체 개통 — 주말 창원 상남동 매장 프로모션 집중' },
+        { id: 'gh_dg1', region: '대구', name: '대구 성서산업단지 · 계명대 유학생권', type: '대학·공단', sido: '대구광역시', sigungu: '달서구', addr: '대구광역시 달서구 신당동 · 호산동 일원', estPop: '약 15,800명', topLangs: ['vi', 'uz', 'zh', 'en'], lat: 35.8535, lng: 128.4910, tip: '성서공단 근로자 + 유학생 집중 — 달서 월성 스마트통신 6개국어 카드 활용' },
+        { id: 'gh_cc1', region: '충청', name: '대전 우송대·충남대 유학생 및 청주 오창산단', type: '대학·공단', sido: '대전광역시', sigungu: '동구', addr: '대전광역시 동구 자양동 · 청주시 청원구 오창읍', estPop: '약 16,400명', topLangs: ['vi', 'zh', 'en', 'uz'], lat: 36.3378, lng: 127.4455, tip: '신학기 유학생 입국 시즌 37/55 후불 요금제 + 원룸 Wi-Fi 동시 유치' },
+        { id: 'gh_hn1', region: '호남', name: '광주 월곡동 고려인마을 · 영암 대불산단', type: '산업단지', sido: '광주광역시', sigungu: '광산구', addr: '광주광역시 광산구 월곡동 · 전남 영암군 대불산단', estPop: '약 14,900명', topLangs: ['ru', 'uz', 'vi', 'th'], lat: 35.1665, lng: 126.8120, tip: '러시아·우즈벡어 상담 카드 필수 — 가족 단위 후불 전환 및 IPTV 결합 수요 높음' },
+        { id: 'gh_jj1', region: '제주', name: '제주 연동 바오젠거리 · 서귀포 글로벌교육도시', type: '관광·교육', sido: '제주특별자치도', sigungu: '제주시', addr: '제주특별자치도 제주시 연동 · 서귀포시 대정읍', estPop: '약 12,300명', topLangs: ['zh', 'en', 'vi', 'th'], lat: 33.4865, lng: 126.4905, tip: '중국어·영어 상담 수요 최상위 — 장기 체류자·국제학교 학부모 프리미엄 결합 공략' }
+      ],
+      bizLeads: [
+        { id: 'bz_gs1', region: '경수도매', bizNo: '124-86-51021', name: '(주)세미테크 영통R&D', type: '법인', indCode: 'it', industry: 'IT·반도체', size: '50~99인', addr: '경기도 수원시 영통구 삼성로 168', lat: 37.2552, lng: 127.0585, storeCode: 'DM-21001', channel: '경수도매', marketer: '박현우', tags: ['법인폰 22회선', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-08', logs: [] },
+        { id: 'bz_gs2', region: '경수도매', bizNo: '135-81-44210', name: '(주)동탄메디컬바이오', type: '법인', indCode: 'medical', industry: '바이오·의료', size: '10~49인', addr: '경기도 화성시 동탄첨단산업1로 57', lat: 37.2118, lng: 127.0880, storeCode: 'DM-21002', channel: '경수도매', marketer: '박현우', tags: ['기업전용회선', '지능형CCTV'], fav: false, custom: false, nextDate: '2027-01-12', logs: [] },
+        { id: 'bz_gi1', region: '경인도매', bizNo: '131-86-33910', name: '(주)한성물류 남동센터', type: '법인', indCode: 'logistics', industry: '물류·운송', size: '50~99인', addr: '인천광역시 남동구 남동대로 215', lat: 37.4125, lng: 126.6960, storeCode: 'DM-22001', channel: '경인도매', marketer: '최지훈', tags: ['법인폰 18회선', '기숙사WiFi'], fav: true, custom: false, nextDate: '2027-01-09', logs: [] },
+        { id: 'bz_gi2', region: '경인도매', bizNo: '130-81-88241', name: '부천정밀금형(주)', type: '법인', indCode: 'manufacturing', industry: '제조·공장', size: '10~49인', addr: '경기도 부천시 원미구 춘의로 112', lat: 37.5082, lng: 126.7845, storeCode: 'DM-22002', channel: '경인도매', marketer: '최지훈', tags: ['기업인터넷', '외국인근로자'], fav: false, custom: false, nextDate: '2027-01-15', logs: [] },
+        { id: 'bz_gb1', region: '강북도매', bizNo: '128-86-22419', name: '(주)한빛정밀기계', type: '법인', indCode: 'manufacturing', industry: '제조·공장', size: '10~49인', addr: '경기도 파주시 문발로 210', lat: 37.7165, lng: 126.6920, storeCode: 'DM-10421', channel: '강북도매', marketer: '김도현', tags: ['법인폰 15회선', '1월만료'], fav: true, custom: false, nextDate: '2027-01-06', logs: [] },
+        { id: 'bz_gb2', region: '강북도매', bizNo: '128-81-99104', name: '(주)일산테크노솔루션', type: '법인', indCode: 'it', industry: 'IT·SW', size: '10~49인', addr: '경기도 고양시 일산동구 백석로 72', lat: 37.6442, lng: 126.7875, storeCode: 'DM-10488', channel: '강북도매', marketer: '김도현', tags: ['기업전화', '클라우드CCTV'], fav: false, custom: false, nextDate: '2027-01-14', logs: [] },
+        { id: 'bz_gd1', region: '강동도매', bizNo: '212-86-60412', name: '(주)강동스마트로지스', type: '법인', indCode: 'logistics', industry: '유통·물류', size: '10~49인', addr: '서울특별시 강동구 고덕비즈밸리로 26', lat: 37.5612, lng: 127.1595, storeCode: 'DM-24001', channel: '강동도매', marketer: '윤서연', tags: ['고덕비즈밸리', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-10', logs: [] },
+        { id: 'bz_gd2', region: '강동도매', bizNo: '215-87-30911', name: '미사테크노밸리 (주)넥스트미디어', type: '법인', indCode: 'it', industry: '콘텐츠·IT', size: '10~49인', addr: '경기도 하남시 조정대로 150', lat: 37.5515, lng: 127.1972, storeCode: 'DM-24002', channel: '강동도매', marketer: '윤서연', tags: ['지식산업센터', '기가인터넷'], fav: false, custom: false, nextDate: '2027-01-13', logs: [] },
+        { id: 'bz_bg1', region: '부산경남', bizNo: '605-86-11820', name: '(주)해운마린엔지니어링', type: '법인', indCode: 'manufacturing', industry: '조선·해양', size: '50~99인', addr: '부산광역시 해운대구 센텀중앙로 97', lat: 35.1748, lng: 129.1275, storeCode: 'DM-30219', channel: '부산경남', marketer: '이준호', tags: ['법인폰 25회선', '국제전화'], fav: true, custom: false, nextDate: '2027-01-07', logs: [] },
+        { id: 'bz_bg2', region: '부산경남', bizNo: '609-81-55720', name: '창원오토모티브(주)', type: '법인', indCode: 'manufacturing', industry: '기계·부품', size: '50~99인', addr: '경상남도 창원시 성산구 공단로 103', lat: 35.2098, lng: 128.6590, storeCode: 'DM-30220', channel: '부산경남', marketer: '이준호', tags: ['산단법인', '기업인터넷'], fav: false, custom: false, nextDate: '2027-01-16', logs: [] },
+        { id: 'bz_dg1', region: '대구', bizNo: '502-86-41209', name: '(주)수성메디텍', type: '법인', indCode: 'medical', industry: '의료기기', size: '10~49인', addr: '대구광역시 수성구 알파시티1로 160', lat: 35.8392, lng: 128.6855, storeCode: 'DM-31001', channel: '대구', marketer: '정태민', tags: ['수성알파시티', '법인폰'], fav: true, custom: false, nextDate: '2027-01-11', logs: [] },
+        { id: 'bz_dg2', region: '대구', bizNo: '514-81-77301', name: '성서정밀텍스(주)', type: '법인', indCode: 'manufacturing', industry: '제조·섬유', size: '10~49인', addr: '대구광역시 달서구 성서공단로 217', lat: 35.8412, lng: 128.4965, storeCode: 'DM-31002', channel: '대구', marketer: '정태민', tags: ['성서산단', '외국인단체'], fav: false, custom: false, nextDate: '2027-01-18', logs: [] },
+        { id: 'bz_cc1', region: '충청', bizNo: '314-86-20815', name: '대덕바이오랩(주)', type: '법인', indCode: 'medical', industry: 'R&D·바이오', size: '10~49인', addr: '대전광역시 유성구 테크노2로 187', lat: 36.4255, lng: 127.3920, storeCode: 'DM-41001', channel: '충청', marketer: '한지민', tags: ['대덕연구단지', '전용회선'], fav: true, custom: false, nextDate: '2027-01-08', logs: [] },
+        { id: 'bz_cc2', region: '충청', bizNo: '301-86-66120', name: '(주)청주배터리소재', type: '법인', indCode: 'manufacturing', industry: '2차전지·제조', size: '50~99인', addr: '충청북도 청주시 흥덕구 직지대로 436', lat: 36.6485, lng: 127.4380, storeCode: 'DM-41002', channel: '충청', marketer: '한지민', tags: ['법인폰 20회선', 'CCTV'], fav: false, custom: false, nextDate: '2027-01-17', logs: [] },
+        { id: 'bz_hn1', region: '호남', bizNo: '410-86-33190', name: '(주)광주AI모빌리티', type: '법인', indCode: 'it', industry: 'AI·모빌리티', size: '10~49인', addr: '광주광역시 북구 첨단과기로 123', lat: 35.2285, lng: 126.8432, storeCode: 'DM-51001', channel: '호남', marketer: '오승현', tags: ['첨단지구', '오피스넷'], fav: true, custom: false, nextDate: '2027-01-09', logs: [] },
+        { id: 'bz_hn2', region: '호남', bizNo: '416-81-81204', name: '율촌에코에너지(주)', type: '법인', indCode: 'manufacturing', industry: '에너지·산단', size: '10~49인', addr: '전라남도 순천시 해룡면 율촌산단1로 45', lat: 34.8965, lng: 127.5880, storeCode: 'DM-51002', channel: '호남', marketer: '오승현', tags: ['율촌산단', '기업전화'], fav: false, custom: false, nextDate: '2027-01-19', logs: [] },
+        { id: 'bz_jj1', region: '제주', bizNo: '616-86-51203', name: '(주)탐라에코푸드', type: '법인', indCode: 'retail', industry: '식품·유통', size: '10~49인', addr: '제주특별자치도 제주시 첨단로 213', lat: 33.4508, lng: 126.5705, storeCode: 'DM-61001', channel: '제주', marketer: '강하늘', tags: ['제주첨단단지', '법인폰'], fav: true, custom: false, nextDate: '2027-01-10', logs: [] },
+        { id: 'bz_jj2', region: '제주', bizNo: '616-87-20411', name: '애월 오션스테이 리조트(주)', type: '법인', indCode: 'retail', industry: '숙박·관광', size: '10~49인', addr: '제주특별자치도 서귀포시 중문관광로 72', lat: 33.2495, lng: 126.4125, storeCode: 'DM-61002', channel: '제주', marketer: '강하늘', tags: ['숙박IPTV 24회선', '기가WiFi'], fav: false, custom: false, nextDate: '2027-01-14', logs: [] }
       ],
       agentRuns: [
-        { id: 'ag_localdata', name: '신규 개업 상가 수집 에이전트 (LOCALDATA)', schedule: '매일 06:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 7, desc: '행정안전부 지방행정인허가 데이터에서 전일 신규 영업신고 상가를 자동 수집해 TOWN에 저장합니다.' },
-        { id: 'ag_naver', name: '네이버 블로그 TOP 10 & 지역경쟁력 에이전트', schedule: '매주 월요일 05:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 10, desc: '네이버 검색 Open API로 활동필수 매장 주변 키워드 노출 순위와 블로그 TOP 10을 자동 갱신합니다.' },
-        { id: 'ag_public', name: '법인 · 신축 입주 · 학사일정 현행화 에이전트', schedule: '매월 25일 04:00', status: '준비됨 (2단계 API 연동)', lastRun: '샘플 시뮬레이션 가동중', records: 18, desc: '국민연금 법인(BIZ), 청약홈 신축 입주(TOWN), 나이스(NEIS) 초등 예비소집일(KIDS)을 자동 동기화합니다.' },
-        { id: 'ag_briefing', name: 'AI 매장별 3줄 아침 브리핑 & 서버 유지 에이전트', schedule: '매일 07:30', status: '실시간 규칙 엔진 가동중', lastRun: nowStr(), records: 4, desc: 'Supabase 7일 휴면을 방지하고, 매장 반경별 BIZ·TOWN·KIDS 핵심 기회를 요약합니다.' }
+        { id: 'ag_localdata', name: '신규 개업 상가 수집 에이전트 (LOCALDATA)', schedule: '매일 06:00', status: '정상 가동중 (9권역 연동)', lastRun: nowStr(), records: 18, desc: '행정안전부 지방행정인허가 데이터에서 전일 신규 영업신고 상가를 자동 수집해 TOWN·상권프로에 저장합니다.' },
+        { id: 'ag_naver', name: '네이버 블로그 TOP 10 & 지역경쟁력 에이전트', schedule: '매주 월요일 05:00', status: '정상 가동중 (9권역 연동)', lastRun: nowStr(), records: 18, desc: '네이버 검색 Open API로 활동필수 매장 주변 키워드 노출 순위와 블로그 TOP 10을 자동 갱신합니다.' },
+        { id: 'ag_public', name: '법인 · 신축 입주 · 학사일정 현행화 에이전트', schedule: '매월 25일 04:00', status: '정상 가동중 (9권역 연동)', lastRun: nowStr(), records: 54, desc: '국민연금 법인(BIZ), 청약홈 신축 입주(TOWN·인구주거), 나이스(NEIS) 초등 예비소집일(KIDS)을 자동 동기화합니다.' },
+        { id: 'ag_briefing', name: 'AI 매장별 3줄 아침 브리핑 & 서버 유지 에이전트', schedule: '매일 07:30', status: '실시간 규칙 엔진 가동중', lastRun: nowStr(), records: 18, desc: 'Supabase 7일 휴면을 방지하고, 전국 9개 권역 18개 거점 매장의 BIZ·TOWN·KIDS 핵심 기회를 요약합니다.' }
       ],
       visitLogs: [
-        { id: 'vl_seed1', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '사장님과 인근 신규개업 카페 2곳 동행 방문 약속', createdAt: '2026-12-26 15:10' }
+        { id: 'vl_gs1', storeCode: 'DM-21001', storeName: '수원 영통 스마트존', channel: '경수도매', marketerId: 'mk_gs', marketerName: '박현우', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '영통 자이 센트럴파크 사전점검 공동구매 전단 세팅 완료', createdAt: '2026-12-29 09:10' },
+        { id: 'vl_gi1', storeCode: 'DM-22001', storeName: '인천 구월 모바일센터', channel: '경인도매', marketerId: 'mk_gi', marketerName: '최지훈', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '남동공단 외국인 상담 카드 6개 국어 매장 비치 완료', createdAt: '2026-12-28 16:30' },
+        { id: 'vl_gb1', storeCode: 'DM-10421', storeName: '운정 하이퍼모바일', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '사장님과 인근 신규개업 카페 2곳 동행 방문 완료', createdAt: '2026-12-29 10:15' },
+        { id: 'vl_gd1', storeCode: 'DM-24002', storeName: '하남 미사 스마트샵', channel: '강동도매', marketerId: 'mk_gd', marketerName: '윤서연', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '미사 신축상가 소호 패키지 제안서 4곳 전달', createdAt: '2026-12-28 15:40' },
+        { id: 'vl_bg1', storeCode: 'DM-30219', storeName: '서면 모바일프라자', channel: '부산경남', marketerId: 'mk_bg', marketerName: '이준호', acts: { place: true, karrot: true, kakao: false, field: true }, memo: '전포동 신규 카페 상권 투어 및 키즈폰 팝업 점검', createdAt: '2026-12-29 11:00' },
+        { id: 'vl_dg1', storeCode: 'DM-31001', storeName: '수성 범어 모바일허브', channel: '대구', marketerId: 'mk_dg', marketerName: '정태민', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '수성구 학원가 키즈폰 제휴 미팅 2건 완료', createdAt: '2026-12-28 14:50' },
+        { id: 'vl_cc1', storeCode: 'DM-41001', storeName: '대전 둔산 텔레콤', channel: '충청', marketerId: 'mk_cc', marketerName: '한지민', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '둔산 자이 아이파크 사전점검 프로모션 배너 점검', createdAt: '2026-12-29 09:45' },
+        { id: 'vl_hn1', storeCode: 'DM-51002', storeName: '순천 신대 모바일관', channel: '호남', marketerId: 'mk_hn', marketerName: '오승현', acts: { place: true, karrot: true, kakao: true, field: false }, memo: '신대지구 태권도장·치과 키즈 제휴 안내', createdAt: '2026-12-28 17:20' },
+        { id: 'vl_jj1', storeCode: 'DM-61001', storeName: '제주 연동 하이퍼샵', channel: '제주', marketerId: 'mk_jj', marketerName: '강하늘', acts: { place: true, karrot: true, kakao: true, field: true }, memo: '연동 외국인 밀집 상권 6개국어 테이블 POP 설치', createdAt: '2026-12-29 10:20' }
       ]
     };
   }
@@ -906,6 +1095,7 @@ window.NANGMAN = (() => {
         sohoSpots: parsed.sohoSpots || def.sohoSpots,
         moveInApts: parsed.moveInApts || def.moveInApts,
         globalHubs: parsed.globalHubs || def.globalHubs,
+        bizLeads: parsed.bizLeads || def.bizLeads,
         agentRuns: parsed.agentRuns || def.agentRuns,
         visitLogs: parsed.visitLogs || def.visitLogs
       };
@@ -918,20 +1108,23 @@ window.NANGMAN = (() => {
 
   function normalizeStore(s) {
     const reg = parseRegionFromAddress(s.addr || s.address || '', s.channel || '');
+    const inferredRegion = inferWholesaleRegion({ ...s, sido: s.sido || reg.sido, sigungu: s.sigungu || reg.sigungu });
+    const regMeta = REGIONS_9.find(r => r.key === inferredRegion);
     return {
       code: s.code, name: s.name,
-      channel: s.channel || '수도권 판매점',
-      team: s.team || '전국도매',
-      marketer: s.marketer || '김도현',
+      channel: s.channel || inferredRegion,
+      region: inferredRegion,
+      team: s.team || (regMeta ? regMeta.team : '전국도매'),
+      marketer: s.marketer || (regMeta ? regMeta.marketerName : '김도현'),
       sido: s.sido || reg.sido,
       sigungu: s.sigungu || reg.sigungu,
       dong: s.dong || '',
       addr: s.addr || s.address || '',
-      lat: Number(s.lat) || 37.7135,
-      lng: Number(s.lng) || 126.7520,
+      lat: Number(s.lat) || (regMeta ? regMeta.lat : 37.7135),
+      lng: Number(s.lng) || (regMeta ? regMeta.lng : 126.7520),
       status: s.status || '활성',
       must: s.must !== false,
-            kidsActs: (() => { const a = s.kidsActs || s.kids_acts || s.acts || {}; return { place: !!a.place, karrot: !!a.karrot, kakao: !!(a.kakao ?? a.ucrm), field: !!a.field }; })()
+      kidsActs: (() => { const a = s.kidsActs || s.kids_acts || s.acts || {}; return { place: !!a.place, karrot: !!a.karrot, kakao: !!(a.kakao ?? a.ucrm), field: !!a.field }; })()
     };
   }
 
@@ -1202,8 +1395,14 @@ window.NANGMAN = (() => {
             custom: Boolean(r.is_custom), keyman: r.keyman || null,
             nextDate: r.next_date || '', logs: logsByLead.get(r.id) || []
           }));
-      } else if (localExt.leads && localExt.leads.length > 0) {
-        await Promise.all(localExt.leads.map(l => cloudUpsertBizLead(l))).catch(() => {});
+      } else {
+        const seedLeads = getDB().bizLeads || [];
+        if ((!localExt.leads || localExt.leads.length === 0) && seedLeads.length > 0) {
+          localExt.leads = seedLeads;
+        }
+        if (localExt.leads && localExt.leads.length > 0) {
+          await Promise.all(localExt.leads.map(l => cloudUpsertBizLead(l))).catch(() => {});
+        }
       }
       return { ok: true, ext: localExt };
     } catch (err) {
@@ -1226,11 +1425,10 @@ window.NANGMAN = (() => {
         localKids.stores = storeRows.map(r => {
           const base = mapStoreFromSB(r);
           const prev = existingMap.get(base.code);
+          const regMeta = REGIONS_9.find(rg => rg.key === inferWholesaleRegion(base));
           const regionId = base.channel.includes('대형유통') ? 'r_large'
             : base.channel.includes('집단상가') ? 'r_hub'
-            : base.channel.includes('영남') || ['부산광역시','대구광역시','울산광역시','경상남도','경상북도'].includes(base.sido) ? 'r_youngnam'
-            : ['대전광역시','광주광역시','충청북도','충청남도','전북특별자치도','전라남도','세종특별자치시'].includes(base.sido) ? 'r_chungcheong'
-            : 'r_metro';
+            : (regMeta ? regMeta.kidsRegionId : 'r_metro');
           if (prev) {
             return {
               ...prev, name: base.name, channel: base.channel, team: base.team, marketer: base.marketer,
@@ -1639,26 +1837,47 @@ window.NANGMAN = (() => {
     return { ok: true, user };
   }
 
-  function quickDemoLogin(role) {
+  function quickDemoLogin(role, regionOrId = '') {
     const db = getDB();
+    const targetRegion = (regionOrId && REGIONS_9.some(r => r.key === regionOrId))
+      ? regionOrId
+      : (getActiveRegion() !== '전체' ? getActiveRegion() : '');
     let user = null;
+
     if (role === 'ADMIN') {
       const a = db.staff.find(s => s.role === 'ADMIN') || db.staff[0];
       user = { id: a.id, name: a.name, role: 'ADMIN', title: a.title, channel: a.channel, storeName: a.storeName, appBiz: true, appTown: true, appKids: true };
       saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: a.id, name: a.name } });
       recordRecentAccount({ key: `ADMIN:${a.id}`, role: 'ADMIN', id: a.id, name: a.name, title: a.title, channel: a.channel, storeName: a.storeName });
     } else if (role === 'MARKETER') {
-      const m = db.staff.find(s => s.role === 'MARKETER') || db.staff[1] || db.staff[0];
+      const m = (regionOrId && db.staff.find(s => s.role === 'MARKETER' && (s.id === regionOrId || s.channel === regionOrId)))
+        || (targetRegion && db.staff.find(s => s.role === 'MARKETER' && inferWholesaleRegion(s) === targetRegion))
+        || db.staff.find(s => s.role === 'MARKETER')
+        || db.staff[1] || db.staff[0];
       user = { id: m.id, name: m.name, role: 'MARKETER', title: m.title, channel: m.channel, storeName: m.storeName, appBiz: true, appTown: true, appKids: true };
+      setActiveRegion(inferWholesaleRegion(m));
       saveLoginMemory({ lastTab: 'staff', rememberMe: true, staff: { id: m.id, name: m.name } });
       recordRecentAccount({ key: `MARKETER:${m.id}`, role: 'MARKETER', id: m.id, name: m.name, title: m.title, channel: m.channel, storeName: m.storeName });
     } else {
-      const o = db.owners[0] || { id: 'ow_demo', name: '최민수', dob: '850315', phone: '01012345678', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '수도권 판매점', marketerId: 'mk01', marketerName: '김도현', appBiz: true, appTown: true, appKids: true };
+      const o = (regionOrId && db.owners.find(x => x.id === regionOrId || x.storeCode === regionOrId))
+        || (targetRegion && db.owners.find(x => inferWholesaleRegion(x) === targetRegion))
+        || db.owners[0]
+        || { id: 'ow01', name: '최민수', dob: '850315', phone: '01012345678', storeCode: db.stores[0]?.code || 'DM-10421', storeName: db.stores[0]?.name || '운정 하이퍼모바일', channel: '강북도매', marketerId: 'mk_gb', marketerName: '김도현', appBiz: true, appTown: true, appKids: true };
       user = { id: o.id, name: o.name, role: 'OWNER', storeCode: o.storeCode, storeName: o.storeName, channel: o.channel, marketerId: o.marketerId, marketerName: o.marketerName, appBiz: o.appBiz !== false, appTown: o.appTown !== false, appKids: o.appKids !== false };
+      setActiveRegion(inferWholesaleRegion(o), { syncBaseStore: false });
+      if (o.storeCode) saveBaseStoreCode(o.storeCode);
       saveLoginMemory({ lastTab: 'owner', rememberMe: true, owner: { name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName } });
       recordRecentAccount({ key: `OWNER:${cleanPhone(o.phone || '01012345678')}`, role: 'OWNER', name: o.name, dob: o.dob || '850315', phone: o.phone || '01012345678', storeName: o.storeName, channel: o.channel });
     }
     setSession(user, true);
+    return user;
+  }
+
+  function switchDemoAccount({ role = 'ADMIN', region = '', accountId = '', reload = true } = {}) {
+    if (region) setActiveRegion(region);
+    const user = quickDemoLogin(role, accountId || region);
+    toast(`${user.name} (${roleLabel(user.role)}${user.channel ? ' · ' + user.channel : ''}) 화면으로 전환합니다.`);
+    if (reload) setTimeout(() => window.location.reload(), 180);
     return user;
   }
 
@@ -2195,8 +2414,375 @@ window.NANGMAN = (() => {
     }).catch(() => {});
   }
 
+  /* ========================================================================
+     13. v6.0 9-REGION DASHBOARD AGGREGATOR · LIVE HUB FALLBACK · SUPABASE SEED · DEMO BAR
+     ======================================================================== */
+  function filterByRegion(list, regionKey = '전체') {
+    const arr = Array.isArray(list) ? list : [];
+    if (!regionKey || regionKey === '전체') return arr;
+    return arr.filter(item => inferWholesaleRegion(item) === regionKey);
+  }
+
+  function getRegionDashboardSummary(regionKey = null) {
+    const active = regionKey || getActiveRegion();
+    const db = getDB();
+    const stores = filterByRegion(db.stores, active);
+    const owners = filterByRegion(db.owners, active);
+    const openings = filterByRegion(db.newOpenings, active);
+    const soho = filterByRegion(db.sohoSpots, active);
+    const apts = filterByRegion(db.moveInApts, active);
+    const globals = filterByRegion(db.globalHubs, active);
+    const leads = filterByRegion(db.bizLeads || [], active);
+    const tickets = filterByRegion(db.tickets, active);
+    const visitLogs = filterByRegion(db.visitLogs, active);
+    const marketers = active === '전체'
+      ? (db.staff || []).filter(s => s.role === 'MARKETER')
+      : (db.staff || []).filter(s => s.role === 'MARKETER' && inferWholesaleRegion(s) === active);
+
+    const totalHouseholds = apts.reduce((acc, a) => acc + (Number(a.households) || 0), 0);
+    const activeKidsRate = stores.length
+      ? Math.round((stores.filter(s => s.kidsActs && (s.kidsActs.place || s.kidsActs.karrot)).length / stores.length) * 100)
+      : 0;
+    const latestSync = (db.agentRuns || []).map(a => a.lastRun).filter(Boolean)[0] || cloudState.lastSync || nowStr();
+
+    return {
+      region: active,
+      regionMeta: REGIONS_9.find(r => r.key === active) || null,
+      latestSync,
+      counts: {
+        marketers: marketers.length,
+        stores: stores.length,
+        owners: owners.length,
+        ticketsPending: tickets.filter(t => t.status !== '완료').length,
+        visitLogs: visitLogs.length
+      },
+      segs: {
+        biz: { count: leads.length, label: `핵심 법인 ${leads.length}곳`, sub: leads[0] ? `추천: ${leads[0].name}` : '권역 법인 타깃 탐색', file: 'biz.html' },
+        town: { count: openings.length + apts.length, label: `개업 ${openings.length} · 입주 ${apts.length}`, sub: openings[0] ? `최근: ${openings[0].name}` : '신규 개업·입주 포착', file: 'town.html' },
+        kids: { count: stores.length, label: `활동매장 ${stores.length}곳 (${activeKidsRate}%)`, sub: apts[0] ? `학군: ${apts[0].nearSchool || apts[0].sigungu}` : '초등 학사·제휴 점검', file: 'kids.html' },
+        global: { count: globals.length, label: `외국인 거점 ${globals.length}곳`, sub: globals[0] ? `${globals[0].name} (${globals[0].estPop})` : '6개 국어 상담 카드', file: 'hub-global.html' },
+        lifeTown: { count: totalHouseholds, label: `27년 입주 ${totalHouseholds.toLocaleString()}세대`, sub: apts[0] ? `${apts[0].name} (${apts[0].moveMonth})` : '인구·주거 수요 분석', file: 'hub-life-town.html' },
+        marketPro: { count: openings.length + soho.length, label: `상권 타깃 ${openings.length + soho.length}곳`, sub: soho[0] ? `유망: ${soho[0].name}` : '신규 인허가·소호 분석', file: 'hub-market-pro.html' }
+      },
+      marketers, stores, owners, openings, soho, apts, globals, leads, tickets, visitLogs
+    };
+  }
+
+  async function fetchHubLiveData(hubKey = 'global', { region = null, timeoutMs = 4500 } = {}) {
+    const active = region || getActiveRegion();
+    const tableMap = {
+      global: ['global_hubs', 'stores'],
+      lifeTown: ['move_in_apts', 'stores'],
+      marketPro: ['new_openings', 'stores'],
+      biz: ['biz_leads', 'stores'],
+      town: ['new_openings', 'move_in_apts', 'stores'],
+      kids: ['stores', 'portal_news']
+    };
+    const tables = tableMap[hubKey] || ['stores'];
+    let source = 'fallback';
+    const liveRows = {};
+
+    try {
+      const ctrlPromise = Promise.all(
+        tables.map(async tb => {
+          const rows = await sb.select(tb, 'select=*&limit=200');
+          liveRows[tb] = rows;
+        })
+      );
+      await Promise.race([
+        ctrlPromise,
+        new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase 응답 지연(폴백 전환)')), timeoutMs))
+      ]);
+      source = 'supabase';
+    } catch {
+      source = 'fallback';
+    }
+
+    const summary = getRegionDashboardSummary(active);
+    return {
+      ok: true,
+      hubKey,
+      region: active,
+      source,
+      syncedAt: nowStr(),
+      liveRows,
+      summary,
+      fallback: {
+        stores: summary.stores,
+        globalHubs: summary.globals,
+        moveInApts: summary.apts,
+        newOpenings: summary.openings,
+        sohoSpots: summary.soho,
+        bizLeads: summary.leads
+      }
+    };
+  }
+
+  function resetLocalToNineRegions() {
+    const seed = createDefaultPortalDB();
+    saveDB(seed);
+    setActiveRegion('전체', { syncBaseStore: false });
+    toast('로컬 데이터를 9개 권역(마케터 9명 · 매장/사장님 18곳) 기본 샘플로 초기화했습니다.');
+    return seed;
+  }
+
+  async function cloudSeedNineRegionsToSupabase(options = {}) {
+    const seed = createDefaultPortalDB();
+    saveDB(seed);
+    if (!options.silent) toast('Supabase에 전국 9개 권역 샘플 데이터를 일괄 적재하는 중입니다...');
+
+    const results = {};
+    const runStep = async (label, fn) => {
+      try {
+        await fn();
+        results[label] = 'OK';
+      } catch (err) {
+        results[label] = `SKIP (${err.message || '오류'})`;
+      }
+    };
+
+    await runStep('staff', () => cloudUpsertStaff(seed.staff));
+    await runStep('stores', () => cloudUpsertStores(seed.stores));
+    await runStep('owners', () => cloudUpsertOwners(seed.owners));
+    await runStep('new_openings', () => cloudUpsertNewOpenings(seed.newOpenings));
+    await runStep('move_in_apts', () => cloudUpsertMoveInApts(seed.moveInApts));
+    await runStep('global_hubs', () => sb.upsert('global_hubs', seed.globalHubs.map(g => ({
+      id: g.id, name: g.name, hub_type: g.type || '외국인 밀집지',
+      sido: g.sido, sigungu: g.sigungu, address: g.addr || '',
+      est_pop: g.estPop || '', top_langs: g.topLangs || ['vi', 'zh', 'en'],
+      lat: Number(g.lat) || 37.5665, lng: Number(g.lng) || 126.9780, tip: g.tip || ''
+    })), 'id'));
+    await runStep('biz_leads', () => sb.upsert('biz_leads', seed.bizLeads.map(l => ({
+      id: l.id, biz_no: l.bizNo || '', name: l.name, biz_type: l.type || '법인',
+      ind_code: l.indCode || 'manufacturing', industry: l.industry || '제조·공장',
+      emp_size: l.size || '10~49인', address: l.addr || '',
+      lat: Number(l.lat) || 37.5665, lng: Number(l.lng) || 126.9780,
+      store_code: l.storeCode || '', channel: l.channel || '', marketer: l.marketer || '',
+      tags: l.tags || [], is_fav: Boolean(l.fav), is_custom: false, next_date: l.nextDate || ''
+    })), 'id'));
+    await runStep('support_tickets', () => sb.upsert('support_tickets', seed.tickets.map(t => ({
+      id: t.id, owner_id: t.ownerId, owner_name: t.ownerName, store_name: t.storeName,
+      channel: t.channel, marketer_id: t.marketerId, marketer_name: t.marketerName,
+      biz_name: t.bizName, req_type: t.type, note: t.note, status: t.status || '접수'
+    })), 'id'));
+    await runStep('portal_news', () => sb.upsert('portal_news', seed.news.map(n => ({
+      id: n.id, app_scope: n.appScope || 'ALL', category: n.category || '공지',
+      title: n.title, body: n.body, read_by: n.readBy || []
+    })), 'id'));
+    await runStep('owner_requests', () => sb.upsert('owner_requests', seed.ownerRequests.map(r => ({
+      id: r.id, name: r.name, dob: r.dob, phone: r.phone,
+      store_code: r.storeCode, store_name: r.storeName, channel: r.channel,
+      marketer_id: r.marketerId, marketer_name: r.marketerName, status: r.status || '대기'
+    })), 'id'));
+    await runStep('visit_logs', () => sb.upsert('visit_logs', seed.visitLogs.map(v => ({
+      id: v.id, store_code: v.storeCode, store_name: v.storeName, channel: v.channel || '',
+      marketer_id: v.marketerId || '', marketer_name: v.marketerName || '',
+      acts: v.acts || {}, memo: v.memo || ''
+    })), 'id'));
+    await runStep('agent_runs', () => sb.upsert('agent_runs', seed.agentRuns.map(a => ({
+      id: a.id, name: a.name, schedule: a.schedule, status: a.status,
+      last_run: a.lastRun || nowStr(), records: Number(a.records) || 0,
+      description: a.desc || '', updated_at: new Date().toISOString()
+    })), 'id'));
+
+    const okCount = Object.values(results).filter(v => v === 'OK').length;
+    const totalCount = Object.keys(results).length;
+    if (!options.silent) {
+      toast(`9개 권역 Supabase 적재 완료 (${okCount}/${totalCount} 테이블 성공)`);
+    }
+    return { ok: okCount > 0, okCount, totalCount, results };
+  }
+
+  /* Collapsible Floating 9-Region + 1-Click Account Demo Switcher Bar */
+  const DEMO_BAR_CSS = `
+    #nmDemoFab {
+      position: fixed; right: 16px; bottom: 18px; z-index: 9960;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(147,197,253,0.45);
+      background: linear-gradient(135deg, #0B1736 0%, #1D4ED8 100%); color: #fff;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(11,23,54,0.34);
+      font-family: inherit; transition: transform .18s ease, box-shadow .18s ease;
+    }
+    #nmDemoFab:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(29,78,216,0.42); }
+    #nmDemoFab .nm-dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,0.28); }
+    #nmDemoDrawer {
+      position: fixed; right: 16px; bottom: 68px; z-index: 9961;
+      width: min(420px, calc(100vw - 24px)); max-height: 78vh; overflow-y: auto;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(14px);
+      border: 1px solid #CBD5E1; border-radius: 20px; padding: 15px;
+      box-shadow: 0 22px 54px rgba(11,23,54,0.28); color: #0F172A; font-family: inherit;
+      display: none;
+    }
+    #nmDemoDrawer.is-open { display: block; }
+    #nmDemoDrawer .nmd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #E2E8F0; }
+    #nmDemoDrawer .nmd-title { font-size: 13.5px; font-weight: 900; color: #0B1736; }
+    #nmDemoDrawer .nmd-close { border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-weight: 800; }
+    #nmDemoDrawer .nmd-sec { margin-bottom: 12px; }
+    #nmDemoDrawer .nmd-lbl { font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    #nmDemoDrawer .nmd-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    #nmDemoDrawer .nmd-chip {
+      border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E293B;
+      padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    #nmDemoDrawer .nmd-chip:hover { border-color: #2563EB; color: #1D4ED8; background: #EFF6FF; }
+    #nmDemoDrawer .nmd-chip.is-on { background: #1D4ED8; color: #fff; border-color: #1D4ED8; }
+    #nmDemoDrawer .nmd-acc {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 11px; border: 1px solid #E2E8F0; background: #F8FAFC;
+      margin-bottom: 6px; cursor: pointer; width: 100%; text-align: left; font-family: inherit;
+    }
+    #nmDemoDrawer .nmd-acc:hover { border-color: #3B82F6; background: #EFF6FF; }
+    #nmDemoDrawer .nmd-acc.is-cur { border-color: #059669; background: #ECFDF5; }
+    #nmDemoDrawer .nmd-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: #E2E8F0; color: #334155; }
+    #nmDemoDrawer .nmd-badge.admin { background: #DBEAFE; color: #1E40AF; }
+    #nmDemoDrawer .nmd-badge.mk { background: #E0E7FF; color: #3730A3; }
+    #nmDemoDrawer .nmd-badge.ow { background: #D1FAE5; color: #065F46; }
+    #nmDemoDrawer .nmd-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    #nmDemoDrawer .nmd-kpi > div { background: #F1F5F9; border-radius: 10px; padding: 7px 8px; text-align: center; }
+    #nmDemoDrawer .nmd-kpi small { display: block; font-size: 10px; color: #64748B; font-weight: 700; }
+    #nmDemoDrawer .nmd-kpi strong { font-size: 13px; color: #0B1736; font-weight: 900; }
+    #nmDemoDrawer .nmd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    #nmDemoDrawer .nmd-btn {
+      border: 1px solid #CBD5E1; background: #fff; color: #0F172A; padding: 8px 10px;
+      border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    #nmDemoDrawer .nmd-btn.primary { background: #0B1736; color: #fff; border-color: #0B1736; }
+    @media print { #nmDemoFab, #nmDemoDrawer { display: none !important; } }
+  `;
+
+  function renderDemoDrawerInner() {
+    const drawer = document.getElementById('nmDemoDrawer');
+    if (!drawer) return;
+    const activeRegion = getActiveRegion();
+    const user = getSession();
+    const db = getDB();
+    const summary = getRegionDashboardSummary(activeRegion);
+    const focusRegion = activeRegion === '전체' ? '강북도매' : activeRegion;
+    const mk = (db.staff || []).find(s => s.role === 'MARKETER' && inferWholesaleRegion(s) === focusRegion);
+    const owners = (db.owners || []).filter(o => inferWholesaleRegion(o) === focusRegion);
+    const curFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+    drawer.innerHTML = `
+      <div class="nmd-head">
+        <div>
+          <div class="nmd-title">낭만도매 AX 시연 전환기 (v6.0 · 9대 권역)</div>
+          <div style="font-size:11px; color:#64748B;">현재: <strong>${user ? `${user.name} (${roleLabel(user.role)})` : '미로그인'}</strong> · 권역: <strong>${activeRegion}</strong></div>
+        </div>
+        <button type="button" class="nmd-close" onclick="NANGMAN.toggleDemoBar(false)">✕</button>
+      </div>
+
+      <div class="nmd-kpi">
+        <div><small>매장/사장님</small><strong>${summary.counts.stores}곳</strong></div>
+        <div><small>신규개업·소호</small><strong>${summary.segs.marketPro.count}건</strong></div>
+        <div><small>27년 입주</small><strong>${summary.apts.length}단지</strong></div>
+      </div>
+
+      <div class="nmd-sec">
+        <div class="nmd-lbl"><span>1. 전국 9대 도매 권역 필터 (클릭 시 기준매장·데이터 즉시 전환)</span></div>
+        <div class="nmd-grid">
+          <button type="button" class="nmd-chip ${activeRegion === '전체' ? 'is-on' : ''}" onclick="NANGMAN.selectDemoRegion('전체')">전체 (9권역)</button>
+          ${REGIONS_9.map(r => `
+            <button type="button" class="nmd-chip ${activeRegion === r.key ? 'is-on' : ''}" onclick="NANGMAN.selectDemoRegion('${r.key}')">${r.key}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="nmd-sec">
+        <div class="nmd-lbl"><span>2. 1클릭 계정 체험 전환 (${focusRegion} 기준)</span></div>
+        <button type="button" class="nmd-acc ${user?.role === 'ADMIN' ? 'is-cur' : ''}" onclick="NANGMAN.switchDemoAccount({role:'ADMIN', region:'${activeRegion}'})">
+          <div><strong style="font-size:12.5px;">정기선</strong> <span style="font-size:11px; color:#64748B;">전국 총괄 CM (전체 관제)</span></div>
+          <span class="nmd-badge admin">총괄</span>
+        </button>
+        ${mk ? `
+          <button type="button" class="nmd-acc ${user?.id === mk.id ? 'is-cur' : ''}" onclick="NANGMAN.switchDemoAccount({role:'MARKETER', region:'${focusRegion}', accountId:'${mk.id}'})">
+            <div><strong style="font-size:12.5px;">${mk.name}</strong> <span style="font-size:11px; color:#64748B;">${mk.channel} 마케터 · ${mk.storeName}</span></div>
+            <span class="nmd-badge mk">마케터</span>
+          </button>
+        ` : ''}
+        ${owners.map((o, i) => `
+          <button type="button" class="nmd-acc ${user?.id === o.id ? 'is-cur' : ''}" onclick="NANGMAN.switchDemoAccount({role:'OWNER', region:'${focusRegion}', accountId:'${o.id}'})">
+            <div><strong style="font-size:12.5px;">${o.name} 사장님</strong> <span style="font-size:11px; color:#64748B;">${o.storeName} (${o.channel})</span></div>
+            <span class="nmd-badge ow">사장님 ${i + 1}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="nmd-sec">
+        <div class="nmd-lbl"><span>3. 메인 허브 & 6대 SEG 바로 이동</span></div>
+        <div class="nmd-grid">
+          ${HUB_SEGS.map(s => `
+            <button type="button" class="nmd-chip ${curFile === s.file ? 'is-on' : ''}" onclick="window.location.href='./${s.file}'">${s.short} · ${s.name.split(' ')[0]}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="nmd-actions">
+        <button type="button" class="nmd-btn primary" onclick="NANGMAN.runDemoSupabaseSeed()">Supabase 9권역 일괄적재</button>
+        <button type="button" class="nmd-btn" onclick="NANGMAN.resetLocalToNineRegions(); setTimeout(()=>window.location.reload(),250);">로컬 샘플 초기화</button>
+      </div>
+    `;
+  }
+
+  function selectDemoRegion(regionKey) {
+    setActiveRegion(regionKey, { syncBaseStore: true });
+    renderDemoDrawerInner();
+    const fabLabel = document.getElementById('nmDemoFabLabel');
+    if (fabLabel) fabLabel.textContent = `시연 · ${regionKey}`;
+    toast(`${regionKey === '전체' ? '전국 9대 권역 전체' : regionKey} 기준으로 전환합니다.`);
+    setTimeout(() => window.location.reload(), 180);
+  }
+
+  async function runDemoSupabaseSeed() {
+    if (!confirm('전국 9개 권역 샘플(마케터 9명 · 매장/사장님 18곳 · 상권/입주/법인/글로벌)을 Supabase에 일괄 적재할까요?\n\n※ PC·모바일 어디서 보고해도 동일한 9개 권역 화면이 표시됩니다.')) return;
+    await cloudSeedNineRegionsToSupabase();
+    renderDemoDrawerInner();
+  }
+
+  function toggleDemoBar(forceState) {
+    const drawer = document.getElementById('nmDemoDrawer');
+    if (!drawer) return;
+    const next = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('is-open');
+    drawer.classList.toggle('is-open', next);
+    localStorage.setItem(CONFIG.DEMO_BAR_KEY, next ? '1' : '0');
+    if (next) renderDemoDrawerInner();
+  }
+
+  function mountDemoSwitcherBar() {
+    if (typeof document === 'undefined') return;
+    if (!getSettings().showDemoLogin) return;
+    if (!document.getElementById('nmDemoBarCSS')) {
+      const st = document.createElement('style');
+      st.id = 'nmDemoBarCSS';
+      st.textContent = DEMO_BAR_CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+    const mount = () => {
+      if (!document.body || document.getElementById('nmDemoFab')) return;
+      const activeRegion = getActiveRegion();
+      const fab = document.createElement('button');
+      fab.id = 'nmDemoFab';
+      fab.type = 'button';
+      fab.innerHTML = `<span class="nm-dot"></span><span id="nmDemoFabLabel">시연 · ${activeRegion}</span>`;
+      fab.onclick = () => toggleDemoBar();
+
+      const drawer = document.createElement('div');
+      drawer.id = 'nmDemoDrawer';
+
+      document.body.appendChild(drawer);
+      document.body.appendChild(fab);
+    };
+    if (document.body) mount();
+    else document.addEventListener('DOMContentLoaded', mount, { once: true });
+  }
+  mountDemoSwitcherBar();
+
   return {
-    CONFIG, OPS_LINKS, GLOBAL_PACK, GLOBAL_PHRASES_30, sb,
+    CONFIG, REGIONS_9, HUB_SEGS, OPS_LINKS, GLOBAL_PACK, GLOBAL_PHRASES_30, sb,
+    inferWholesaleRegion, getActiveRegion, setActiveRegion, filterByRegion,
+    getRegionDashboardSummary, fetchHubLiveData,
+    resetLocalToNineRegions, cloudSeedNineRegionsToSupabase,
+    switchDemoAccount, selectDemoRegion, runDemoSupabaseSeed, toggleDemoBar, mountDemoSwitcherBar,
     getCloudState: () => ({ ...cloudState }),
     getSettings, saveSettings, resolveBaseStore, saveBaseStoreCode,
     parseRegionFromAddress, normalizeStore, calcDist, daysUntil,
