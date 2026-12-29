@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v6.0 — 인구 · 주거 타깃 데이터 허브 (LIFE)</title>
+  <title>낭만도매 AX v6.1 — 인구 · 주거 타깃 데이터 허브 (LIFE)</title>
   <meta name="theme-color" content="#15803D" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -1059,6 +1059,24 @@
       margin-bottom: 12px;
     }
 
+  
+    /* ================= v6.1 CLEAN LIVE PILL ================= */
+    .nm-live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; border: 1px solid #A7F3D0;
+      background: #ECFDF5; color: #047857; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .nm-live-pill:hover { background: #D1FAE5; }
+    .nm-live-pill.is-off { border-color: #FDE68A; background: #FFFBEB; color: #B45309; }
+    .nm-live-pill.is-checking { border-color: #BAE6FD; background: #F0F9FF; color: #0369A1; }
+    .nm-live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.22); flex-shrink: 0;
+    }
+    .nm-live-pill.is-off .nm-live-dot { background: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.22); }
+    .nm-live-pill.is-checking .nm-live-dot { background: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,0.22); }
+
   </style>
 </head>
 <body class="theme-life">
@@ -1113,7 +1131,7 @@
       <header class="nm-topbar">
         <div class="nm-topbar-left">
           <h1 id="topbarTitle">🏡 인구 · 주거 타깃 데이터 허브</h1>
-          <span class="dh-api-pill"><span class="dh-api-dot"></span> 공공 API 연동 대기 (샘플)</span>
+          <button type="button" id="nmLivePill" class="nm-live-pill is-checking" onclick="refreshHubLive(true)" title="실시간 동기화 상태 (클릭 시 새로고침)"><span class="nm-live-dot"></span><span>연결중</span></button>
         </div>
         <div class="nm-topbar-right">
             <div class="nm-lang-switch" role="group" aria-label="Language"><button type="button" class="nm-lang-btn is-active" data-lang="ko" onclick="setUiLang('ko')">한</button><button type="button" class="nm-lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button><button type="button" class="nm-lang-btn" data-lang="zh" onclick="setUiLang('zh')">中文</button></div>
@@ -1576,13 +1594,38 @@
     };
 
     function getActiveHubRegion() {
+      const base = getCurrentBaseStore();
+      if (CUR_USER && CUR_USER.role === 'OWNER') {
+        return (window.NANGMAN && NANGMAN.inferWholesaleRegion) ? NANGMAN.inferWholesaleRegion(base) : (base.channel || '강북도매');
+      }
+      if (CUR_USER && CUR_USER.role === 'MARKETER') {
+        return (window.NANGMAN && NANGMAN.inferWholesaleRegion) ? NANGMAN.inferWholesaleRegion(CUR_USER) : (CUR_USER.channel || '강북도매');
+      }
       if (window.NANGMAN && NANGMAN.getActiveRegion) return NANGMAN.getActiveRegion();
       return LIVE_STATE.region || '전체';
     }
 
+    function getActiveHubRadius() {
+      if (window.NANGMAN && NANGMAN.getActiveRadius) return NANGMAN.getActiveRadius(CUR_USER);
+      return (CUR_USER && CUR_USER.role === 'OWNER') ? 5000 : 0;
+    }
+
+    function fmtDist(m) {
+      if (window.NANGMAN && NANGMAN.formatDist) return NANGMAN.formatDist(m);
+      if (m == null || !Number.isFinite(Number(m))) return '-';
+      return m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`;
+    }
+
     function selectHubRegion(regionKey) {
+      if (CUR_USER && CUR_USER.role === 'OWNER') {
+        if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast('판매점 사장님은 본인 매장 주소 기준으로 고정 조회됩니다.');
+        return;
+      }
       if (window.NANGMAN && NANGMAN.setActiveRegion) {
         NANGMAN.setActiveRegion(regionKey, { syncBaseStore: true });
+      }
+      if (window.NANGMAN && NANGMAN.setActiveRadius) {
+        NANGMAN.setActiveRadius(0);
       }
       LIVE_STATE.region = regionKey;
       if (window.NANGMAN && NANGMAN.getDB) {
@@ -1598,47 +1641,154 @@
       updateBaseStoreDisplay();
       renderPage();
       if (window.NANGMAN && NANGMAN.toast) {
-        NANGMAN.toast(regionKey === '전체' ? '전국 9대 도매 권역 전체 보기로 전환했습니다.' : `[${regionKey}] 권역 실시간 데이터로 전환했습니다.`);
+        NANGMAN.toast(regionKey === '전체' ? '전국 9대 도매 권역 전체 보기로 전환했습니다.' : `[${regionKey}] 권역 전체 데이터로 전환했습니다.`);
       }
     }
 
-    function buildRegionFilterBarHTML(accentColor) {
-      const active = getActiveHubRegion();
+    function selectHubStoreDrill(storeCode) {
+      if (!window.NANGMAN || !NANGMAN.getDB) return;
+      const db = NANGMAN.getDB();
+      const st = (db.stores || []).find(s => s.code === storeCode);
+      if (!st) return;
+      const reg = NANGMAN.inferWholesaleRegion(st);
+      BASE_STORE_CODE = st.code;
+      if (NANGMAN.saveBaseStoreCode) NANGMAN.saveBaseStoreCode(st.code);
+      if (NANGMAN.setActiveRegion) NANGMAN.setActiveRegion(reg, { syncBaseStore: false });
+      const curR = getActiveHubRadius();
+      if (curR === 0 && NANGMAN.setActiveRadius) NANGMAN.setActiveRadius(5000);
+      LIVE_STATE.region = reg;
+      updateBaseStoreDisplay();
+      renderPage();
+      if (NANGMAN.toast) NANGMAN.toast(`[${st.name}] 매장 주소 기준 (반경 ${fmtDist(getActiveHubRadius())})으로 전환했습니다.`);
+    }
+
+    function selectHubRadius(meters) {
+      if (window.NANGMAN && NANGMAN.setActiveRadius) {
+        NANGMAN.setActiveRadius(Number(meters));
+      }
+      renderPage();
+      if (window.NANGMAN && NANGMAN.toast) {
+        const base = getCurrentBaseStore();
+        NANGMAN.toast(Number(meters) > 0
+          ? `[${base.name}] 주소 기준 반경 ${fmtDist(meters)} 이내 데이터로 정렬했습니다.`
+          : `[${getActiveHubRegion()}] 권역 전체 보기(기준매장 가까운 순)로 전환했습니다.`);
+      }
+    }
+
+    function buildStoreAndRegionBarHTML(accentColor, fallbackNotice = '') {
+      const base = getCurrentBaseStore();
+      const activeReg = getActiveHubRegion();
+      const activeRadius = getActiveHubRadius();
+      const role = CUR_USER ? CUR_USER.role : 'ADMIN';
       const regions = (window.NANGMAN && NANGMAN.REGIONS_9) ? NANGMAN.REGIONS_9 : [];
-      const srcBadge = LIVE_STATE.source === 'supabase'
-        ? `<span class="badge badge-emerald" style="font-size:11px;">● Supabase 실시간 연동 · ${LIVE_STATE.syncedAt || ''}</span>`
-        : LIVE_STATE.source === 'checking'
-          ? `<span class="badge badge-blue" style="font-size:11px;">◌ Supabase 실시간 조회중...</span>`
-          : `<span class="badge badge-amber" style="font-size:11px;">● 로컬 폴백 모드 · ${LIVE_STATE.syncedAt || ''}</span>`;
+      const db = (window.NANGMAN && NANGMAN.getDB) ? NANGMAN.getDB() : { stores: [] };
+      const allStores = (db.stores || []).map(s => NANGMAN.normalizeStore(s));
+      const regStores = activeReg === '전체'
+        ? allStores
+        : allStores.filter(s => NANGMAN.inferWholesaleRegion(s) === activeReg);
+
+      const radiusOpts = [
+        { val: 1000, label: '반경 1km' },
+        { val: 3000, label: '반경 3km' },
+        { val: 5000, label: '반경 5km' },
+        { val: 10000, label: '반경 10km' },
+        { val: 0, label: activeReg === '전체' ? '전국 전체' : `${activeReg} 전체` }
+      ];
+
+      const radiusRow = `
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px dashed #E2E8F0; margin-top:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:11.5px; font-weight:800; color:#0B1736;">🎯 기준 매장 주소:</span>
+            <span class="badge badge-blue" style="font-size:11.5px;">🏬 ${base.name}</span>
+            <span style="font-size:11.5px; color:var(--muted);">${base.addr || `${base.sido} ${base.sigungu}`}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:800; color:#475569;">거리 반경:</span>
+            ${radiusOpts.map(o => `
+              <button type="button" class="btn btn-xs ${activeRadius === o.val ? 'btn-primary' : 'btn-outline'}" style="${activeRadius === o.val ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubRadius(${o.val})">${o.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const fallbackBanner = fallbackNotice
+        ? `<div style="margin-top:8px; padding:7px 11px; border-radius:10px; background:#FFFBEB; border:1px solid #FDE68A; font-size:11.5px; color:#92400E; font-weight:700;">ℹ️ ${fallbackNotice}</div>`
+        : '';
+
+      // 1) 판매점 사장님(OWNER): 내 매장 주소 + 반경 필터 전용 (타 권역 숨김)
+      if (role === 'OWNER') {
+        return `
+          <div class="panel" style="margin-bottom:14px; border:1.5px solid ${accentColor}; background:#FFFFFF;">
+            <div class="panel-body" style="padding:12px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:13px; color:#0B1736;">🏬 내 매장 주소 기반 주변 레이더 (${activeReg})</strong>
+                  <span class="badge badge-slate" style="font-size:11px;">사장님 전용 · 내 매장 GPS 고정</span>
+                </div>
+              </div>
+              ${radiusRow}
+              ${fallbackBanner}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2) 채널 마케터(MARKETER): 본인 담당 권역의 판매점 선택 칩 + 반경 필터
+      if (role === 'MARKETER') {
+        return `
+          <div class="panel" style="margin-bottom:14px; border:1px solid #CBD5E1; background:#FFFFFF;">
+            <div class="panel-body" style="padding:12px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:12.5px; color:#0B1736;">🧭 담당 권역 [${activeReg}] 판매점별 전환</strong>
+                  <span style="font-size:11.5px; color:var(--muted);">판매점을 누르면 해당 사장님 매장 주소 기준으로 즉시 바뀝니다.</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${regStores.map(st => `
+                  <button type="button" class="btn btn-xs ${st.code === base.code ? 'btn-primary' : 'btn-outline'}" style="${st.code === base.code ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubStoreDrill('${st.code}')">🏬 ${st.name} (${st.sigungu})</button>
+                `).join('')}
+              </div>
+              ${radiusRow}
+              ${fallbackBanner}
+            </div>
+          </div>
+        `;
+      }
+
+      // 3) 총괄 관리자(ADMIN): 9개 도매 권역 필터 + 해당 권역 판매점 드릴다운 + 반경 필터
       const mkInfo = (() => {
-        if (active === '전체') return '전국 9대 권역 마케터 9명 · 거점 매장 18곳 통합';
-        const rm = regions.find(r => r.key === active);
-        const db = (window.NANGMAN && NANGMAN.getDB) ? NANGMAN.getDB() : { stores: [] };
-        const rStores = (db.stores || []).filter(s => NANGMAN.inferWholesaleRegion(s) === active);
-        return rm
-          ? `${rm.cities} · 담당 마케터 ${rm.marketerName} · 거점 매장 ${rStores.map(s => s.name).join(', ') || '-'}`
-          : active;
+        if (activeReg === '전체') return '전국 9대 도매 권역 · 마케터 9명 · 거점 판매점 18곳 통합 관제';
+        const rm = regions.find(r => r.key === activeReg);
+        return rm ? `${rm.cities} · 담당 마케터 ${rm.marketerName} · 소속 판매점 ${regStores.length}곳` : activeReg;
       })();
 
       return `
         <div class="panel" style="margin-bottom:14px; border:1px solid #CBD5E1; background:#FFFFFF;">
           <div class="panel-body" style="padding:12px 14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:12.5px; color:#0B1736;">📍 전국 9대 도매 권역 필터</strong>
+                <strong style="font-size:12.5px; color:#0B1736;">📍 전국 9대 도매 권역 &amp; 판매점 드릴다운</strong>
                 <span style="font-size:11.5px; color:var(--muted);">${mkInfo}</span>
               </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                ${srcBadge}
-                <button type="button" class="btn btn-outline btn-xs" onclick="refreshHubLive(true)">↻ DB 새로고침</button>
-              </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button type="button" class="btn btn-xs ${active === '전체' ? 'btn-primary' : 'btn-outline'}" style="${active === '전체' ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubRegion('전체')">전체 (9권역)</button>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
+              <button type="button" class="btn btn-xs ${activeReg === '전체' ? 'btn-primary' : 'btn-outline'}" style="${activeReg === '전체' ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubRegion('전체')">전체 (9권역)</button>
               ${regions.map(r => `
-                <button type="button" class="btn btn-xs ${active === r.key ? 'btn-primary' : 'btn-outline'}" style="${active === r.key ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubRegion('${r.key}')">${r.key}</button>
+                <button type="button" class="btn btn-xs ${activeReg === r.key ? 'btn-primary' : 'btn-outline'}" style="${activeReg === r.key ? `background:${accentColor}; border-color:${accentColor};` : ''}" onclick="selectHubRegion('${r.key}')">${r.key}</button>
               `).join('')}
             </div>
+            ${activeReg !== '전체' && regStores.length > 0 ? `
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:7px 10px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0;">
+                <span style="font-size:11px; font-weight:800; color:#475569;">판매점 시점 보기:</span>
+                ${regStores.map(st => `
+                  <button type="button" class="btn btn-xs ${st.code === base.code && activeRadius > 0 ? 'btn-primary' : 'btn-outline'}" style="${st.code === base.code && activeRadius > 0 ? `background:#0B1736; border-color:#0B1736;` : ''}" onclick="selectHubStoreDrill('${st.code}')">🏬 ${st.name}</button>
+                `).join('')}
+                <span style="font-size:11px; color:var(--muted); margin-left:auto;">※ 매장 클릭 시 해당 사장님 주소 반경(5km) 화면으로 전환</span>
+              </div>
+            ` : ''}
+            ${radiusRow}
+            ${fallbackBanner}
           </div>
         </div>
       `;
@@ -1657,52 +1807,53 @@
 
     const SAMPLE_LIFE = {
       senior: [
-        { region: '경수도매', area: '수원 매탄2동 제6통', pop: 1420, rate: 31.8, hub: '영통 노인복지관·매탄시장', action: '효도폰 체험 + 가족결합 배너', lat: 37.2610, lng: 127.0495 },
-        { region: '경수도매', area: '화성 병점1동 제3통', pop: 980,  rate: 28.4, hub: '병점 전통시장·경로당', action: '무료 필름교체 + 스팸차단 세팅', lat: 37.2065, lng: 127.0332 },
-        { region: '경인도매', area: '인천 구월3동 제8통', pop: 1510, rate: 34.2, hub: '모래내시장·남동복지관', action: '장날 이동부스 + 요금 다이어트', lat: 37.4545, lng: 126.7195 },
-        { region: '경인도매', area: '부천 심곡본동 제4통', pop: 1180, rate: 32.1, hub: '부천자유시장·보건소', action: '큰글씨 시니어 요금제 집중 전단', lat: 37.4845, lng: 126.7825 },
-        { region: '강북도매', area: '파주 금촌1동 제4통', pop: 1120, rate: 36.4, hub: '금촌 전통시장·노인복지관', action: '장날 이동부스 + 무료 필름교체', lat: 37.7599, lng: 126.7745 },
-        { region: '강북도매', area: '고양 일산2동 제11통', pop: 1340, rate: 29.8, hub: '일산시장·보건소', action: '요금 다이어트 컨설팅 배너', lat: 37.6845, lng: 126.7712 },
-        { region: '강동도매', area: '강동 천호2동 제5통', pop: 1460, rate: 31.5, hub: '천호시장·강동노인복지관', action: 'IPTV + 효도폰 주말 결합 상담', lat: 37.5435, lng: 127.1215 },
-        { region: '강동도매', area: '하남 신장2동 제2통', pop: 940,  rate: 29.2, hub: '덕풍전통시장·경로당', action: '시니어 스마트폰 무료 교육 연계', lat: 37.5398, lng: 127.2065 },
-        { region: '부산경남', area: '부산 부전2동 제7통', pop: 1680, rate: 37.8, hub: '부전마켓타운·부산진복지관', action: '전통시장 이동부스 + 효도폰 특가', lat: 35.1585, lng: 129.0580 },
-        { region: '부산경남', area: '창원 상남·사파동 제4통', pop: 1210, rate: 30.6, hub: '상남시장·성산노인복지관', action: '주말 자녀동반 가족결합 프로모션', lat: 35.2215, lng: 128.6865 },
-        { region: '대구', area: '대구 수성 범어1동 제9통', pop: 1390, rate: 31.2, hub: '범어복지관·수성시장', action: '프리미엄 시니어폰 + IPTV 결합', lat: 35.8595, lng: 128.6225 },
-        { region: '대구', area: '대구 달서 월성2동 제5통', pop: 1260, rate: 33.4, hub: '월배시장·달서노인복지관', action: '보이스피싱 안심 무료 세팅 부스', lat: 35.8245, lng: 128.5295 },
-        { region: '충청', area: '대전 서구 둔산3동 제6통', pop: 1310, rate: 29.4, hub: '둔산노인복지관·보라매공원', action: '시니어 요금제 전환 + 필름 교체', lat: 36.3502, lng: 127.3865 },
-        { region: '충청', area: '청주 흥덕 복대2동 제3통', pop: 1090, rate: 31.9, hub: '가경터미널시장·경로당', action: '장날 이동판매 + 가족 결합 안내', lat: 36.6395, lng: 127.4310 },
-        { region: '호남', area: '광주 서구 치평·화정 제8통', pop: 1440, rate: 33.6, hub: '양동시장·서구노인복지관', action: '효도폰 + 홈CCTV 안심패키지', lat: 35.1510, lng: 126.8685 },
-        { region: '호남', area: '순천 해룡·연향 제5통', pop: 960, rate: 28.7, hub: '아랫장·순천노인복지관', action: '장날 맞춤 부스 + 요금 점검', lat: 34.9465, lng: 127.5320 },
-        { region: '제주', area: '제주시 연동 제10통', pop: 1020, rate: 30.8, hub: '동문시장·제주시노인복지관', action: '큰글씨 세팅 + 자녀 가족결합', lat: 33.4910, lng: 126.4955 },
-        { region: '제주', area: '서귀포 중문동 제2통', pop: 790, rate: 35.2, hub: '중문오일장·경로당', action: '오일장 이동판매 + 효도폰 체험', lat: 33.2520, lng: 126.4255 }
+        // 각 18개 거점 판매점 인근 0.5~2.5km 좌표 배치
+        { region: '경수도매', area: '수원 영통1동 제6통', pop: 1420, rate: 31.8, hub: '영통 노인복지관·청명시장', action: '효도폰 체험 + 가족결합 배너', lat: 37.2545, lng: 127.0745 },
+        { region: '경수도매', area: '화성 동탄 오산동 제3통', pop: 980,  rate: 28.4, hub: '동탄 복지관·주공경로당', action: '무료 필름교체 + 스팸차단 세팅', lat: 37.2045, lng: 127.0930 },
+        { region: '경인도매', area: '인천 구월3동 제8통', pop: 1510, rate: 34.2, hub: '모래내시장·남동복지관', action: '장날 이동부스 + 요금 다이어트', lat: 37.4525, lng: 126.7065 },
+        { region: '경인도매', area: '부천 중동·심곡 제4통', pop: 1180, rate: 32.1, hub: '중동시장·원미보건소', action: '큰글씨 시니어 요금제 집중 전단', lat: 37.5015, lng: 126.7715 },
+        { region: '강북도매', area: '파주 운정 와동·가람 제4통', pop: 1120, rate: 34.4, hub: '운정 노인복지관·와동경로당', action: '장날 이동부스 + 무료 필름교체', lat: 37.7175, lng: 126.7565 },
+        { region: '강북도매', area: '고양 일산 장항·마두 제11통', pop: 1340, rate: 29.8, hub: '일산 노인종합복지관·호수공원', action: '요금 다이어트 컨설팅 배너', lat: 37.6550, lng: 126.7755 },
+        { region: '강동도매', area: '강동 천호2동 제5통', pop: 1460, rate: 31.5, hub: '천호시장·강동노인복지관', action: 'IPTV + 효도폰 주말 결합 상담', lat: 37.5425, lng: 127.1215 },
+        { region: '강동도매', area: '하남 미사 망월동 제2통', pop: 940,  rate: 29.2, hub: '미사강변 복지관·경로당', action: '시니어 스마트폰 무료 교육 연계', lat: 37.5610, lng: 127.1965 },
+        { region: '부산경남도매', area: '부산 부전2동 제7통', pop: 1680, rate: 37.8, hub: '부전마켓타운·부산진복지관', action: '전통시장 이동부스 + 효도폰 특가', lat: 35.1595, lng: 129.0585 },
+        { region: '부산경남도매', area: '창원 상남·사파동 제4통', pop: 1210, rate: 30.6, hub: '상남시장·성산노인복지관', action: '주말 자녀동반 가족결합 프로모션', lat: 35.2215, lng: 128.6855 },
+        { region: '대구경북도매', area: '대구 수성 범어1동 제9통', pop: 1390, rate: 31.2, hub: '범어복지관·수성시장', action: '프리미엄 시니어폰 + IPTV 결합', lat: 35.8605, lng: 128.6225 },
+        { region: '대구경북도매', area: '대구 달서 월성2동 제5통', pop: 1260, rate: 33.4, hub: '월배시장·달서노인복지관', action: '보이스피싱 안심 무료 세팅 부스', lat: 35.8250, lng: 128.5295 },
+        { region: '충청도매', area: '대전 서구 둔산3동 제6통', pop: 1310, rate: 29.4, hub: '둔산노인복지관·보라매공원', action: '시니어 요금제 전환 + 필름 교체', lat: 36.3502, lng: 127.3845 },
+        { region: '충청도매', area: '청주 흥덕 복대2동 제3통', pop: 1090, rate: 31.9, hub: '가경터미널시장·복대경로당', action: '장날 이동판매 + 가족 결합 안내', lat: 36.6405, lng: 127.4310 },
+        { region: '호남도매', area: '광주 서구 치평·상무 제8통', pop: 1440, rate: 33.6, hub: '서구노인복지관·상무평화공원', action: '효도폰 + 홈CCTV 안심패키지', lat: 35.1510, lng: 126.8565 },
+        { region: '호남도매', area: '순천 해룡 신대·연향 제5통', pop: 960, rate: 28.7, hub: '신대복지관·해룡경로당', action: '장날 맞춤 부스 + 요금 점검', lat: 34.9385, lng: 127.5495 },
+        { region: '제주도매', area: '제주시 연동 제10통', pop: 1020, rate: 30.8, hub: '제주시노인복지관·연동경로당', action: '큰글씨 세팅 + 자녀 가족결합', lat: 33.4905, lng: 126.4945 },
+        { region: '제주도매', area: '서귀포 중문동 제2통', pop: 790, rate: 35.2, hub: '중문오일장·중문경로당', action: '오일장 이동판매 + 효도폰 체험', lat: 33.2525, lng: 126.4265 }
       ],
       solo: [
-        { region: '경수도매', area: '수원 영통·인계동 오피스텔촌', ratio: '48.6%', pct: 49, target: '삼성·IT 2030 직장인', rec: '자취방 기가인터넷 + 자급제 유심', lat: 37.2625, lng: 127.0365 },
-        { region: '경수도매', area: '동탄역 센트럴 오피스텔 단지', ratio: '44.2%', pct: 44, target: 'SRT 통근 1인가구', rec: '1인 결합 인터넷 + IPTV', lat: 37.2008, lng: 127.0955 },
-        { region: '경인도매', area: '인천 구월·간석 역세권 원룸촌', ratio: '46.5%', pct: 47, target: '2030 직장인·자취생', rec: '무약정/단기 인터넷 + 유심', lat: 37.4565, lng: 126.7045 },
-        { region: '경인도매', area: '부천 신중동역 오피스텔 밀집구', ratio: '51.2%', pct: 51, target: '서울 출퇴근 2030', rec: '기가와이파이 + 자급제 결합', lat: 37.5032, lng: 126.7755 },
-        { region: '강북도매', area: '파주 야당역 오피스텔촌', ratio: '54.2%', pct: 54, target: '2030 직장인', rec: '자취방 인터넷 + 와이파이', lat: 37.7128, lng: 126.7615 },
-        { region: '강북도매', area: '일산 대화·주엽 오피스텔', ratio: '43.1%', pct: 43, target: '1년 단기 선호', rec: '무약정/단기 인터넷 패키지', lat: 37.6760, lng: 126.7475 },
-        { region: '강동도매', area: '천호·길동 역세권 원룸 밀집구', ratio: '52.8%', pct: 53, target: '강남·잠실 출퇴근 MZ', rec: '자급제 유심 + 1인 인터넷 결합', lat: 37.5382, lng: 127.1315 },
+        { region: '경수도매', area: '수원 영통역 오피스텔촌', ratio: '48.6%', pct: 49, target: '삼성·IT 2030 직장인', rec: '자취방 기가인터넷 + 자급제 유심', lat: 37.2525, lng: 127.0705 },
+        { region: '경수도매', area: '동탄역 센트럴 오피스텔 단지', ratio: '44.2%', pct: 44, target: 'SRT 통근 1인가구', rec: '1인 결합 인터넷 + IPTV', lat: 37.2012, lng: 127.0955 },
+        { region: '경인도매', area: '인천 구월·예술회관역 원룸촌', ratio: '46.5%', pct: 47, target: '2030 직장인·자취생', rec: '무약정/단기 인터넷 + 유심', lat: 37.4505, lng: 126.7030 },
+        { region: '경인도매', area: '부천 신중동역 오피스텔 밀집구', ratio: '51.2%', pct: 51, target: '서울 출퇴근 2030', rec: '기가와이파이 + 자급제 결합', lat: 37.5032, lng: 126.7715 },
+        { region: '강북도매', area: '파주 운정·야당역 오피스텔촌', ratio: '54.2%', pct: 54, target: '2030 직장인', rec: '자취방 인터넷 + 와이파이', lat: 37.7128, lng: 126.7595 },
+        { region: '강북도매', area: '일산 장항·정발산 오피스텔', ratio: '45.1%', pct: 45, target: '1년 단기 선호', rec: '무약정/단기 인터넷 패키지', lat: 37.6595, lng: 126.7725 },
+        { region: '강동도매', area: '천호·길동 역세권 원룸 밀집구', ratio: '52.8%', pct: 53, target: '강남·잠실 출퇴근 MZ', rec: '자급제 유심 + 1인 인터넷 결합', lat: 37.5382, lng: 127.1285 },
         { region: '강동도매', area: '하남 미사역 중심 오피스텔촌', ratio: '49.4%', pct: 49, target: '신축 1인 오피스텔', rec: '초고속 기가인터넷 + 홈CCTV', lat: 37.5635, lng: 127.1932 },
-        { region: '부산경남', area: '부산 서면·전포동 오피스텔촌', ratio: '55.4%', pct: 55, target: '부산 핵심 2030 1인', rec: '원룸 기가인터넷 + OTT 결합', lat: 35.1562, lng: 129.0635 },
-        { region: '부산경남', area: '창원 상남동 오피스텔 밀집구', ratio: '45.8%', pct: 46, target: '산단 2030 직장인', rec: '자급제 유심 + 1인 와이파이', lat: 35.2225, lng: 128.6830 },
-        { region: '대구', area: '대구 수성 범어·만촌 오피스텔', ratio: '42.4%', pct: 42, target: '전문직·직장인 1인', rec: '기가인터넷 + 프리미엄 결합', lat: 35.8590, lng: 128.6340 },
-        { region: '대구', area: '대구 달서 성서·죽전 원룸촌', ratio: '47.9%', pct: 48, target: '대학생·산단 2030', rec: '1년 단기 인터넷 + 알뜰방어 유심', lat: 35.8515, lng: 128.5325 },
-        { region: '충청', area: '대전 둔산·유성 원룸·오피스텔', ratio: '50.6%', pct: 51, target: '연구단지·대학생 1인', rec: '원룸 기가인터넷 + 자급제 결합', lat: 36.3530, lng: 127.3765 },
-        { region: '충청', area: '청주 복대·지웰시티 오피스텔', ratio: '44.7%', pct: 45, target: '산단 2030 직장인', rec: '1인 와이파이 + 모바일 결합', lat: 36.6430, lng: 127.4255 },
-        { region: '호남', area: '광주 상무지구 오피스텔촌', ratio: '48.9%', pct: 49, target: '2030 직장인 1인가구', rec: '기가인터넷 + 홈IoT 패키지', lat: 35.1535, lng: 126.8510 },
-        { region: '호남', area: '순천 신대·조례동 원룸 밀집구', ratio: '41.5%', pct: 42, target: '청년 직장인·신혼', rec: '자급제 유심 + 1인 결합', lat: 34.9485, lng: 127.5260 },
-        { region: '제주', area: '제주 연동·노형 신축 오피스텔', ratio: '46.2%', pct: 46, target: '한달살기·청년 직장인', rec: '단기/무약정 인터넷 + 와이파이', lat: 33.4882, lng: 126.4895 }
+        { region: '부산경남도매', area: '부산 서면·전포동 오피스텔촌', ratio: '55.4%', pct: 55, target: '부산 핵심 2030 1인', rec: '원룸 기가인터넷 + OTT 결합', lat: 35.1562, lng: 129.0625 },
+        { region: '부산경남도매', area: '창원 상남동 오피스텔 밀집구', ratio: '45.8%', pct: 46, target: '산단 2030 직장인', rec: '자급제 유심 + 1인 와이파이', lat: 35.2225, lng: 128.6830 },
+        { region: '대구경북도매', area: '대구 수성 범어역 오피스텔', ratio: '42.4%', pct: 42, target: '전문직·직장인 1인', rec: '기가인터넷 + 프리미엄 결합', lat: 35.8590, lng: 128.6275 },
+        { region: '대구경북도매', area: '대구 달서 월성·진천 원룸촌', ratio: '47.9%', pct: 48, target: '대학생·산단 2030', rec: '1년 단기 인터넷 + 알뜰방어 유심', lat: 35.8280, lng: 128.5245 },
+        { region: '충청도매', area: '대전 둔산·탄방 원룸·오피스텔', ratio: '50.6%', pct: 51, target: '연구단지·직장인 1인', rec: '원룸 기가인터넷 + 자급제 결합', lat: 36.3525, lng: 127.3795 },
+        { region: '충청도매', area: '청주 복대·지웰시티 오피스텔', ratio: '44.7%', pct: 45, target: '산단 2030 직장인', rec: '1인 와이파이 + 모바일 결합', lat: 36.6430, lng: 127.4255 },
+        { region: '호남도매', area: '광주 상무지구 오피스텔촌', ratio: '48.9%', pct: 49, target: '2030 직장인 1인가구', rec: '기가인터넷 + 홈IoT 패키지', lat: 35.1535, lng: 126.8520 },
+        { region: '호남도매', area: '순천 신대·매안 원룸 밀집구', ratio: '41.5%', pct: 42, target: '청년 직장인·신혼', rec: '자급제 유심 + 1인 결합', lat: 34.9365, lng: 127.5510 },
+        { region: '제주도매', area: '제주 연동·노형 신축 오피스텔', ratio: '46.2%', pct: 46, target: '한달살기·청년 직장인', rec: '단기/무약정 인터넷 + 와이파이', lat: 33.4882, lng: 126.4895 },
+        { region: '제주도매', area: '서귀포 중문·강정 원룸촌', ratio: '39.8%', pct: 40, target: '관광·혁신도시 1인가구', rec: '무약정 인터넷 + 자급제 유심', lat: 33.2520, lng: 126.4280 }
       ]
     };
 
     function getLifeDataForRegion() {
+      const base = getCurrentBaseStore();
       const region = getActiveHubRegion();
-      const senior = SAMPLE_LIFE.senior.filter(r => region === '전체' || r.region === region);
-      const solo = SAMPLE_LIFE.solo.filter(r => region === '전체' || r.region === region);
+      const radius = getActiveHubRadius();
 
-      // Pull 2027 Move-In + K-APT data directly from Supabase liveRows or common.js DB!
       const liveApts = (LIVE_STATE.liveRows && LIVE_STATE.liveRows.move_in_apts) || [];
       const dbApts = (window.NANGMAN && NANGMAN.getDB) ? (NANGMAN.getDB().moveInApts || []) : [];
       const rawApts = liveApts.length > 0
@@ -1727,22 +1878,44 @@
             lng: Number(a.lng) || 126.9780
           }));
 
-      const kapt = rawApts.filter(k => region === '전체' || k.region === region).sort((a, b) => b.hh - a.hh);
-      return { region, senior, solo, kapt };
+      const sRes = NANGMAN.filterAndSortByStore(SAMPLE_LIFE.senior, { baseStore: base, regionKey: region, radiusMeters: radius, user: CUR_USER });
+      const oRes = NANGMAN.filterAndSortByStore(SAMPLE_LIFE.solo, { baseStore: base, regionKey: region, radiusMeters: radius, user: CUR_USER });
+      const kRes = NANGMAN.filterAndSortByStore(rawApts, { baseStore: base, regionKey: region, radiusMeters: radius, user: CUR_USER });
+
+      const fallbackUsed = STATE.menu === 'kapt' ? kRes.fallbackUsed : (STATE.menu === 'solo' ? oRes.fallbackUsed : sRes.fallbackUsed);
+      return { base, region, radius, senior: sRes.rows, solo: oRes.rows, kapt: kRes.rows, fallbackUsed };
+    }
+
+    function updateHubLivePill() {
+      const el = document.getElementById('nmLivePill');
+      if (!el) return;
+      const src = LIVE_STATE.source;
+      const isOk = src === 'supabase';
+      const isChecking = src === 'checking';
+      el.className = 'nm-live-pill' + (isChecking ? ' is-checking' : isOk ? '' : ' is-off');
+      const lbl = isChecking ? '동기화중' : isOk ? '실시간' : '오프라인';
+      el.title = isChecking
+        ? '최신 데이터를 불러오는 중...'
+        : isOk
+          ? `실시간 연결됨 · 최근 동기화 ${LIVE_STATE.syncedAt || NANGMAN.nowStr()} (클릭 시 새로고침)`
+          : `오프라인 모드 · 최근 확인 ${LIVE_STATE.syncedAt || ''} (클릭 시 재연결)`;
+      el.innerHTML = `<span class="nm-live-dot"></span><span>${lbl}</span>`;
     }
 
     async function refreshHubLive(showToast = false) {
       if (!window.NANGMAN || !NANGMAN.fetchHubLiveData) return;
       LIVE_STATE.source = 'checking';
+      updateHubLivePill();
       renderPage();
       const res = await NANGMAN.fetchHubLiveData('lifeTown', { region: getActiveHubRegion() });
       LIVE_STATE.source = res.source;
       LIVE_STATE.syncedAt = res.syncedAt;
       LIVE_STATE.liveRows = res.liveRows || {};
       LIVE_STATE.summary = res.summary;
+      updateHubLivePill();
       renderPage();
       if (showToast && NANGMAN.toast) {
-        NANGMAN.toast(res.source === 'supabase' ? 'Supabase 인구·주거 허브 실시간 동기화 완료!' : '네트워크 지연으로 로컬 폴백 데이터를 표시합니다.');
+        NANGMAN.toast(res.source === 'supabase' ? '최신 데이터를 반영했습니다.' : '임시 보관 데이터로 표시 중입니다.');
       }
     }
 
@@ -1779,44 +1952,48 @@
 
     function exportCurrentCSV() {
       if (!window.NANGMAN || !NANGMAN.exportCSV) return;
-      const { region, senior, solo, kapt } = getLifeDataForRegion();
+      const { base, region, senior, solo, kapt } = getLifeDataForRegion();
       if (STATE.menu === 'kapt') {
-        NANGMAN.exportCSV(`낭만도매_인구주거_KAPT_${region}.csv`, ['권역','단지명','세대수','입주/승인','만기/사전점검','우선도'], kapt.map(k => [k.region, k.name, k.hh, k.built, k.cycle, k.grade]));
+        NANGMAN.exportCSV(`낭만도매_인구주거_KAPT_${base.name}_${region}.csv`, ['매장거리','권역','단지명','세대수','입주/승인','만기/사전점검','우선도'], kapt.map(k => [fmtDist(k._dist), k._region || k.region, k.name, k.hh, k.built, k.cycle, k.grade]));
       } else if (STATE.menu === 'solo') {
-        NANGMAN.exportCSV(`낭만도매_인구주거_1인가구_${region}.csv`, ['권역','구역','1인가구비중','타깃','추천상품'], solo.map(s => [s.region, s.area, s.ratio, s.target, s.rec]));
+        NANGMAN.exportCSV(`낭만도매_인구주거_1인가구_${base.name}_${region}.csv`, ['매장거리','권역','구역','1인가구비중','타깃','추천상품'], solo.map(s => [fmtDist(s._dist), s._region || s.region, s.area, s.ratio, s.target, s.rec]));
       } else {
-        NANGMAN.exportCSV(`낭만도매_인구주거_시니어_${region}.csv`, ['권역','행정동/통','65세이상','비중(%)','인접거점','추천액션'], senior.map(s => [s.region, s.area, s.pop, s.rate, s.hub, s.action]));
+        NANGMAN.exportCSV(`낭만도매_인구주거_시니어_${base.name}_${region}.csv`, ['매장거리','권역','행정동/통','65세이상','비중(%)','인접거점','추천액션'], senior.map(s => [fmtDist(s._dist), s._region || s.region, s.area, s.pop, s.rate, s.hub, s.action]));
       }
     }
 
     function renderPage() {
       destroyCharts();
       renderNavs();
-      const base = getCurrentBaseStore();
       const curMeta = MENUS.find(m => m.key === STATE.menu) || MENUS[0];
-      const { region, senior, solo, kapt } = getLifeDataForRegion();
+      const { base, region, radius, senior, solo, kapt, fallbackUsed } = getLifeDataForRegion();
       const avgSolo = solo.length ? (solo.reduce((a, s) => a + s.pct, 0) / solo.length).toFixed(1) : '42.0';
       const totalHH = kapt.reduce((a, k) => a + (Number(k.hh) || 0), 0);
-      document.getElementById('topbarTitle').textContent = `🏡 인구 · 주거 타깃 [${region}] — ${curMeta.label}`;
+      const scopeText = radius > 0 ? `${base.name} 반경 ${fmtDist(radius)}` : (region === '전체' ? '전국 9대 도매권역' : region);
+      const fallbackNotice = fallbackUsed
+        ? `선택하신 반경(${fmtDist(radius)}) 내 직접 매칭된 거점이 적어, 기준 매장(${base.name})에서 가장 가까운 ${region} 생활권 순으로 안내합니다.`
+        : '';
+
+      document.getElementById('topbarTitle').textContent = `🏡 인구 · 주거 타깃 [${scopeText}] — ${curMeta.label}`;
 
       const heroHTML = `
         <div class="ent-hero hero-life">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">DATA HUB 02 · LIFE &amp; TOWN MICRO-TARGETING · ${region === '전체' ? '전국 9대 권역' : region}</span>
+              <span class="ent-hero-eyebrow">DATA HUB 02 · LIFE &amp; TOWN MICRO-TARGETING · ${scopeText}</span>
               <h2>인구 · 주거 타깃 마이크로 분석</h2>
-              <p>기준 거래선 <strong>${base.name}</strong> (${base.sido} ${base.sigungu}) 연계 — 권역별 통·반 시니어 밀집 구역, 2030 1인가구 원룸촌, 2027 신축·K-APT 대단지 수요를 정밀 추적합니다.</p>
+              <p>기준 매장 <strong>${base.name}</strong> (${base.addr || `${base.sido} ${base.sigungu}`}) 좌표 기준 — 주변 시니어 통·반, 2030 1인가구 원룸촌, 2027 신축 대단지 세대수를 거리순으로 추적합니다.</p>
             </div>
             <div class="ent-hero-metrics">
-              <div class="ent-hero-stat"><small>시니어 초고밀집</small><strong>${senior.length}개 구역</strong></div>
+              <div class="ent-hero-stat"><small>주변 시니어 구역</small><strong>${senior.length}개 구역</strong></div>
               <div class="ent-hero-stat"><small>2030 1인가구</small><strong>${avgSolo}%</strong></div>
               <div class="ent-hero-stat"><small>입주·만기 대단지</small><strong>${kapt.length}단지 (${totalHH.toLocaleString()}세대)</strong></div>
             </div>
           </div>
         </div>
-        ${buildRegionFilterBarHTML('#15803D')}
+        ${buildStoreAndRegionBarHTML('#15803D', fallbackNotice)}
         <div class="easy-guide-strip" style="border-color:#A7F3D0;">
-          <div><strong style="color:#15803D;">💡 인구·주거 허브 사용법:</strong> 상단 <strong>9개 권역 버튼</strong>을 눌러 권역별 시니어 통·반, 1인가구 원룸촌, 신축 대단지 세대수를 즉시 비교하세요!</div>
+          <div><strong style="color:#15803D;">💡 매장 주소 기반 활용법:</strong> 기준 매장 주소로부터 <strong>가장 가까운 시니어 구역·원룸촌·신축 대단지</strong> 순으로 자동 정렬됩니다.</div>
           <div style="display:flex; gap:6px;">
             <a href="./index.html" class="btn btn-soft btn-xs">← 허브 홈</a>
             <button type="button" class="btn btn-outline btn-xs" onclick="exportCurrentCSV()">📥 CSV</button>
@@ -1828,22 +2005,22 @@
       const q = STATE.search.trim().toLowerCase();
 
       if (STATE.menu === 'senior') {
-        const rows = senior.filter(r => !q || r.area.toLowerCase().includes(q) || r.hub.toLowerCase().includes(q) || r.region.toLowerCase().includes(q));
+        const rows = senior.filter(r => !q || r.area.toLowerCase().includes(q) || r.hub.toLowerCase().includes(q) || (r._region || r.region || '').toLowerCase().includes(q));
         bodyHTML = `
           <div class="dh-split-wide">
             <div class="panel">
               <div class="panel-head">
-                <div><h3>👴 [${region}] 통·반 단위 65세 이상 고령 인구 비중 랭킹</h3><p>행안부 통반단위 성/연령별 주민등록 인구 API 기반</p></div>
+                <div><h3>👴 [${scopeText}] 통·반 단위 65세 이상 고령 인구 비중</h3><p>행안부 통반단위 성/연령별 주민등록 인구 · 매장 가까운 순</p></div>
                 <span class="badge badge-amber">경로당·복지관 인접</span>
               </div>
               <div class="panel-body"><div class="dh-chart-box"><canvas id="chartLifeSenior"></canvas></div></div>
             </div>
             <div class="panel">
-              <div class="panel-head"><div><h3>🎯 시니어 특화 매장 세일즈 포인트</h3></div></div>
+              <div class="panel-head"><div><h3>🎯 [${base.name}] 시니어 특화 세일즈 포인트</h3></div></div>
               <div class="panel-body">
                 <div class="dh-guide-card" style="border-left:4px solid #EA580C;">
                   <strong>포인트 01 · 큰글씨·보이스피싱 안심</strong>
-                  <p>65세 이상 비중 30%+ 구역에 시니어 전용 요금제 &amp; 스팸 차단 무료 세팅 전단 집중 배포</p>
+                  <p>매장 반경 65세 이상 비중 30%+ 구역에 시니어 요금제 &amp; 스팸 차단 무료 세팅 전단 집중 배포</p>
                 </div>
                 <div class="dh-guide-card" style="border-left:4px solid #15803D;">
                   <strong>포인트 02 · 주말 자녀 결합(효도폰)</strong>
@@ -1855,16 +2032,17 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div><h3>📍 [${region}] 시니어 밀집 통·반 TOP ${rows.length}</h3></div>
+              <div><h3>📍 [${scopeText}] 시니어 밀집 통·반 (${rows.length}곳 · 가까운 순)</h3></div>
               <input class="input input-sm" style="width:200px;" placeholder="동·통·거점 검색..." value="${STATE.search}" oninput="STATE.search=this.value; renderPage();" />
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>권역</th><th>행정동 / 통</th><th>65세 이상 인구</th><th>고령화 비중</th><th>인접 거점</th><th>추천 액션</th><th>실행</th></tr></thead>
+                <thead><tr><th>매장 거리</th><th>권역</th><th>행정동 / 통</th><th>65세 이상 인구</th><th>고령화 비중</th><th>인접 거점</th><th>추천 액션</th><th>실행</th></tr></thead>
                 <tbody>
                   ${rows.map(r => `
                     <tr>
-                      <td><span class="badge badge-emerald">${r.region}</span></td>
+                      <td><span class="badge badge-blue">📍 ${fmtDist(r._dist)}</span></td>
+                      <td><span class="badge badge-emerald">${r._region || r.region}</span></td>
                       <td><strong>${r.area}</strong></td>
                       <td>${r.pop.toLocaleString()}명</td>
                       <td><strong style="color:#C2410C;">${r.rate}%</strong></td>
@@ -1882,25 +2060,26 @@
           </div>
         `;
       } else if (STATE.menu === 'solo') {
-        const rows = solo.filter(r => !q || r.area.toLowerCase().includes(q) || r.rec.toLowerCase().includes(q) || r.region.toLowerCase().includes(q));
+        const rows = solo.filter(r => !q || r.area.toLowerCase().includes(q) || r.rec.toLowerCase().includes(q) || (r._region || r.region || '').toLowerCase().includes(q));
         bodyHTML = `
           <div class="dh-split-2">
             <div class="panel">
               <div class="panel-head">
-                <div><h3>🏠 [${region}] 2030 1인가구 비율 &amp; 세대 구성</h3><p>인구 대비 세대수 비율이 높은 원룸·오피스텔 집중 권역</p></div>
+                <div><h3>🏠 [${scopeText}] 2030 1인가구 비율 &amp; 세대 구성</h3><p>인구 대비 세대수 비율이 높은 원룸·오피스텔 집중 권역</p></div>
               </div>
               <div class="panel-body"><div class="dh-chart-box"><canvas id="chartLifeSolo"></canvas></div></div>
             </div>
             <div class="panel">
               <div class="panel-head">
-                <div><h3>📍 [${region}] 1인가구 핵심 공략 구역 (${rows.length}곳)</h3></div>
+                <div><h3>📍 [${scopeText}] 1인가구 공략 구역 (${rows.length}곳 · 가까운 순)</h3></div>
                 <input class="input input-sm" style="width:170px;" placeholder="구역 검색..." value="${STATE.search}" oninput="STATE.search=this.value; renderPage();" />
               </div>
               <div class="panel-body" style="max-height:420px; overflow-y:auto;">
                 ${rows.map(r => `
                   <div class="m-card-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                     <div>
-                      <span class="badge badge-slate" style="font-size:10px; margin-right:4px;">${r.region}</span>
+                      <span class="badge badge-blue" style="font-size:10px; margin-right:4px;">📍 ${fmtDist(r._dist)}</span>
+                      <span class="badge badge-slate" style="font-size:10px; margin-right:4px;">${r._region || r.region}</span>
                       <strong style="font-size:14px;">${r.area}</strong>
                       <div style="font-size:12px; color:var(--muted); margin-top:2px;">1인가구 <strong>${r.ratio}</strong> · ${r.target}</div>
                     </div>
@@ -1915,27 +2094,28 @@
           </div>
         `;
       } else {
-        const rows = kapt.filter(r => !q || r.name.toLowerCase().includes(q) || r.cycle.toLowerCase().includes(q) || r.region.toLowerCase().includes(q));
+        const rows = kapt.filter(r => !q || r.name.toLowerCase().includes(q) || r.cycle.toLowerCase().includes(q) || (r._region || r.region || '').toLowerCase().includes(q));
         const topApt = rows[0];
         bodyHTML = `
           <div class="dh-kpi-3">
-            <div class="kpi-card"><small>[${region}] 신축·만기 도래 단지</small><strong style="color:#15803D;">${rows.length}개 단지</strong><div class="kpi-sub">Supabase DB 실시간 연동</div></div>
+            <div class="kpi-card"><small>[${scopeText}] 신축·만기 단지</small><strong style="color:#15803D;">${rows.length}개 단지</strong><div class="kpi-sub">입주·약정 데이터 연동</div></div>
             <div class="kpi-card"><small>대상 총 세대수</small><strong>${totalHH.toLocaleString()}세대</strong><div class="kpi-sub">인터넷·IPTV·키즈폰 결합 잠재수요</div></div>
-            <div class="kpi-card"><small>최우선 이동판매 추천</small><strong style="color:#C2410C;">${topApt ? topApt.name.slice(0, 12) : '-'}</strong><div class="kpi-sub">${topApt ? `${topApt.hh.toLocaleString()}세대 · ${topApt.built}` : '-'}</div></div>
+            <div class="kpi-card"><small>매장 최인접 대단지</small><strong style="color:#C2410C;">${topApt ? `${topApt.name.slice(0, 10)} (${fmtDist(topApt._dist)})` : '-'}</strong><div class="kpi-sub">${topApt ? `${topApt.hh.toLocaleString()}세대 · ${topApt.built}` : '-'}</div></div>
           </div>
 
           <div class="panel">
             <div class="panel-head">
-              <div><h3>🏢 [${region}] 대단지 신축 입주 · K-APT 약정 만기 랭킹 (${rows.length}단지)</h3><p>청약홈 신축 입주 + 국토부 공동주택 기본정보(K-APT) 연동</p></div>
+              <div><h3>🏢 [${scopeText}] 대단지 신축 입주 · K-APT 랭킹 (${rows.length}단지 · 가까운 순)</h3><p>기준 매장(${base.name}) 거리순 정렬</p></div>
               <input class="input input-sm" style="width:200px;" placeholder="단지명 검색..." value="${STATE.search}" oninput="STATE.search=this.value; renderPage();" />
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>권역</th><th>단지명</th><th>세대수</th><th>입주/승인일</th><th>일정·주기</th><th>영업 우선도</th><th>실행</th></tr></thead>
+                <thead><tr><th>매장 거리</th><th>권역</th><th>단지명</th><th>세대수</th><th>입주/승인일</th><th>일정·주기</th><th>영업 우선도</th><th>실행</th></tr></thead>
                 <tbody>
                   ${rows.map(r => `
                     <tr>
-                      <td><span class="badge badge-emerald">${r.region}</span></td>
+                      <td><span class="badge badge-blue">📍 ${fmtDist(r._dist)}</span></td>
+                      <td><span class="badge badge-emerald">${r._region || r.region}</span></td>
                       <td><strong>${r.name}</strong></td>
                       <td><strong>${r.hh.toLocaleString()}세대</strong></td>
                       <td>${r.built}</td>
@@ -1961,7 +2141,7 @@
         ACTIVE_CHARTS.push(new Chart(document.getElementById('chartLifeSenior'), {
           type: 'bar',
           data: {
-            labels: topS.map(s => s.area.slice(0, 12)),
+            labels: topS.map(s => `${s.area.slice(0, 10)} (${fmtDist(s._dist)})`),
             datasets: [{ label: '65세 이상 비중 (%)', data: topS.map(s => s.rate), backgroundColor: ['#C2410C', '#EA580C', '#15803D', '#059669', '#65A30D', '#0D9488'], borderRadius: 8 }]
           },
           options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { max: 45 } } }
@@ -1998,629 +2178,8 @@
     })();
 
 
-    /* ================= v5.8 GLOBAL UI LANGUAGE SWITCHER (KO / EN / ZH) ================= */
-    const NM_UI_LANG_KEY = 'nangman_ui_lang_v1';
-    const NM_I18N_ORIG = new WeakMap();
-    let _nmI18nLock = false;
-    let _nmI18nTimer = null;
-
-    const NM_DICT_EN = {
-      '통합 대시보드': 'Main Dashboard',
-      'MAIN HUB · 오늘할일·승인': 'MAIN HUB · Tasks & Approvals',
-      '★ 핵심 3대 SEG': '★ Core 3 SEGs',
-      '추가 SEG 활동': 'Additional SEGs',
-      '⇄ 순서변경': '⇄ Reorder',
-      '⇄ 타겟변경': '⇄ Reorder',
-      '⇄ 주/보조 변경': '⇄ Reorder',
-      '⇄ 3대SEG': '⇄ 3 SEGs',
-      '허브': 'Hub',
-      '법인': 'BIZ',
-      '타운': 'Town',
-      '키즈': 'Kids',
-      '글로벌': 'Global',
-      '인구': 'Life',
-      '시장': 'Market',
-      '낭만': 'NM',
-      '낭만도매': 'Nangman',
-      '낭만도매 AX': 'Nangman AX',
-      '통합 관제 허브 · v5.6': 'Control Hub · v5.6',
-      'BIZ · 소규모법인 전용': 'BIZ · Corporate Sales',
-      'TOWN · 소호 · 입주 전용': 'TOWN · SOHO & Move-in',
-      'KIDS · 초등 · 제휴 전용': 'KIDS · School & Partner',
-      'GLOBAL · 외국인 · 유학': 'GLOBAL · Foreign & Campus',
-      'LIFE · 시니어 · 주거': 'LIFE · Senior & Housing',
-      'MARKET · MS · GAP맵': 'MARKET · MS & GAP Map',
-      '📍 기준 매장 (시·도 검색)': '📍 Base Store (Region)',
-      '변경 ▾': 'Change ▾',
-      '내 매장 고정': 'My Store Fixed',
-      '● 현재': '● Active',
-      '열기 ›': 'Open ›',
-      '관리자 센터': 'Admin Center',
-      '메뉴안내': 'Guide',
-      '? 메뉴안내': '? Guide',
-      '? 안내': '? Guide',
-      '? 자세히 보기': '? Details',
-      'PC보기': 'PC View',
-      '모바일': 'Mobile',
-      '권한 전환': 'Switch Role',
-      '로그아웃': 'Logout',
-      '관리': 'Admin',
-      '메뉴': 'Menu',
-      '닫기': 'Close',
-      '저장': 'Save',
-      '취소': 'Cancel',
-      '확인했어요!': 'Got it!',
-      '확인': 'OK',
-      '초기화': 'Reset',
-      '삭제': 'Delete',
-      '수정': 'Edit',
-      '전체': 'All',
-      '판매점 사장님': 'Store Owner',
-      '마케터 · 관리자': 'Marketer · Admin',
-      '🏬 판매점 사장님': '🏬 Store Owner',
-      '🧭 마케터 · 관리자': '🧭 Marketer · Admin',
-      '사장님 성함': 'Owner Name',
-      '생년월일 6자리': 'DOB (YYMMDD)',
-      '휴대전화번호': 'Mobile Phone',
-      '아이디 (사번)': 'Staff ID',
-      '비밀번호': 'Password',
-      '바로 입장하기': 'Sign In Now',
-      '마케터 · 관리자 로그인': 'Staff Sign In',
-      '이 기기에서 로그인 유지 & 기록 저장': 'Keep signed in on this device',
-      '이 기기에서 로그인 유지 & 아이디 저장': 'Keep signed in & remember ID',
-      '전국 도매영업 통합 포털': 'Nationwide Wholesale Sales Portal',
-      '👑 총괄 관리자': '👑 Super Admin',
-      '🧭 마케터': '🧭 Marketer',
-      '🏬 사장님': '🏬 Store Owner',
-      '바로 입장': 'Enter',
-      '기록 전체 삭제': 'Clear all',
-      '오늘 할 일 홈': 'Today Home',
-      '전국 관제 홈': 'Control Home',
-      '오늘 마케터 홈': 'Marketer Home',
-      '사장님 초대 · 승인': 'Owner Invites',
-      '마케터 도움 요청함': 'Marketer SOS Inbox',
-      '사장님 도움 요청함': 'Owner SOS Inbox',
-      '글로벌 상담 보드': 'Global Consult Board',
-      '접속 · 활동 통계': 'Access & Activity',
-      '영업자료 · 공지': 'Resources & Notice',
-      '낭만도매 통합 허브': 'Nangman Control Hub',
-      '오늘의 우리 동네 돈 되는 기회': 'Today\'s Local Opportunities',
-      '담당 거래선 · 오늘의 방문 동선': 'My Stores & Visit Route',
-      '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)': 'Nationwide Wholesale Control Hub',
-      '소규모법인 지도': 'Corporate Map',
-      '주변 회사 찾기': 'Nearby Companies',
-      '지식산업센터': 'Knowledge Centers',
-      '법인 장부 · 등록': 'Corp Ledger & Add',
-      '내가 찜한 회사': 'Saved Companies',
-      '법인 영업 현황': 'BIZ Pipeline',
-      '법인지도': 'BIZ Map',
-      '지산센터': 'Centers',
-      '찜·등록': 'Saved',
-      '영업현황': 'Pipeline',
-      '회사찾기': 'Find Biz',
-      '찜한회사': 'Saved',
-      '우리동네 기회지도': 'Town Radar Map',
-      '새로 연 가게 (우리가게)': 'New Openings (SOHO)',
-      '곧 입주할 아파트': 'Upcoming Move-in Apts',
-      '주변 소호 가게': 'Nearby SOHO Shops',
-      '타운지도': 'Town Map',
-      '신규개업': 'New Shops',
-      '신축입주': 'Move-in',
-      '소호상권': 'SOHO',
-      '키즈레이더 소식': 'Kids Radar News',
-      '전국 전체': 'Nationwide',
-      '채널·권역별': 'By Region',
-      '판매점별 학교': 'Schools by Store',
-      '주변 초등학교': 'Nearby Schools',
-      '소아과·학원 제휴': 'Clinic & Academy Partners',
-      '4대 홍보 체크': '4-Point Marketing Check',
-      '네이버 순위·블로그': 'Naver Rank & Blog',
-      '자료실 · 가이드': 'Resources & Guides',
-      '접속현황': 'Access Stats',
-      '외국인·다문화 밀집도': 'Foreign Density',
-      '출입국·방한객 트렌드': 'Inbound Tourists',
-      '유학생·대학가 공략': 'Campus Students',
-      '시니어·효도폰 (통·반)': 'Senior Zones',
-      '1인가구·MZ (원룸촌)': 'Solo Households',
-      '대단지·K-APT (약정주기)': 'K-APT Contract Cycle',
-      '통신사 MS 현황': 'Carrier MS Share',
-      '신축·인허가 선점': 'New Permits',
-      '사업자 생존체크': 'Biz Survival Check',
-      '상권 갭(GAP)맵': 'Market GAP Map',
-      '다문화': 'Foreign',
-      '출입국': 'Inbound',
-      '유학생': 'Campus',
-      '시니어': 'Senior',
-      '1인가구': 'Solo',
-      '통신MS': 'MS',
-      '신축선점': 'Permits',
-      '생존체크': 'Status',
-      'GAP맵': 'GAP Map',
-      '⭐ 주타겟 3대 핵심 영업': '⭐ Core 3 Target Sales Hubs',
-      '📊 보조타겟 3대 데이터 허브': '📊 Additional 3 Data Hubs',
-      '⇄ 주/보조 타겟 변경': '⇄ Reorder Targets',
-      '상권·인구 10개 모듈': '10 Market & Demo Modules',
-      '🎯 낭만도매 BIZ': '🎯 Nangman BIZ',
-      '🏘️ 낭만도매 TOWN': '🏘️ Nangman TOWN',
-      '🎓 낭만도매 KIDS': '🎓 Nangman KIDS',
-      '🌏 글로벌 · 외국인': '🌏 Global · Foreign',
-      '🏡 인구 · 주거 타깃': '🏡 Life & Housing',
-      '📊 상권 · 시장 분석': '📊 Market Analysis',
-      '법인 지도 열기 →': 'Open BIZ Map →',
-      '소호·입주 열기 →': 'Open TOWN →',
-      '초등·제휴 열기 →': 'Open KIDS →',
-      '글로벌 허브 열기 →': 'Open Global →',
-      '인구·주거 열기 →': 'Open Life →',
-      '시장분석 열기 →': 'Open Market →',
-      '입장 가능 ✓': 'Active ✓',
-      '권한 잠김': 'Locked',
-      '가장 인기!': 'Popular!',
-      '← 허브 홈': '← Hub Home',
-      '소규모법인 · 지식산업센터 기업영업 관제': 'Small Corp & Knowledge Center B2B Radar',
-      '신축 입주 아파트 · 신규개업 소호 상권 레이더': 'New Move-in Apts & New SOHO Radar',
-      '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 Elementary School · Partners · Naver Rank',
-      '글로벌 · 외국인 타깃 인텔리전스': 'Global & Foreign Customer Intelligence',
-      '인구 · 주거 타깃 마이크로 분석': 'Demographics & Housing Micro-Targeting',
-      '상권 · 시장 전략 인텔리전스': 'Market Share & Commercial GAP Intelligence',
-      '지도': 'Map',
-      '목록': 'List',
-      '반경': 'Radius',
-      '유형': 'Type',
-      '업종': 'Industry',
-      '소기업': 'Small Biz',
-      '전체 법인 업종': 'All Industries',
-      '전체 시·도': 'All Regions',
-      '전체 시·군·구': 'All Districts',
-      '전체 채널': 'All Channels',
-      '전체 도매 채널': 'All Channels',
-      '시·도 / 기준매장 변경': 'Change Base Store',
-      '🗺️ 길찾기': '🗺️ Navigate',
-      '🗺️ 지도': '🗺️ Map',
-      '3분체크': '3m Check',
-      '3분 체크': '3m Check',
-      '접수': 'Received',
-      '진행중': 'In Progress',
-      '완료': 'Completed',
-      '미방문': 'Unvisited',
-      '명함전달': 'Card Dropped',
-      '견적협의': 'Quoting',
-      '개통완료': 'Activated',
-      '정상': 'Active',
-      '휴업': 'Suspended',
-      '폐업': 'Closed',
-      '정상 가동중': 'Running',
-      '공공 API 연동 대기 (샘플)': 'Public API Ready (Sample)',
-      '데이터 업로드 센터': 'Data Upload Center',
-      '외부 인프라 바로가기': 'Ops Links',
-      '자동화 에이전트 · 설정': 'Automation & Settings',
-      '메일 다시 보내기': 'Resend Email',
-      '📧 메일 다시 보내기': '📧 Resend Email',
-      '+ 마케터 메일 문의하기': '+ Email Marketer',
-      '🆘 마케터에게 바로 도움 요청': '🆘 Request Marketer SOS',
-      '🆘 마케터 문의하기 · 메일 발송': '🆘 Contact Marketer via Email',
-      '📧 문의 접수 & 마케터 메일 보내기': '📧 Submit & Email Marketer',
-      '내 계정 관리': 'My Account',
-      '오늘': 'Today',
-      '최근 7일': 'Last 7 Days',
-      '이번 달': 'This Month',
-      '누적': 'All Time',
-      '예비소집일': 'Orientation',
-      '입학식': 'Entrance',
-      '입학예정순': 'By Incoming',
-      '달성률순': 'By Progress',
-      '정확도순': 'Relevance',
-      '최신순': 'Latest'
-    };
-
-    const NM_DICT_ZH = {
-      '통합 대시보드': '综合主看板',
-      'MAIN HUB · 오늘할일·승인': 'MAIN HUB · 待办与审批',
-      '★ 핵심 3대 SEG': '★ 核心三大业务',
-      '추가 SEG 활동': '扩展业务模块',
-      '⇄ 순서변경': '⇄ 调整顺序',
-      '⇄ 타겟변경': '⇄ 调整顺序',
-      '⇄ 주/보조 변경': '⇄ 调整顺序',
-      '⇄ 3대SEG': '⇄ 核心业务',
-      '허브': '主看板',
-      '법인': '企业',
-      '타운': '商圈',
-      '키즈': '儿童',
-      '글로벌': '国际',
-      '인구': '人口',
-      '시장': '市场',
-      '낭만': '浪漫',
-      '낭만도매': '浪漫批发',
-      '낭만도매 AX': '浪漫批发 AX',
-      '통합 관제 허브 · v5.6': '综合管控中心 · v5.6',
-      'BIZ · 소규모법인 전용': 'BIZ · 小微企业专线',
-      'TOWN · 소호 · 입주 전용': 'TOWN · 新店与新房',
-      'KIDS · 초등 · 제휴 전용': 'KIDS · 小学与合作',
-      'GLOBAL · 외국인 · 유학': 'GLOBAL · 外国人与留学',
-      'LIFE · 시니어 · 주거': 'LIFE · 银发与居住',
-      'MARKET · MS · GAP맵': 'MARKET · 份额与机会图',
-      '📍 기준 매장 (시·도 검색)': '📍 基准门店 (地区筛选)',
-      '변경 ▾': '切换 ▾',
-      '내 매장 고정': '固定本店',
-      '● 현재': '● 当前',
-      '열기 ›': '进入 ›',
-      '관리자 센터': '管理中心',
-      '메뉴안내': '菜单指南',
-      '? 메뉴안내': '? 指南',
-      '? 안내': '? 指南',
-      '? 자세히 보기': '? 查看详情',
-      'PC보기': '电脑版',
-      '모바일': '手机版',
-      '권한 전환': '切换角色',
-      '로그아웃': '退出登录',
-      '관리': '管理',
-      '메뉴': '菜单',
-      '닫기': '关闭',
-      '저장': '保存',
-      '취소': '取消',
-      '확인했어요!': '知道了！',
-      '확인': '确认',
-      '초기화': '重置',
-      '삭제': '删除',
-      '수정': '编辑',
-      '전체': '全部',
-      '판매점 사장님': '门店老板',
-      '마케터 · 관리자': '营销员 · 管理员',
-      '🏬 판매점 사장님': '🏬 门店老板',
-      '🧭 마케터 · 관리자': '🧭 营销员 · 管理员',
-      '사장님 성함': '老板姓名',
-      '생년월일 6자리': '出生日期 (6位)',
-      '휴대전화번호': '手机号码',
-      '아이디 (사번)': '账号 (工号)',
-      '비밀번호': '密码',
-      '바로 입장하기': '立即登录',
-      '마케터 · 관리자 로그인': '员工登录',
-      '이 기기에서 로그인 유지 & 기록 저장': '在此设备保持登录并保存记录',
-      '이 기기에서 로그인 유지 & 아이디 저장': '在此设备保持登录并记住账号',
-      '전국 도매영업 통합 포털': '全国批发销售综合门户',
-      '👑 총괄 관리자': '👑 总管理员',
-      '🧭 마케터': '🧭 营销员',
-      '🏬 사장님': '🏬 门店老板',
-      '바로 입장': '快速登录',
-      '기록 전체 삭제': '清除全部记录',
-      '오늘 할 일 홈': '今日待办首页',
-      '전국 관제 홈': '全国管控首页',
-      '오늘 마케터 홈': '营销员首页',
-      '사장님 초대 · 승인': '老板邀请与审批',
-      '마케터 도움 요청함': '营销员咨询箱',
-      '사장님 도움 요청함': '门店求助信箱',
-      '글로벌 상담 보드': '多语接待看板',
-      '접속 · 활동 통계': '访问与活动统计',
-      '영업자료 · 공지': '销售资料与公告',
-      '낭만도매 통합 허브': '浪漫批发综合中心',
-      '오늘의 우리 동네 돈 되는 기회': '今日周边商机速览',
-      '담당 거래선 · 오늘의 방문 동선': '负责门店与今日拜访路线',
-      '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)': '全国批发综合管控中心',
-      '소규모법인 지도': '企业商机地图',
-      '주변 회사 찾기': '查找周边企业',
-      '지식산업센터': '知识产业中心',
-      '법인 장부 · 등록': '企业客户簿·录入',
-      '내가 찜한 회사': '收藏的企业',
-      '법인 영업 현황': '企业销售进度',
-      '법인지도': '企业地图',
-      '지산센터': '产业园区',
-      '찜·등록': '收藏录入',
-      '영업현황': '销售进度',
-      '회사찾기': '找企业',
-      '찜한회사': '已收藏',
-      '우리동네 기회지도': '周边商机地图',
-      '새로 연 가게 (우리가게)': '新开店铺 (店铺套餐)',
-      '곧 입주할 아파트': '即将入住新小区',
-      '주변 소호 가게': '周边个体商铺',
-      '타운지도': '商圈地图',
-      '신규개업': '新开商铺',
-      '신축입주': '新房入住',
-      '소호상권': '周边商铺',
-      '키즈레이더 소식': '儿童雷达资讯',
-      '전국 전체': '全国总览',
-      '채널·권역별': '按渠道/大区',
-      '판매점별 학교': '门店周边学校',
-      '주변 초등학교': '周边小学',
-      '소아과·학원 제휴': '儿科与培训合作',
-      '4대 홍보 체크': '4大推广打卡',
-      '네이버 순위·블로그': 'Naver排名与博客',
-      '자료실 · 가이드': '资料库与指南',
-      '접속현황': '访问统计',
-      '외국인·다문화 밀집도': '外籍人口分布',
-      '출입국·방한객 트렌드': '入境旅客趋势',
-      '유학생·대학가 공략': '大学城留学生',
-      '시니어·효도폰 (통·반)': '银发社区分析',
-      '1인가구·MZ (원룸촌)': '单人户与公寓区',
-      '대단지·K-APT (약정주기)': '大社区合约周期',
-      '통신사 MS 현황': '运营商份额 MS',
-      '신축·인허가 선점': '新建审批抢先',
-      '사업자 생존체크': '商户存续核查',
-      '상권 갭(GAP)맵': '商圈机会图(GAP)',
-      '다문화': '外籍分布',
-      '출입국': '入境趋势',
-      '유학생': '留学生',
-      '시니어': '银发族',
-      '1인가구': '单人户',
-      '통신MS': '市场份额',
-      '신축선점': '新建审批',
-      '생존체크': '存续核查',
-      'GAP맵': '机会图',
-      '⭐ 주타겟 3대 핵심 영업': '⭐ 核心三大重点业务',
-      '📊 보조타겟 3대 데이터 허브': '📊 扩展三大数据中心',
-      '⇄ 주/보조 타겟 변경': '⇄ 调整主辅顺序',
-      '상권·인구 10개 모듈': '10项商圈人口模块',
-      '🎯 낭만도매 BIZ': '🎯 浪漫批发 BIZ (企业)',
-      '🏘️ 낭만도매 TOWN': '🏘️ 浪漫批发 TOWN (商圈)',
-      '🎓 낭만도매 KIDS': '🎓 浪漫批发 KIDS (儿童)',
-      '🌏 글로벌 · 외국인': '🌏 国际 · 外籍客群',
-      '🏡 인구 · 주거 타깃': '🏡 人口 · 居住分析',
-      '📊 상권 · 시장 분석': '📊 商圈 · 市场分析',
-      '법인 지도 열기 →': '打开企业地图 →',
-      '소호·입주 열기 →': '打开商圈新房 →',
-      '초등·제휴 열기 →': '打开小学合作 →',
-      '글로벌 허브 열기 →': '进入国际中心 →',
-      '인구·주거 열기 →': '进入人口分析 →',
-      '시장분석 열기 →': '进入市场分析 →',
-      '입장 가능 ✓': '可访问 ✓',
-      '권한 잠김': '未授权',
-      '가장 인기!': '最热门！',
-      '← 허브 홈': '← 返回主看板',
-      '소규모법인 · 지식산업센터 기업영업 관제': '小微企业 · 知识产业中心 B2B 商机雷达',
-      '신축 입주 아파트 · 신규개업 소호 상권 레이더': '新房入住小区 · 新开商铺商圈雷达',
-      '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 小学入学日程 · 异业合作 · 门店竞争力',
-      '글로벌 · 외국인 타깃 인텔리전스': '国际 · 外籍客户精准分析中心',
-      '인구 · 주거 타깃 마이크로 분석': '人口与居住社区精细化分析',
-      '상권 · 시장 전략 인텔리전스': '运营商份额与商圈机会战略分析',
-      '지도': '地图',
-      '목록': '列表',
-      '반경': '半径',
-      '유형': '类型',
-      '업종': '行业',
-      '소기업': '小企业',
-      '전체 법인 업종': '全部企业行业',
-      '전체 시·도': '全部省/市',
-      '전체 시·군·구': '全部区/县',
-      '전체 채널': '全部渠道',
-      '전체 도매 채널': '全部批发渠道',
-      '시·도 / 기준매장 변경': '切换基准门店',
-      '🗺️ 길찾기': '🗺️ 导航',
-      '🗺️ 지도': '🗺️ 地图',
-      '3분체크': '3分钟打卡',
-      '3분 체크': '3分钟打卡',
-      '접수': '已受理',
-      '진행중': '处理中',
-      '완료': '已完成',
-      '미방문': '未拜访',
-      '명함전달': '已递名片',
-      '견적협의': '报价沟通',
-      '개통완료': '已开通',
-      '정상': '正常营业',
-      '휴업': '暂停营业',
-      '폐업': '已注销',
-      '정상 가동중': '运行正常',
-      '공공 API 연동 대기 (샘플)': '公共数据 API 演示模式',
-      '데이터 업로드 센터': '数据上传中心',
-      '외부 인프라 바로가기': '外部系统直达',
-      '자동화 에이전트 · 설정': '自动化与系统设置',
-      '메일 다시 보내기': '重发邮件',
-      '📧 메일 다시 보내기': '📧 重发邮件',
-      '+ 마케터 메일 문의하기': '+ 邮件咨询营销员',
-      '🆘 마케터에게 바로 도움 요청': '🆘 一键联系营销员协助',
-      '🆘 마케터 문의하기 · 메일 발송': '🆘 联系营销员 · 邮件发送',
-      '📧 문의 접수 & 마케터 메일 보내기': '📧 提交咨询并发送邮件',
-      '내 계정 관리': '我的账号管理',
-      '오늘': '今日',
-      '최근 7일': '近7天',
-      '이번 달': '本月',
-      '누적': '累计',
-      '예비소집일': '新生报到日',
-      '입학식': '开学典礼',
-      '입학예정순': '按入学人数',
-      '달성률순': '按完成率',
-      '정확도순': '按相关度',
-      '최신순': '按最新'
-    };
-
-    const NM_PHRASES_EN = [
-      ['오늘 바로 돈 되는 기회예요!', 'today\'s high-value opportunities are ready!'],
-      ['사장님,', 'Owner,'],
-      ['반경 법인', 'Nearby Corps'],
-      ['관심 법인', 'Saved Corps'],
-      ['인근 입주단지', 'Nearby Apts'],
-      ['인근 예정세대', 'Expected Units'],
-      ['신규개업', 'New Shops'],
-      ['전국 입학예정', 'Est. Incoming'],
-      ['인근 입학예정', 'Nearby Incoming'],
-      ['우리 매장 4대홍보', 'My 4-Pt Promo'],
-      ['4대 활동 이행률', '4-Pt Activity Rate'],
-      ['추천 제휴처', 'Top Partners'],
-      ['관할 체류 외국인', 'Foreign Residents'],
-      ['최다 밀집 권역', 'Top Density Area'],
-      ['유심 골든타임', 'USIM Peak Season'],
-      ['시니어 초고밀집', 'Top Senior Zones'],
-      ['만기도래 단지', 'Expiring Apts'],
-      ['준공임박 상가', 'New Permits'],
-      ['휴·폐업 감지', 'Closed Alerts'],
-      ['거래선', 'Stores'],
-      ['반경 ', 'Radius '],
-      ['개점', ' stores'],
-      ['개사', ' firms'],
-      ['개 거점', ' hubs'],
-      ['개 단지', ' apts'],
-      ['개 통', ' zones'],
-      ['개동', ' bldgs'],
-      ['세대', ' units'],
-      ['곳', ' places'],
-      ['건', ' items'],
-      ['명', ' ppl'],
-      ['시·도 검색', 'Region Search'],
-      ['기준 거래선', 'Base Store'],
-      ['매장명 · 코드 검색', 'Search store name or code'],
-      ['검색', 'Search'],
-      ['담당 마케터', 'Assigned Marketer'],
-      ['담당:', 'PIC:'],
-      ['문의 수신 이메일', 'Inquiry Email'],
-      ['마케터 답변', 'Marketer Reply'],
-      ['답변 등록', 'Post Reply'],
-      ['답변 수정', 'Edit Reply'],
-      ['어제 새로 문 연 가게', 'Newly Opened Shops'],
-      ['곧 입주할 새 아파트', 'Upcoming Move-in Apts'],
-      ['외국인 손님 왔을 때', 'Foreign Customer Help'],
-      ['오늘 꼭 챙길 3가지', 'Top 3 Priorities Today'],
-      ['오늘 방문할 매장 길찾기', 'Today\'s Store Visit Route'],
-      ['실시간 DB 연결됨', 'Live DB Connected'],
-      ['연결 중...', 'Connecting...']
-    ];
-
-    const NM_PHRASES_ZH = [
-      ['오늘 바로 돈 되는 기회예요!', '今日高价值商机已为您备好！'],
-      ['사장님,', '老板，'],
-      ['반경 법인', '周边企业'],
-      ['관심 법인', '收藏企业'],
-      ['인근 입주단지', '周边新小区'],
-      ['인근 예정세대', '预计入住户数'],
-      ['신규개업', '新开商铺'],
-      ['전국 입학예정', '全国预计入学'],
-      ['인근 입학예정', '周边预计入学'],
-      ['우리 매장 4대홍보', '本店4项推广'],
-      ['4대 활동 이행률', '4项活动完成率'],
-      ['추천 제휴처', '推荐合作商户'],
-      ['관할 체류 외국인', '辖区外籍人口'],
-      ['최다 밀집 권역', '最密集区域'],
-      ['유심 골든타임', '电话卡旺季'],
-      ['시니어 초고밀집', '银发高密度区'],
-      ['만기도래 단지', '合约到期小区'],
-      ['준공임박 상가', '即将竣工商业'],
-      ['휴·폐업 감지', '停业异常提醒'],
-      ['거래선', '合作门店'],
-      ['반경 ', '半径 '],
-      ['개점', '家门店'],
-      ['개사', '家企业'],
-      ['개 거점', '个园区'],
-      ['개 단지', '个小区'],
-      ['개 통', '个片区'],
-      ['개동', '栋'],
-      ['세대', '户'],
-      ['곳', '处'],
-      ['건', '条'],
-      ['명', '人'],
-      ['시·도 검색', '地区筛选'],
-      ['기준 거래선', '基准门店'],
-      ['매장명 · 코드 검색', '搜索门店名称或编码'],
-      ['검색', '搜索'],
-      ['담당 마케터', '负责营销员'],
-      ['담당:', '负责人:'],
-      ['문의 수신 이메일', '接收咨询邮箱'],
-      ['마케터 답변', '营销员回复'],
-      ['답변 등록', '填写回复'],
-      ['답변 수정', '修改回复'],
-      ['어제 새로 문 연 가게', '昨日新开店铺'],
-      ['곧 입주할 새 아파트', '即将入住新小区'],
-      ['외국인 손님 왔을 때', '外籍顾客到店接待'],
-      ['오늘 꼭 챙길 3가지', '今日必办3项重点'],
-      ['오늘 방문할 매장 길찾기', '今日门店拜访与导航'],
-      ['실시간 DB 연결됨', '实时数据库已连接'],
-      ['연결 중...', '连接中...']
-    ];
-
-    function getUiLang() {
-      const saved = (localStorage.getItem(NM_UI_LANG_KEY) || 'ko').trim();
-      return ['ko', 'en', 'zh'].includes(saved) ? saved : 'ko';
-    }
-
-    function translateUiString(orig, lang) {
-      if (!orig || lang === 'ko') return orig;
-      const trimmed = orig.trim();
-      if (!trimmed || !/[가-힣]/.test(trimmed)) return orig;
-      const dict = lang === 'en' ? NM_DICT_EN : NM_DICT_ZH;
-      if (dict[trimmed]) {
-        return orig.replace(trimmed, dict[trimmed]);
-      }
-      const phrases = lang === 'en' ? NM_PHRASES_EN : NM_PHRASES_ZH;
-      let out = orig;
-      for (let i = 0; i < phrases.length; i++) {
-        if (out.includes(phrases[i][0])) {
-          out = out.split(phrases[i][0]).join(phrases[i][1]);
-        }
-      }
-      return out;
-    }
-
-    function isI18nSkippedEl(el) {
-      if (!el) return true;
-      const tag = el.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return true;
-      if (el.closest && el.closest('.nm-lang-switch, .gl-customer-box, .gl-phrase-row, [data-no-i18n="1"]')) return true;
-      return false;
-    }
-
-    function applyUiLanguageToDOM(root) {
-      if (_nmI18nLock) return;
-      _nmI18nLock = true;
-      try {
-        const lang = getUiLang();
-        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-        document.querySelectorAll('.nm-lang-btn').forEach(btn => {
-          btn.classList.toggle('is-active', btn.getAttribute('data-lang') === lang);
-        });
-
-        const base = root || document.body;
-        if (!base) return;
-
-        const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
-        let node;
-        while ((node = walker.nextNode())) {
-          const parent = node.parentElement;
-          if (!parent || isI18nSkippedEl(parent)) continue;
-          const curVal = node.nodeValue || '';
-          if (!curVal.trim()) continue;
-          let orig = NM_I18N_ORIG.get(node);
-          if (orig === undefined) {
-            if (!/[가-힣]/.test(curVal)) continue;
-            orig = curVal;
-            NM_I18N_ORIG.set(node, orig);
-          }
-          const nextVal = lang === 'ko' ? orig : translateUiString(orig, lang);
-          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
-        }
-
-        base.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(inp => {
-          if (isI18nSkippedEl(inp)) return;
-          let origPh = inp.getAttribute('data-orig-ph');
-          if (origPh === null) {
-            origPh = inp.getAttribute('placeholder') || '';
-            if (!/[가-힣]/.test(origPh)) return;
-            inp.setAttribute('data-orig-ph', origPh);
-          }
-          const nextPh = lang === 'ko' ? origPh : translateUiString(origPh, lang);
-          if (inp.getAttribute('placeholder') !== nextPh) inp.setAttribute('placeholder', nextPh);
-        });
-      } finally {
-        _nmI18nLock = false;
-      }
-    }
-
-    function setUiLang(lang) {
-      if (!['ko', 'en', 'zh'].includes(lang)) return;
-      localStorage.setItem(NM_UI_LANG_KEY, lang);
-      applyUiLanguageToDOM(document.body);
-      const msg = lang === 'en' ? 'UI language switched to English (applies across all 7 pages).'
-        : lang === 'zh' ? '界面语言已切换为简体中文（全站7个页面同步生效）。'
-        : '화면 언어가 한국어로 변경되었습니다.';
-      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast(msg);
-    }
-
-    function initUiLangEngine() {
-      applyUiLanguageToDOM(document.body);
-      if (window._nmI18nObs) return;
-      window._nmI18nObs = new MutationObserver(() => {
-        if (_nmI18nLock || getUiLang() === 'ko') return;
-        clearTimeout(_nmI18nTimer);
-        _nmI18nTimer = setTimeout(() => applyUiLanguageToDOM(document.body), 40);
-      });
-      window._nmI18nObs.observe(document.body, { childList: true, subtree: true });
-    }
-
-    initUiLangEngine();
+    /* Unified v6.1 Multilingual Engine is provided centrally by ./js/common.js */
+    if (window.NANGMAN && NANGMAN.applyUiLanguageToDOM) NANGMAN.applyUiLanguageToDOM(document.body);
   </script>
 </body>
 </html>

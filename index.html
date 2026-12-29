@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>낭만도매 AX v5.4 — 전국 도매영업 트리플 포털 (BIZ · TOWN · KIDS)</title>
+  <title>낭만도매 AX v6.1 — 전국 9대 도매 권역 통합 포털</title>
   <meta name="theme-color" content="#0B1736" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/theme.css" />
@@ -11,7 +11,7 @@
   <style>
 
     /* ========================================================================
-       v5.4 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
+       v5.6 UNIFIED PIXEL-LOCKED SHELL (IDENTICAL ACROSS HUB · BIZ · TOWN · KIDS)
        ======================================================================== */
     body { overflow-x: hidden; }
 
@@ -284,7 +284,7 @@
 
 
 
-    /* ================= v5.4 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
+    /* ================= v5.6 UNIFIED ACCOUNT & LOGOUT CONTROLS ================= */
     .btn-logout-top {
       display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px;
       border-radius: 99px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -532,7 +532,7 @@
       .kpi-4 { grid-template-columns: repeat(2, 1fr); }
     }
   
-    /* ================= v5.4 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
+    /* ================= v5.6 LIQUID GLASS 4-COL SWITCHER + SVG ICON SYSTEM ================= */
     .nm-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .nm-nav-btn .nm-svg { opacity: 0.78; transition: opacity .15s, transform .15s; }
     .nm-nav-btn:hover .nm-svg, .nm-nav-btn.is-active .nm-svg { opacity: 1; }
@@ -832,6 +832,361 @@
     .nm-prio-card strong { display: block; font-size: 13.5px; color: #0B1736; }
     .nm-prio-card small { display: block; font-size: 11px; color: var(--muted); }
 
+  
+    /* ================= v5.7 1-3-3 HIERARCHY SWITCHER + SPLIT-CINEMA HERO ================= */
+    /* 1) SIDEBAR 1-3-3 HIERARCHY (MAIN DASHBOARD / PRIMARY 3 SEG / EXTRA 3 SEG) */
+    .nm-switcher-wrap { position: relative; display: flex; flex-direction: column; gap: 7px; }
+
+    /* Row 1: Full-width Main Dashboard Command Bar */
+    .nm-hub-dash-btn {
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; height: 42px; padding: 0 11px; border-radius: 12px;
+      text-decoration: none; color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      transition: all .18s ease;
+    }
+    .nm-hub-dash-btn:hover {
+      background: rgba(59, 130, 246, 0.24); border-color: rgba(147, 197, 253, 0.55);
+      color: #fff; transform: translateY(-1px);
+    }
+    .nm-hub-dash-btn.is-cur-hub {
+      background: linear-gradient(135deg, rgba(37,99,235,0.86), rgba(14,165,233,0.78));
+      border-color: rgba(147, 197, 253, 0.85); color: #fff;
+      box-shadow: 0 6px 18px rgba(37,99,235,0.45), inset 0 1px 1.5px rgba(255,255,255,0.55);
+    }
+    .nm-hub-dash-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nm-hub-dash-ic {
+      width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,0.16); color: #fff;
+    }
+    .nm-hub-dash-txt strong { display: block; font-size: 12.5px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+    .nm-hub-dash-txt small { display: block; font-size: 9px; font-weight: 700; color: rgba(226,232,240,0.78); margin-top: 1px; }
+    .nm-hub-dash-tag {
+      font-size: 9px; font-weight: 900; letter-spacing: 0.04em;
+      padding: 2px 7px; border-radius: 99px; flex-shrink: 0;
+      background: rgba(255,255,255,0.14); color: #BAE6FD;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .nm-hub-dash-btn.is-cur-hub .nm-hub-dash-tag { background: rgba(255,255,255,0.24); color: #fff; }
+
+    /* Section micro-headers inside 1-3-3 switcher */
+    .nm-seg-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2px; margin-top: 2px; margin-bottom: -3px;
+    }
+    .nm-seg-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; }
+    .nm-seg-head.is-primary .nm-seg-label { color: #93C5FD; }
+    .nm-seg-head.is-extra { margin-top: 3px; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,0.10); }
+    .nm-seg-head.is-extra .nm-seg-label { color: rgba(148,163,184,0.72); font-weight: 700; }
+
+    /* Row 2: Prominent 3 Core SEGs (Tall Luminous Liquid Glass) */
+    .nm-seg-primary-grid {
+      position: static;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .nm-seg-primary-grid .nm-app-pill { height: 54px !important; }
+    .nm-seg-primary-grid .nm-glass-face {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.30), inset 0 1px 1.5px rgba(255,255,255,0.42), inset 0 -2px 5px rgba(0,0,0,0.32);
+    }
+    .nm-seg-primary-grid .nm-glass-face::before { opacity: 0.56; }
+    .nm-seg-primary-grid .nm-glass-face .nm-g-ko { font-size: 13.5px; font-weight: 900; }
+    .nm-seg-primary-grid .nm-glass-face .nm-g-en { font-size: 8.5px; color: rgba(226,232,240,0.84); }
+
+    /* Row 3: Understated Extra 3 SEGs (Compact & Quiet Matte Pills) */
+    .nm-seg-extra-grid {
+      position: static;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    }
+    .nm-seg-extra-grid .nm-app-pill { height: 34px !important; border-radius: 10px; }
+    .nm-seg-extra-grid .nm-glass-face {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: none;
+      backdrop-filter: blur(6px);
+    }
+    .nm-seg-extra-grid .nm-glass-face::before { opacity: 0.14; animation: none; }
+    .nm-seg-extra-grid .nm-glass-face .nm-g-ko { font-size: 11px; font-weight: 700; color: rgba(203, 213, 225, 0.80); text-shadow: none; }
+    .nm-seg-extra-grid .nm-glass-face .nm-g-en { display: none; }
+    .nm-seg-extra-grid .nm-app-pill:hover .nm-glass-face {
+      transform: translateY(-1px) scale(1.02);
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.24);
+    }
+    .nm-seg-extra-grid .nm-app-pill:hover .nm-glass-face .nm-g-ko { color: #fff; }
+    .nm-seg-extra-grid .nm-app-pill[class*="is-cur-"] .nm-glass-face .nm-g-ko { color: #fff; font-weight: 900; }
+
+    /* Mobile 1-3-3 Compact Appbar */
+    .nm-m-hub-bar {
+      display: flex; align-items: center; gap: 5px; width: 100%;
+    }
+    .nm-m-hub-link {
+      flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; border-radius: 10px; text-decoration: none;
+      background: #F1F5F9; border: 1.5px solid #CBD5E1; color: #0F172A;
+      font-size: 11.5px; font-weight: 900;
+    }
+    .nm-m-hub-link small { font-size: 9.5px; font-weight: 700; color: #64748B; }
+    .nm-m-hub-link.is-cur-hub {
+      background: linear-gradient(135deg, #2563EB, #0EA5E9); border-color: #60A5FA; color: #fff;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.32);
+    }
+    .nm-m-hub-link.is-cur-hub small { color: #E0F2FE; }
+    .nm-m-swap-chip {
+      flex-shrink: 0; padding: 6px 8px; border-radius: 10px;
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;
+      font-size: 10px; font-weight: 900; white-space: nowrap;
+    }
+    .nm-m-seg-primary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+    .nm-m-seg-primary .nm-m-app-btn {
+      padding: 7px 4px !important; background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+    }
+    .nm-m-seg-primary .nm-m-app-btn strong { font-size: 12px; }
+    .nm-m-seg-extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+    .nm-m-seg-extra .nm-m-app-btn {
+      padding: 4px 4px !important; border-radius: 8px;
+      background: #F8FAFC; border: 1px solid #E2E8F0; color: #64748B; box-shadow: none;
+    }
+    .nm-m-seg-extra .nm-m-app-btn strong { font-size: 10.5px; font-weight: 700; }
+    .nm-m-seg-extra .nm-m-app-btn small { display: none; }
+    .nm-m-seg-extra .nm-m-app-btn[class*="is-cur-"] strong { color: #fff; font-weight: 900; }
+
+    /* 2) SPLIT-GRADIENT + RIGHT-FRAMED CINEMA HERO (NO CUT-OFF HEADS + GENTLE PAN) */
+    @keyframes nmHeroSlowPan {
+      0%   { background-position: center var(--hero-pan-start, 18%); transform: scale(1.00); }
+      100% { background-position: center var(--hero-pan-end, 44%);   transform: scale(1.05); }
+    }
+
+    .ent-hero {
+      min-height: 174px !important;
+      padding: 22px 26px !important;
+      background-image: none !important;
+      background: var(--hero-bg, linear-gradient(135deg, #081534 0%, #153175 100%)) !important;
+    }
+    /* Right-side photo window with seamless left-edge alpha feathering */
+    .ent-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: min(52%, 590px);
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--hero-photo);
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center var(--hero-pan-start, 20%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 18%, #000 38%, #000 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 18%, #000 38%, #000 100%);
+      animation: nmHeroSlowPan 18s ease-in-out infinite alternate;
+      will-change: transform, background-position;
+    }
+    /* Subtle atmospheric gloss & soft edge polish */
+    .ent-hero::after {
+      background: linear-gradient(90deg, rgba(4,10,26,0.18) 0%, transparent 55%, rgba(4,10,26,0.14) 100%) !important;
+    }
+    /* Keep text + metrics neatly in the left solid-gradient zone on PC so faces are 100% unobstructed */
+    .ent-hero-top {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      gap: 12px !important;
+      max-width: 56%;
+    }
+    .ent-hero.hero-hub .ent-hero-top { max-width: 60%; }
+    .ent-hero.hero-hub .ai-brief-line { max-width: 60%; }
+
+    /* Theme-Matched Palette + Custom Vertical Framing per Photo */
+    .ent-hero.hero-hub {
+      --hero-bg: linear-gradient(125deg, #071430 0%, #102A63 52%, #1D4ED8 100%);
+      --hero-photo: url('./assets/bg-hub.png');
+      --hero-pan-start: 16%; --hero-pan-end: 42%;
+    }
+    .ent-hero.hero-biz {
+      --hero-bg: linear-gradient(125deg, #091633 0%, #173373 52%, #2563EB 100%);
+      --hero-photo: url('./assets/bg-biz.png');
+      --hero-pan-start: 18%; --hero-pan-end: 44%;
+    }
+    .ent-hero.hero-town {
+      --hero-bg: linear-gradient(125deg, #042B22 0%, #065540 52%, #059669 100%);
+      --hero-photo: url('./assets/bg-town.png');
+      --hero-pan-start: 18%; --hero-pan-end: 46%;
+    }
+    .ent-hero.hero-kids {
+      --hero-bg: linear-gradient(125deg, #082B47 0%, #035E91 52%, #0EA5E9 100%);
+      --hero-photo: url('./assets/bg-kids.png');
+      --hero-pan-start: 18%; --hero-pan-end: 48%;
+    }
+    .ent-hero.hero-global {
+      --hero-bg: linear-gradient(125deg, #0A2029 0%, #0F5955 52%, #0891B2 100%);
+      --hero-photo: url('./assets/hero-global.png');
+      --hero-pan-start: 16%; --hero-pan-end: 44%;
+    }
+    .ent-hero.hero-life {
+      --hero-bg: linear-gradient(125deg, #13361F 0%, #1A5C30 50%, #9A3412 100%);
+      --hero-photo: url('./assets/hero-life-town.png');
+      --hero-pan-start: 18%; --hero-pan-end: 46%;
+    }
+    .ent-hero.hero-market {
+      --hero-bg: linear-gradient(125deg, #091024 0%, #172B66 52%, #92400E 100%);
+      --hero-photo: url('./assets/hero-market-pro.png');
+      --hero-pan-start: 12%; --hero-pan-end: 42%;
+    }
+
+    /* Hub launch cards: keep faces framed cleanly near top-center */
+    .launch-card { background-position: center 22% !important; }
+
+    /* Mobile & Preview Mode: Full-width horizontal photo with crisp dark veil (matches 16:9 naturally) */
+    body.force-mobile .ent-hero,
+    body.force-mobile .ent-hero.hero-hub { min-height: 148px !important; padding: 16px !important; }
+    body.force-mobile .ent-hero::before {
+      width: 100% !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
+    body.force-mobile .ent-hero::after {
+      background: linear-gradient(180deg, rgba(6,14,34,0.72) 0%, rgba(6,14,34,0.44) 46%, rgba(6,14,34,0.84) 100%) !important;
+    }
+    body.force-mobile .ent-hero-top,
+    body.force-mobile .ent-hero.hero-hub .ent-hero-top,
+    body.force-mobile .ent-hero.hero-hub .ai-brief-line { max-width: 100% !important; }
+
+    @media (max-width: 960px) {
+      .ent-hero { min-height: 148px !important; padding: 16px !important; }
+      .ent-hero::before {
+        width: 100% !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+      }
+      .ent-hero::after {
+        background: linear-gradient(180deg, rgba(6,14,34,0.72) 0%, rgba(6,14,34,0.44) 46%, rgba(6,14,34,0.84) 100%) !important;
+      }
+      .ent-hero-top,
+      .ent-hero.hero-hub .ent-hero-top,
+      .ent-hero.hero-hub .ai-brief-line { max-width: 100% !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ent-hero::before { animation: none !important; }
+    }
+
+  
+    /* ================= v5.8 WIDE HOVER TOOLTIP FIX + GLOBAL UI LANG SWITCHER ================= */
+    .nm-side-head { position: relative !important; z-index: 120 !important; overflow: visible !important; }
+    .nm-switcher-wrap { position: relative !important; z-index: 130 !important; overflow: visible !important; }
+    .nm-seg-primary-grid, .nm-seg-extra-grid { position: static !important; overflow: visible !important; }
+    .nm-app-pill { perspective: none !important; position: static !important; }
+
+    /* Wide, Unclipped Hover Tooltip below entire 1-3-3 switcher */
+    .nm-app-pill .nm-tip {
+      position: absolute !important;
+      left: -4px !important;
+      right: -4px !important;
+      width: auto !important;
+      min-width: 224px !important;
+      top: calc(100% + 9px) !important;
+      z-index: 9999 !important;
+      padding: 11px 13px !important;
+      border-radius: 13px !important;
+      background: rgba(6, 14, 34, 0.98) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.78) !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08) !important;
+      text-align: left !important;
+      white-space: normal !important;
+      word-break: keep-all !important;
+      pointer-events: none !important;
+    }
+    .nm-app-pill .nm-tip b {
+      display: block !important;
+      font-size: 12.5px !important;
+      font-weight: 900 !important;
+      color: #38BDF8 !important;
+      margin-bottom: 3px !important;
+      line-height: 1.3 !important;
+    }
+    .nm-app-pill .nm-tip span {
+      display: block !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      color: #F1F5F9 !important;
+      line-height: 1.48 !important;
+    }
+
+    /* Top-Right UI Language Switcher (한 | EN | 中文) */
+    .nm-lang-switch {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 2px; border-radius: 99px;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      flex-shrink: 0;
+    }
+    .nm-lang-btn {
+      padding: 4px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; color: #475569;
+      background: transparent; border: none; cursor: pointer;
+      transition: all .14s ease; line-height: 1.1; white-space: nowrap;
+    }
+    .nm-lang-btn:hover { color: #0F172A; }
+    .nm-lang-btn.is-active {
+      background: #1D4ED8; color: #fff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+    }
+    .nm-m-header .nm-lang-switch {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.22);
+      padding: 2px;
+    }
+    .nm-m-header .nm-lang-btn {
+      padding: 3px 6px; font-size: 10px; color: rgba(226,232,240,0.88);
+    }
+    .nm-m-header .nm-lang-btn.is-active {
+      background: #38BDF8; color: #061028; box-shadow: none;
+    }
+    .nm-login-lang-row {
+      display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+      margin-bottom: 12px;
+    }
+
+  
+    /* ================= v6.1 CLEAN LIVE PILL & 9-REGION SCOPE BAR ================= */
+    .nm-live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; border: 1px solid #A7F3D0;
+      background: #ECFDF5; color: #047857; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .nm-live-pill:hover { background: #D1FAE5; }
+    .nm-live-pill.is-off { border-color: #FDE68A; background: #FFFBEB; color: #B45309; }
+    .nm-live-pill.is-checking { border-color: #BAE6FD; background: #F0F9FF; color: #0369A1; }
+    .nm-live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.22); flex-shrink: 0;
+    }
+    .nm-live-pill.is-off .nm-live-dot { background: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.22); }
+    .nm-live-pill.is-checking .nm-live-dot { background: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,0.22); }
+
+    .hub-scope-bar {
+      background: #fff; border-radius: 16px; border: 1px solid var(--line);
+      padding: 12px 15px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .hub-scope-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .hub-scope-chip {
+      padding: 5px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      cursor: pointer; transition: all .13s; white-space: nowrap;
+    }
+    .hub-scope-chip:hover { border-color: #60A5FA; color: #1D4ED8; background: #EFF6FF; }
+    .hub-scope-chip.is-on { background: #1D4ED8; border-color: #1D4ED8; color: #fff; box-shadow: 0 3px 10px rgba(29,78,216,0.25); }
+    .hub-scope-chip.is-store { background: #F8FAFC; color: #334155; font-size: 11px; padding: 4px 10px; }
+    .hub-scope-chip.is-store.is-on { background: #0B1736; border-color: #0B1736; color: #fff; }
+
   </style>
 </head>
 <body class="theme-hub">
@@ -867,12 +1222,12 @@
             <div style="display:flex; align-items:center; gap:11px;">
               <div class="nm-login-logo" style="font-size:14px;">낭만</div>
               <div>
-                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v5.4</strong>
+                <strong style="display:block; font-size:19px; font-weight:900; letter-spacing:-0.03em;">낭만도매 AX v6.1</strong>
                 <span style="font-size:11px; color:#93C5FD; font-weight:700;">전국 도매영업 통합 포털</span>
               </div>
             </div>
-            <span id="loginCloudBadge" class="cloud-pill" style="background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.22); color:#fff;">
-              <span class="cloud-dot checking"></span> 연결 확인
+            <span id="loginCloudBadge" class="nm-live-pill is-checking" style="background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.26); color:#fff;" title="실시간 서비스 상태">
+              <span class="nm-live-dot"></span><span>연결중</span>
             </span>
           </div>
           <h2 style="font-size:24px; font-weight:900; line-height:1.32; letter-spacing:-0.03em; margin-bottom:10px;">
@@ -891,6 +1246,7 @@
       </div>
 
       <div class="nm-login-form-pane">
+        <div class="nm-login-lang-row"><span style="font-size:11px; color:var(--muted); font-weight:700;">🌐</span><div class="nm-lang-switch" role="group" aria-label="Language"><button type="button" class="nm-lang-btn is-active" data-lang="ko" onclick="setUiLang('ko')">한</button><button type="button" class="nm-lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button><button type="button" class="nm-lang-btn" data-lang="zh" onclick="setUiLang('zh')">中文</button></div></div>
         <div id="recentAccountsBox" class="nm-recent-box hidden"></div>
 
         <div class="nm-login-tabs">
@@ -936,7 +1292,7 @@
             <div class="nm-brand-logo logo-hub">낭만</div>
             <div class="nm-brand-text">
               <strong>낭만도매 AX</strong>
-              <span>통합 관제 허브 · v5.4</span>
+              <span>통합 관제 허브 · v6.1</span>
             </div>
           </a>
           <div class="nm-switcher-wrap" id="nmSwitcherWrap"><div class="nm-switcher-meta"><span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span><button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button></div><div class="nm-app-switcher"><a href="./index.html" class="nm-app-pill is-cur-hub" data-key="hub" aria-label="포털 허브 (통합 홈)"><span class="nm-glass-face"><span class="nm-g-ko">허브</span><span class="nm-g-en">HUB</span></span><span class="nm-tip"><b>포털 허브 (통합 홈)</b><span>오늘 할 일 · 승인/요청함 · 자료실</span></span></a><a href="./biz.html" class="nm-app-pill" data-key="biz" aria-label="법인 BIZ (소규모법인)"><span class="nm-glass-face"><span class="nm-g-ko">법인</span><span class="nm-g-en">BIZ</span></span><span class="nm-tip"><b>법인 BIZ (소규모법인)</b><span>주변 법인 · 지식산업센터 · 영업관리</span></span></a><a href="./town.html" class="nm-app-pill" data-key="town" aria-label="타운 TOWN (소호 · 입주)"><span class="nm-glass-face"><span class="nm-g-ko">타운</span><span class="nm-g-en">TOWN</span></span><span class="nm-tip"><b>타운 TOWN (소호 · 입주)</b><span>새로 연 가게 · 곧 입주할 아파트</span></span></a><a href="./kids.html" class="nm-app-pill" data-key="kids" aria-label="키즈 KIDS (초등 · 제휴)"><span class="nm-glass-face"><span class="nm-g-ko">키즈</span><span class="nm-g-en">KIDS</span></span><span class="nm-tip"><b>키즈 KIDS (초등 · 제휴)</b><span>2027 예비소집일 · 학원제휴 · 블로그</span></span></a></div><div class="nm-app-switcher-sub"><a href="./hub-global.html" class="nm-app-pill" data-key="global" aria-label="글로벌 · 외국인 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">글로벌</span><span class="nm-g-en">GLOBAL</span></span><span class="nm-tip"><b>글로벌 · 외국인 (좌측 3개)</b><span>다문화 밀집도 · 출입국 방한객 · 대학가 유학생</span></span></a><a href="./hub-life-town.html" class="nm-app-pill" data-key="life" aria-label="인구 · 주거 타깃 (좌측 3개)"><span class="nm-glass-face"><span class="nm-g-ko">인구</span><span class="nm-g-en">LIFE</span></span><span class="nm-tip"><b>인구 · 주거 타깃 (좌측 3개)</b><span>통·반 시니어 · 2030 1인가구 · 대단지 K-APT</span></span></a><a href="./hub-market-pro.html" class="nm-app-pill" data-key="market" aria-label="상권 · 시장 분석 (좌측 4개)"><span class="nm-glass-face"><span class="nm-g-ko">시장</span><span class="nm-g-en">MARKET</span></span><span class="nm-tip"><b>상권 · 시장 분석 (좌측 4개)</b><span>통신사 MS · 신축인허가 · 생존체크 · GAP맵</span></span></a></div></div>
@@ -963,6 +1319,7 @@
       <div class="nm-main">
         <header class="nm-m-header">
           <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <div class="nm-lang-switch" role="group" aria-label="Language"><button type="button" class="nm-lang-btn is-active" data-lang="ko" onclick="setUiLang('ko')">한</button><button type="button" class="nm-lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button><button type="button" class="nm-lang-btn" data-lang="zh" onclick="setUiLang('zh')">中文</button></div>
             <div class="nm-brand-logo logo-hub" style="width:30px; height:30px; font-size:10px; border-radius:9px;">낭만</div>
             <strong style="font-size:14.5px; font-weight:900; white-space:nowrap;">낭만도매</strong>
             <span id="mCloudDot" class="cloud-dot online"></span>
@@ -980,11 +1337,12 @@
         <header class="nm-topbar">
           <div class="nm-topbar-left">
             <h1 id="hubPageTitle">낭만도매 통합 허브</h1>
-            <button type="button" id="hubCloudPill" class="cloud-pill" onclick="manualCloudSync()" title="클릭하여 최신 데이터 새로고침">
-              <span class="cloud-dot checking"></span> 연결 중...
+            <button type="button" id="hubCloudPill" class="nm-live-pill is-checking" onclick="manualCloudSync()" title="실시간 동기화 상태 (클릭 시 새로고침)">
+              <span class="nm-live-dot"></span><span>연결중</span>
             </button>
           </div>
           <div class="nm-topbar-right">
+            <div class="nm-lang-switch" role="group" aria-label="Language"><button type="button" class="nm-lang-btn is-active" data-lang="ko" onclick="setUiLang('ko')">한</button><button type="button" class="nm-lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button><button type="button" class="nm-lang-btn" data-lang="zh" onclick="setUiLang('zh')">中文</button></div>
             <button type="button" id="topAdminConsoleBtn" class="btn-admin-console hidden" onclick="setHubTab('admin')"><svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 관리자 센터</button>
             <button type="button" class="btn-help-circle" onclick="openEasyAppGuideModal()"><svg class="nm-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 메뉴안내</button>
             <div class="view-toggle-group">
@@ -1022,6 +1380,7 @@
       ticketFilter: '전체',
       globalLang: 'vi',
       globalBigMode: false,
+      globalCat: '전체',
       resFilter: 'ALL',
       routeCodes: new Set(),
       visitSearch: '',
@@ -1042,7 +1401,7 @@
     };
 
 
-    /* ================= SHARED v5.4 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
+    /* ================= SHARED v5.6 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
       const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
@@ -1133,26 +1492,47 @@
 
     function renderUnifiedSwitchers() {
       const prio = getTargetPriority();
-      const row1Keys = ['hub', ...prio.primary];
-      const row2Keys = prio.secondary;
+      const primaryKeys = prio.primary;
+      const extraKeys = prio.secondary;
+      const hubCur = NM_CUR_PAGE === 'hub' ? ' is-cur-hub' : '';
 
       const wrap = document.getElementById('nmSwitcherWrap');
       if (wrap) {
         wrap.innerHTML = `
-          <div class="nm-switcher-meta">
-            <span class="nm-switcher-label">허브 + 주타겟 3 / 보조 3</span>
-            <button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="주타겟과 보조타겟 순서 변경">⇄ 타겟변경</button>
+          <a href="./index.html" class="nm-hub-dash-btn${hubCur}" data-key="hub" aria-label="통합 대시보드 (메인 허브)">
+            <span class="nm-hub-dash-left">
+              <span class="nm-hub-dash-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+              <span class="nm-hub-dash-txt">
+                <strong>통합 대시보드</strong>
+                <small>MAIN HUB · 오늘할일·승인</small>
+              </span>
+            </span>
+            <span class="nm-hub-dash-tag">${NM_CUR_PAGE === 'hub' ? '● HOME' : 'HUB ›'}</span>
+          </a>
+          <div class="nm-seg-head is-primary">
+            <span class="nm-seg-label">★ 핵심 3대 SEG</span>
+            <button type="button" class="nm-switcher-swap" onclick="openTargetPriorityModal()" title="핵심 3대 SEG와 추가 SEG 순서 변경">⇄ 순서변경</button>
           </div>
-          <div class="nm-app-switcher">${row1Keys.map(buildDesktopPillHTML).join('')}</div>
-          <div class="nm-app-switcher-sub">${row2Keys.map(buildDesktopPillHTML).join('')}</div>
+          <div class="nm-seg-primary-grid">${primaryKeys.map(buildDesktopPillHTML).join('')}</div>
+          <div class="nm-seg-head is-extra">
+            <span class="nm-seg-label">추가 SEG 활동</span>
+          </div>
+          <div class="nm-seg-extra-grid">${extraKeys.map(buildDesktopPillHTML).join('')}</div>
         `;
       }
 
       const mBar = document.getElementById('nmMobileAppbar');
       if (mBar) {
         mBar.innerHTML = `
-          <div class="nm-m-appbar-row1">${row1Keys.map(buildMobilePillHTML).join('')}</div>
-          <div class="nm-m-appbar-row2">${row2Keys.map(buildMobilePillHTML).join('')}</div>
+          <div class="nm-m-hub-bar">
+            <a href="./index.html" class="nm-m-hub-link${hubCur}" data-app-tip="통합 대시보드 (메인 허브): 오늘 할 일, 사장님 승인, 도움 요청함을 관리합니다.">
+              <span>🏠 통합 대시보드 <small>HUB</small></span>
+              <small>${NM_CUR_PAGE === 'hub' ? '● 현재' : '열기 ›'}</small>
+            </a>
+            <button type="button" class="nm-m-swap-chip" onclick="openTargetPriorityModal()">⇄ 3대SEG</button>
+          </div>
+          <div class="nm-m-seg-primary">${primaryKeys.map(buildMobilePillHTML).join('')}</div>
+          <div class="nm-m-seg-extra">${extraKeys.map(buildMobilePillHTML).join('')}</div>
         `;
         if (typeof bindMobileAppbarTips === 'function') bindMobileAppbarTips();
       }
@@ -1313,12 +1693,13 @@
       const demoBox = document.getElementById('demoLoginBox');
       if (demoBox) demoBox.classList.toggle('hidden', !settings.showDemoLogin);
 
-      updateCloudBadges('checking', 'Supabase 서울 서버 연결 중...');
+      updateCloudBadges('checking', '연결중');
       const syncRes = await NANGMAN.syncPortalFromCloud();
       if (syncRes.ok) {
-        updateCloudBadges('online', `☁️ 실시간 DB 연결됨 (${NANGMAN.getCloudState().lastSync.slice(11)})`);
+        const ts = (NANGMAN.getCloudState().lastSync || NANGMAN.nowStr());
+        updateCloudBadges('online', '실시간', `실시간 연결됨 · 최근 동기화 ${ts} (클릭 시 새로고침)`);
       } else {
-        updateCloudBadges('error', `⚠️ 오프라인 캐시 모드`);
+        updateCloudBadges('error', '오프라인', '오프라인 모드 (클릭 시 재연결)');
       }
 
       const params = new URLSearchParams(window.location.search);
@@ -1330,6 +1711,8 @@
         return;
       }
 
+      const initTab = params.get('tab');
+      if (['home','owners','tickets','global','stats','resources','admin'].includes(initTab)) HUB.tab = initTab;
       HUB.user = NANGMAN.getSession();
       if (HUB.user) showHub();
       else showLogin();
@@ -1350,7 +1733,7 @@
     async function submitInviteRequest(e) {
       e.preventDefault();
       const db = NANGMAN.getDB();
-      const st = db.stores.find(s => s.code === HUB.inviteStoreCode) || { code: HUB.inviteStoreCode, name: HUB.inviteStoreCode, channel: '수도권 판매점', marketer: '김도현' };
+      const st = db.stores.find(s => s.code === HUB.inviteStoreCode) || { code: HUB.inviteStoreCode, name: HUB.inviteStoreCode, channel: '강북도매', marketer: '김도현' };
       const mk = db.staff.find(x => x.id === HUB.inviteMarketerId);
       const req = {
         id: 'req_' + Date.now(),
@@ -1377,26 +1760,37 @@
       else showLogin();
     }
 
-    function updateCloudBadges(status, text) {
-      const html = `<span class="cloud-dot ${status}"></span> <span>${text}</span>`;
+    function updateCloudBadges(status, text, tipTitle) {
+      const label = text || (status === 'online' ? '실시간' : status === 'checking' ? '연결중' : '오프라인');
+      const html = `<span class="nm-live-dot"></span><span>${label}</span>`;
+      const cls = status === 'online' ? '' : status === 'checking' ? ' is-checking' : ' is-off';
       const b1 = document.getElementById('loginCloudBadge');
       const b2 = document.getElementById('hubCloudPill');
       const md = document.getElementById('mCloudDot');
-      if (b1) b1.innerHTML = html;
-      if (b2) b2.innerHTML = html;
+      if (b1) {
+        b1.innerHTML = html;
+        b1.className = 'nm-live-pill' + cls;
+        if (tipTitle) b1.title = tipTitle;
+      }
+      if (b2) {
+        b2.innerHTML = html;
+        b2.className = 'nm-live-pill' + cls;
+        if (tipTitle) b2.title = tipTitle;
+      }
       if (md) md.className = `cloud-dot ${status}`;
     }
 
     async function manualCloudSync() {
-      updateCloudBadges('checking', '클라우드 동기화 중...');
+      updateCloudBadges('checking', '동기화중', '최신 데이터를 불러오는 중...');
       const res = await NANGMAN.syncPortalFromCloud();
       if (res.ok) {
-        updateCloudBadges('online', `☁️ 실시간 DB 연결됨 (${NANGMAN.getCloudState().lastSync.slice(11)})`);
-        NANGMAN.toast('Supabase 서울 서버와 최신 데이터를 동기화했습니다!');
+        const ts = (NANGMAN.getCloudState().lastSync || NANGMAN.nowStr());
+        updateCloudBadges('online', '실시간', `실시간 연결됨 · 최근 동기화 ${ts} (클릭 시 새로고침)`);
+        NANGMAN.toast('최신 데이터를 반영했습니다.');
         renderHub();
       } else {
-        updateCloudBadges('error', `⚠️ 연결 오류`);
-        NANGMAN.toast(`동기화 오류: ${res.error}`);
+        updateCloudBadges('error', '오프라인', '오프라인 모드 (클릭 시 재연결)');
+        NANGMAN.toast('연결이 불안정해 임시 보관 데이터로 표시 중입니다.');
       }
     }
 
@@ -1563,7 +1957,12 @@
     function getScopedStores(db) {
       if (HUB.user.role === 'ADMIN') return db.stores;
       if (HUB.user.role === 'MARKETER') {
-        const mine = db.stores.filter(s => s.marketer === HUB.user.name || s.channel === HUB.user.channel);
+        const myReg = NANGMAN.inferWholesaleRegion(HUB.user);
+        const mine = db.stores.filter(s =>
+          s.marketer === HUB.user.name ||
+          NANGMAN.inferWholesaleRegion(s) === myReg ||
+          s.channel === HUB.user.channel
+        );
         return mine.length > 0 ? mine : db.stores;
       }
       const own = db.stores.filter(s => s.code === HUB.user.storeCode || s.name === HUB.user.storeName);
@@ -1594,14 +1993,14 @@
         ? [
             { key: 'home', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>', label: '오늘 할 일 홈' },
             { key: 'tickets', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>', label: '마케터 도움 요청함', tag: pendingTickets || '' },
-            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '외국인 6개 국어 카드' },
+            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '글로벌 상담 보드', tag: '6개어' },
             { key: 'resources', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>', label: '영업자료 · 공지' }
           ]
         : [
             { key: 'home', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>', label: role === 'ADMIN' ? '전국 관제 홈' : '오늘 마케터 홈' },
             { key: 'owners', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>', label: '사장님 초대 · 승인', tag: pendingReqs || '', alert: pendingReqs > 0 },
             { key: 'tickets', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>', label: '사장님 도움 요청함', tag: pendingTickets || '', alert: pendingTickets > 0 },
-            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '외국인 6개 국어 카드' },
+            { key: 'global', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>', label: '글로벌 상담 보드', tag: '6개어' },
             { key: 'stats', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>', label: '접속 · 활동 통계' },
             { key: 'resources', icon: '<svg class="nm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>', label: '영업자료 · 공지' }
           ];
@@ -1636,7 +2035,7 @@
 
       const titles = {
         home: role === 'OWNER' ? '오늘의 우리 동네 돈 되는 기회' : role === 'MARKETER' ? '담당 거래선 · 오늘의 방문 동선' : '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)',
-        global: '외국인 6개 국어 즉시 상담 카드',
+        global: '글로벌 상담 보드 (6개 국어 · 30문장 매장 응대)',
         owners: '판매점 사장님 초대 · 1클릭 승인 관리',
         tickets: '사장님 도움 요청함 (견적 · 동행 지원)',
         stats: '전국 도매 통합 접속 · 활용 통계',
@@ -1655,33 +2054,132 @@
       else if (HUB.tab === 'admin') renderAdminConsole(db, el);
     }
 
+    function selectHubRegion(regKey) {
+      if (!HUB.user || HUB.user.role === 'OWNER') return;
+      NANGMAN.setActiveRegion(regKey, { syncBaseStore: true });
+      const db = NANGMAN.getDB();
+      if (regKey !== '전체') {
+        const hit = db.stores.find(s => NANGMAN.inferWholesaleRegion(s) === regKey);
+        if (hit) NANGMAN.saveBaseStoreCode(hit.code);
+      }
+      renderHub();
+    }
+
+    function selectHubStoreDrill(storeCode) {
+      const db = NANGMAN.getDB();
+      const hit = db.stores.find(s => s.code === storeCode);
+      if (!hit) return;
+      NANGMAN.saveBaseStoreCode(hit.code);
+      NANGMAN.setActiveRegion(NANGMAN.inferWholesaleRegion(hit), { syncBaseStore: false });
+      renderHub();
+      NANGMAN.toast(`[${hit.name}] 매장 주소 기준으로 모든 허브 데이터를 전환했습니다.`);
+    }
+
+    function buildHubScopeBar(db, myStore, activeReg, allScopedStores) {
+      const role = HUB.user.role;
+      const regions = NANGMAN.REGIONS_9 || [];
+      const regStores = activeReg === '전체'
+        ? allScopedStores
+        : allScopedStores.filter(s => NANGMAN.inferWholesaleRegion(s) === activeReg);
+
+      if (role === 'OWNER') {
+        const st = myStore || allScopedStores[0];
+        return `
+          <div class="hub-scope-bar" style="border:1.5px solid #2563EB;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <strong style="font-size:12.5px; color:#0B1736;">🏬 내 매장 주소 기준 (${activeReg})</strong>
+                <span class="badge badge-blue">${st ? st.name : '등록 매장'}</span>
+                <span style="font-size:11.5px; color:var(--muted);">${st ? (st.addr || `${st.sido} ${st.sigungu}`) : ''}</span>
+              </div>
+              <span class="badge badge-slate" style="font-size:11px;">내 매장 GPS 고정 · 주변 거리순</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (role === 'MARKETER') {
+        return `
+          <div class="hub-scope-bar">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:12.5px; color:#0B1736;">🧭 담당 권역 [${activeReg}] 판매점 주소 전환 (${regStores.length}개점)</strong>
+              <span style="font-size:11.5px; color:var(--muted);">현재 기준 매장: <strong>${myStore ? myStore.name : '-'}</strong></span>
+            </div>
+            <div class="hub-scope-chips">
+              ${regStores.map(st => `<button type="button" class="hub-scope-chip is-store ${myStore && st.code===myStore.code?'is-on':''}" onclick="selectHubStoreDrill('${st.code}')">🏬 ${st.name}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="hub-scope-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:12.5px; color:#0B1736;">📍 전국 9대 도매 권역 관제 &amp; 판매점 드릴다운</strong>
+            <span style="font-size:11.5px; color:var(--muted);">선택 범위: <strong style="color:#1D4ED8;">${activeReg === '전체' ? '전국 9대 도매 전체' : activeReg}</strong> · 기준 매장 <strong>${myStore ? myStore.name : '-'}</strong></span>
+          </div>
+          <div class="hub-scope-chips">
+            <button type="button" class="hub-scope-chip ${activeReg==='전체'?'is-on':''}" onclick="selectHubRegion('전체')">전체 (9권역)</button>
+            ${regions.map(r => `<button type="button" class="hub-scope-chip ${activeReg===r.key?'is-on':''}" onclick="selectHubRegion('${r.key}')">${r.key}</button>`).join('')}
+          </div>
+          ${activeReg !== '전체' && regStores.length > 0 ? `
+            <div class="hub-scope-chips" style="padding-top:6px; border-top:1px dashed var(--line);">
+              <span style="font-size:11px; font-weight:800; color:#475569;">판매점 시점:</span>
+              ${regStores.map(st => `<button type="button" class="hub-scope-chip is-store ${myStore && st.code===myStore.code?'is-on':''}" onclick="selectHubStoreDrill('${st.code}')">🏬 ${st.name}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderHomeTab(db, el) {
       const role = HUB.user.role;
       const isMgr = role !== 'OWNER';
-      const scopedStores = getScopedStores(db);
-      const myStore = NANGMAN.resolveBaseStore(HUB.user, scopedStores);
+      const allScopedStores = getScopedStores(db);
+      const myStore = NANGMAN.resolveBaseStore(HUB.user, allScopedStores);
+      const activeReg = role === 'ADMIN'
+        ? NANGMAN.getActiveRegion()
+        : NANGMAN.inferWholesaleRegion(myStore || HUB.user);
+
+      const scopedStores = (role === 'ADMIN' && activeReg !== '전체')
+        ? allScopedStores.filter(s => NANGMAN.inferWholesaleRegion(s) === activeReg)
+        : allScopedStores;
+
+      const summary = NANGMAN.getRegionDashboardSummary(activeReg);
       const briefingLines = NANGMAN.buildStoreBriefing(myStore, db);
       const bizAllowed = isMgr || HUB.user.appBiz !== false;
       const townAllowed = isMgr || HUB.user.appTown !== false;
       const kidsAllowed = isMgr || HUB.user.appKids !== false;
 
-      const nearOpenings = (db.newOpenings || []).filter(x => role === 'ADMIN' || !myStore || x.sido === myStore.sido || NANGMAN.calcDist(myStore.lat, myStore.lng, x.lat, x.lng) <= 8000);
-      const nearApts = (db.moveInApts || []).filter(x => role === 'ADMIN' || !myStore || x.sido === myStore.sido || NANGMAN.calcDist(myStore.lat, myStore.lng, x.lat, x.lng) <= 15000);
-      const pendingReqs = (db.ownerRequests || []).filter(r => r.status === '대기');
-      const openTickets = (db.tickets || []).filter(t => t.status !== '완료');
+      const nearOpenings = role === 'OWNER'
+        ? (db.newOpenings || []).filter(x => !myStore || NANGMAN.calcDist(myStore.lat, myStore.lng, x.lat, x.lng) <= 8000 || NANGMAN.inferWholesaleRegion(x) === activeReg)
+        : summary.openings;
+      const nearApts = role === 'OWNER'
+        ? (db.moveInApts || []).filter(x => !myStore || NANGMAN.calcDist(myStore.lat, myStore.lng, x.lat, x.lng) <= 15000 || NANGMAN.inferWholesaleRegion(x) === activeReg)
+        : summary.apts;
+      const nearHouseholds = nearApts.reduce((acc, a) => acc + (Number(a.households) || 0), 0);
+
+      const pendingReqs = (db.ownerRequests || []).filter(r => r.status === '대기' && (activeReg === '전체' || NANGMAN.inferWholesaleRegion(r) === activeReg));
+      const openTickets = (role === 'ADMIN' ? summary.tickets : (db.tickets || []).filter(t => t.ownerId === HUB.user.id || t.marketerName === HUB.user.name || NANGMAN.inferWholesaleRegion(t) === activeReg))
+        .filter(t => t.status !== '완료');
       const riskStores = scopedStores.filter(s => {
         const a = s.kidsActs || {};
         return ((a.place?1:0)+(a.karrot?1:0)+((a.kakao ?? a.ucrm)?1:0)+(a.field?1:0)) <= 1;
       });
       const showAllBrief = HUB.briefExpanded;
+      const scopeLabel = role === 'OWNER'
+        ? (myStore ? myStore.name : '내 매장')
+        : (activeReg === '전체' ? '전국 9대 도매' : activeReg);
 
       el.innerHTML = `
         <div class="ent-hero hero-hub">
           <div class="ent-hero-top">
             <div>
-              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v5.4 · ${NANGMAN.nowStr().slice(0,10)}</span>
+              <span class="ent-hero-eyebrow">⚡ 낭만도매 AX v6.1 · ${scopeLabel} · ${NANGMAN.nowStr().slice(0,10)}</span>
               <h2>${HUB.user.name}${role==='OWNER'?' 사장님':'님'}, 오늘 바로 돈 되는 기회예요!</h2>
-              <p>${role==='OWNER' ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳이 대기 중이에요.` : `전국 거래선 ${db.stores.length}개점 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 연결되어 있어요.`}</p>
+              <p>${role==='OWNER'
+                ? `우리 매장(${myStore ? myStore.name : '등록매장'}) 주변 새 가게 ${nearOpenings.length}곳 · 입주 아파트 ${nearApts.length}곳(${nearHouseholds.toLocaleString()}세대)이 대기 중이에요.`
+                : `${scopeLabel} 거래선 ${scopedStores.length}개점 · 핵심 법인 ${summary.leads.length}곳 · 승인대기 ${pendingReqs.length}건 · 도움요청 ${openTickets.length}건이 실시간 연동 중이에요.`}</p>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
               <button type="button" class="brief-toggle-btn" onclick="toggleBrief()">
@@ -1696,6 +2194,8 @@
             </div>
           ` : ''}
         </div>
+
+        ${buildHubScopeBar(db, myStore, activeReg, allScopedStores)}
 
         ${role !== 'ADMIN' ? `
           <div class="easy-guide-strip">
@@ -1721,12 +2221,18 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">🎯 낭만도매 BIZ</h2>
                   <p style="font-size:12.5px; color:#EFF6FF; line-height:1.5;">
-                    주변 회사(법인)·지식산업센터 찾기, 담당자(키맨) 메모 + 🌏 외국인 6개 국어 카드
+                    ${summary.segs.biz.sub} · 주변 법인·지식산업센터 키맨 공략
                   </p>
                 </div>
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <span class="btn btn-sm" style="background:#fff; color:#1E3A8A; font-weight:900;">법인 지도 열기 →</span>
-                  <span style="font-size:11.5px; color:#DBEAFE; font-weight:700;">거래선 ${db.stores.length}개점</span>
+                <div>
+                  <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <span class="btn btn-sm" style="background:#fff; color:#1E3A8A; font-weight:900;">법인 지도 열기 →</span>
+                    <span style="font-size:11.5px; color:#DBEAFE; font-weight:700;">거래선 ${scopedStores.length}개점</span>
+                  </div>
+                  <div class="hub-kpi-strip">
+                    <span style="color:#BAE6FD;">${scopeLabel} 법인 타깃</span>
+                    <span class="hub-kpi-pill">${summary.segs.biz.label}</span>
+                  </div>
                 </div>
               </a>`,
             town: `
@@ -1738,12 +2244,18 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">🏘️ 낭만도매 TOWN</h2>
                   <p style="font-size:12.5px; color:#ECFDF5; line-height:1.5;">
-                    🔥 어제 문 연 가게 ${nearOpenings.length}곳(우리가게패키지) · 🏘️ 곧 입주할 아파트 ${nearApts.length}곳 + 🌏 외국인 카드
+                    🔥 신규 개업 ${nearOpenings.length}곳(우리가게패키지) · 🏘️ 입주 예정 ${nearApts.length}개 단지
                   </p>
                 </div>
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <span class="btn btn-sm" style="background:#fff; color:#065F46; font-weight:900;">소호·입주 열기 →</span>
-                  <span style="font-size:11.5px; color:#D1FAE5; font-weight:700;">가장 인기!</span>
+                <div>
+                  <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <span class="btn btn-sm" style="background:#fff; color:#065F46; font-weight:900;">소호·입주 열기 →</span>
+                    <span style="font-size:11.5px; color:#D1FAE5; font-weight:700;">가장 인기!</span>
+                  </div>
+                  <div class="hub-kpi-strip">
+                    <span style="color:#D1FAE5;">${scopeLabel} 입주·개업</span>
+                    <span class="hub-kpi-pill">${nearHouseholds.toLocaleString()}세대</span>
+                  </div>
                 </div>
               </a>`,
             kids: `
@@ -1755,12 +2267,18 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">🎓 낭만도매 KIDS</h2>
                   <p style="font-size:12.5px; color:#F0F9FF; line-height:1.5;">
-                    2027 초등 예비소집일, 태권도·소아과 제휴, 네이버 순위·블로그 + 🌏 외국인 카드
+                    ${summary.segs.kids.sub} · 2027 예비소집일·소아과/태권도 제휴
                   </p>
                 </div>
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <span class="btn btn-sm" style="background:#fff; color:#0369A1; font-weight:900;">초등·제휴 열기 →</span>
-                  <span style="font-size:11.5px; color:#E0F2FE; font-weight:700;">4대 홍보 체크</span>
+                <div>
+                  <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <span class="btn btn-sm" style="background:#fff; color:#0369A1; font-weight:900;">초등·제휴 열기 →</span>
+                    <span style="font-size:11.5px; color:#E0F2FE; font-weight:700;">4대 홍보 체크</span>
+                  </div>
+                  <div class="hub-kpi-strip">
+                    <span style="color:#E0F2FE;">${scopeLabel} 4대 활동</span>
+                    <span class="hub-kpi-pill">${summary.segs.kids.label}</span>
+                  </div>
                 </div>
               </a>`,
             global: `
@@ -1772,7 +2290,7 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">🌏 글로벌 · 외국인</h2>
                   <p style="font-size:12.5px; color:#ECFEFF; line-height:1.5;">
-                    국적별 다문화 밀집도 · 출입국 방한객 트렌드 · 대학가 유학생 공략
+                    ${summary.segs.global.sub} · 다문화 밀집도 · 대학가 유학생 공략
                   </p>
                 </div>
                 <div>
@@ -1781,8 +2299,8 @@
                     <span style="font-size:11.5px; color:#A5F3FC; font-weight:700;">다국어 POP 매칭</span>
                   </div>
                   <div class="hub-kpi-strip">
-                    <span style="color:#A5F3FC;">외국인 최다: 원곡·선부권</span>
-                    <span class="hub-kpi-pill">48,920명</span>
+                    <span style="color:#A5F3FC;">${scopeLabel} 외국인 거점</span>
+                    <span class="hub-kpi-pill">${summary.segs.global.label}</span>
                   </div>
                 </div>
               </a>`,
@@ -1795,7 +2313,7 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">🏡 인구 · 주거 타깃</h2>
                   <p style="font-size:12.5px; color:#F0FDF4; line-height:1.5;">
-                    통·반 시니어 효도폰 · 2030 1인가구 원룸촌 · 대단지 K-APT 약정주기
+                    ${summary.segs.lifeTown.sub} · 시니어·1인가구·K-APT 약정주기
                   </p>
                 </div>
                 <div>
@@ -1804,8 +2322,8 @@
                     <span style="font-size:11.5px; color:#DCFCE7; font-weight:700;">통·반 정밀 타깃</span>
                   </div>
                   <div class="hub-kpi-strip">
-                    <span style="color:#FDE68A;">약정만기 도래 추정</span>
-                    <span class="hub-kpi-pill">18개 단지</span>
+                    <span style="color:#FDE68A;">${scopeLabel} 입주·주거</span>
+                    <span class="hub-kpi-pill">${summary.segs.lifeTown.label}</span>
                   </div>
                 </div>
               </a>`,
@@ -1818,7 +2336,7 @@
                   </div>
                   <h2 style="font-size:21px; font-weight:900; margin-bottom:4px;">📊 상권 · 시장 분석</h2>
                   <p style="font-size:12.5px; color:#EFF6FF; line-height:1.5;">
-                    통신사 MS 브리핑 · 신축 인허가 선점 · 사업자 생존체크 · 상권 GAP맵
+                    ${summary.segs.marketPro.sub} · 통신사 MS · 신축인허가 · GAP맵
                   </p>
                 </div>
                 <div>
@@ -1827,8 +2345,8 @@
                     <span style="font-size:11.5px; color:#FDE68A; font-weight:700;">점장 브리핑용</span>
                   </div>
                   <div class="hub-kpi-strip">
-                    <span style="color:#FCD34D;">휴·폐업 의심 감지</span>
-                    <span class="hub-kpi-pill">12건</span>
+                    <span style="color:#FCD34D;">${scopeLabel} 상권 기회</span>
+                    <span class="hub-kpi-pill">${summary.segs.marketPro.label}</span>
                   </div>
                 </div>
               </a>`
@@ -1884,7 +2402,7 @@
           <button type="button" class="weapon-card" onclick="setHubTab('global')">
             <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
               <span class="badge badge-blue">🌏 외국인 손님 왔을 때</span>
-              <strong style="color:var(--indigo-600); font-size:13.5px;">6개 국어 카드 ›</strong>
+              <strong style="color:var(--indigo-600); font-size:13.5px;">글로벌 상담 보드 ›</strong>
             </div>
             <div style="font-size:12px; color:var(--muted);">베트남·중국·태국·영어·러시아·우즈벡 큰 글씨 바로 보여주기</div>
           </button>
@@ -1894,7 +2412,7 @@
           <div class="grid-2">
             <div class="panel">
               <div class="panel-head">
-                <div><h3>🚨 오늘 꼭 챙길 3가지</h3><p>누르면 바로 처리 화면으로 이동해요.</p></div>
+                <div><h3>🚨 오늘 꼭 챙길 3가지 (${scopeLabel})</h3><p>누르면 바로 처리 화면으로 이동해요.</p></div>
                 <button type="button" class="btn btn-primary btn-xs" onclick="setHubTab('owners')">📩 초대·승인 열기</button>
               </div>
               <div class="panel-body">
@@ -1966,15 +2484,214 @@
       `;
     }
 
-    function openOwnerQuickSosModal() {
+    /* ================= v5.6 MARKETER EMAIL & TWO-WAY REPLY ENGINE ================= */
+    const DEFAULT_MARKETER_EMAIL = 'kisun@lguplus.co.kr';
+    const MAIL_BRIDGE_KEY = 'nangman_mail_bridge_url_v1';
+    const STAFF_EMAIL_MAP_KEY = 'nangman_staff_emails_v1';
+    const TICKET_REPLY_MAP_KEY = 'nangman_ticket_replies_v1';
+
+    function getMailBridgeUrl() {
+      return (localStorage.getItem(MAIL_BRIDGE_KEY) || '').trim();
+    }
+    function saveMailBridgeUrl(url) {
+      localStorage.setItem(MAIL_BRIDGE_KEY, (url || '').trim());
+    }
+    function getStaffEmailMap() {
+      try { return JSON.parse(localStorage.getItem(STAFF_EMAIL_MAP_KEY) || '{}'); } catch { return {}; }
+    }
+    function setStaffEmailLocal(staffId, email) {
+      const m = getStaffEmailMap();
+      m[staffId] = (email || '').trim();
+      localStorage.setItem(STAFF_EMAIL_MAP_KEY, JSON.stringify(m));
+    }
+    function getStaffEmail(st) {
+      if (!st) return DEFAULT_MARKETER_EMAIL;
+      const m = getStaffEmailMap();
+      return (st.email || m[st.id] || DEFAULT_MARKETER_EMAIL).trim();
+    }
+    function resolveMarketerEmail(db, marketerId, marketerName) {
+      const staff = (db && db.staff) || [];
+      const found = staff.find(s => s.id === marketerId) || staff.find(s => s.name === marketerName);
+      return getStaffEmail(found);
+    }
+    function getTicketReplyMap() {
+      try { return JSON.parse(localStorage.getItem(TICKET_REPLY_MAP_KEY) || '{}'); } catch { return {}; }
+    }
+    function getTicketReply(t) {
+      if (t.replyNote || t.reply_note) {
+        return { note: t.replyNote || t.reply_note, at: t.repliedAt || t.replied_at || '', by: t.repliedBy || t.replied_by || t.marketerName || '마케터' };
+      }
+      return getTicketReplyMap()[t.id] || null;
+    }
+    function saveTicketReplyLocal(ticketId, note, by) {
+      const m = getTicketReplyMap();
+      m[ticketId] = { note, at: NANGMAN.nowStr(), by };
+      localStorage.setItem(TICKET_REPLY_MAP_KEY, JSON.stringify(m));
+    }
+    function buildInquiryEmailPayload(tk, toEmail) {
+      const subject = `[낭만도매 문의 #${tk.id}] ${tk.storeName} — ${tk.type} (${tk.bizName})`;
+      const body = [
+        '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+        '📌 낭만도매 AX 마케터 문의 접수서',
+        '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+        `• 문의번호 : #${tk.id}`,
+        `• 접수일시 : ${tk.createdAt}`,
+        `• 요청매장 : ${tk.storeName} (${tk.channel})`,
+        `• 요청사장 : ${tk.ownerName} 사장님`,
+        `• 담당마케터 : ${tk.marketerName} (${toEmail})`,
+        `• 문의유형 : ${tk.type}`,
+        `• 대상업체/현장 : ${tk.bizName}`,
+        '',
+        '[문의 상세 내용]',
+        tk.note,
+        '',
+        '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+        '💬 답장 방법 안내:',
+        '이 메일에 그대로 [답장]을 보내시면 제목의 문의번호(#' + tk.id + ')를 자동 인식하여',
+        '낭만도매 포털 [마케터 도움 요청함]에 사장님께 바로 답변이 등록됩니다.',
+        '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
+      ].join('\n');
+      return { to: toEmail, subject, body, ticketId: tk.id, storeName: tk.storeName, ownerName: tk.ownerName, type: tk.type, bizName: tk.bizName };
+    }
+    function buildMailtoHref(payload) {
+      return `mailto:${encodeURIComponent(payload.to)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
+    }
+    async function dispatchMarketerEmail(payload) {
+      const bridgeUrl = getMailBridgeUrl();
+      if (!bridgeUrl) return { sentViaBridge: false, reason: 'no_bridge' };
+      try {
+        await fetch(bridgeUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'send_inquiry', ...payload })
+        });
+        return { sentViaBridge: true };
+      } catch (err) {
+        return { sentViaBridge: false, reason: err.message };
+      }
+    }
+    function openEmailActionModal(tk, toEmail, autoSent) {
+      const payload = buildInquiryEmailPayload(tk, toEmail);
+      window._lastMailPayload = payload;
       openModal(`
-        <div class="modal-head"><h3>🆘 마케터에게 바로 견적·도움 요청하기</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-        <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">간단히 적어 보내주시면 담당 마케터(<strong>${HUB.user.marketerName || '담당 CM'}</strong>)에게 바로 알림이 갑니다.</p>
+        <div class="modal-head">
+          <div>
+            <span class="badge ${autoSent ? 'badge-emerald' : 'badge-blue'}" style="margin-bottom:4px;">${autoSent ? '✅ 자동 메일 발송 완료' : '📧 메일 발송 준비 완료'}</span>
+            <h3>담당 마케터 메일 문의 접수 (#${tk.id.slice(-6)})</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+            수신 마케터: <strong style="color:#1D4ED8;">${tk.marketerName} (${toEmail})</strong>
+          </div>
+          <div style="font-size:12px; font-weight:800; color:var(--navy-900); margin-bottom:6px;">제목: ${payload.subject}</div>
+          <pre style="white-space:pre-wrap; font-family:inherit; font-size:11.5px; color:var(--text-2); background:#fff; padding:10px; border-radius:10px; border:1px solid var(--line); max-height:200px; overflow-y:auto; margin:0;">${payload.body}</pre>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="${buildMailtoHref(payload)}" class="btn btn-primary btn-full">📧 메일 앱에서 바로 보내기 (양식 자동 채움)</a>
+          <button type="button" class="btn btn-soft btn-sm btn-full" onclick="navigator.clipboard?.writeText(window._lastMailPayload.subject + '\n\n' + window._lastMailPayload.body); NANGMAN.toast('문의 양식이 복사되었습니다! 사내메일/카톡에 바로 붙여넣으세요.');">📋 사내메일용 양식 전체 복사</button>
+          <button type="button" class="btn btn-outline btn-sm btn-full" onclick="closeModal()">닫기 (요청함에서 답변 확인)</button>
+        </div>
+      `);
+    }
+    function openReplyTicketModal(ticketId) {
+      const db = NANGMAN.getDB();
+      const t = (db.tickets || []).find(x => x.id === ticketId);
+      if (!t) return;
+      const existing = getTicketReply(t);
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:4px;">#${t.id.slice(-6)} · ${t.storeName}</span>
+            <h3>💬 사장님 문의 답변 등록</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="m-card-item" style="background:#F8FAFC; margin-bottom:12px;">
+          <strong style="display:block; font-size:13px; margin-bottom:4px;">[${t.type}] ${t.bizName}</strong>
+          <div style="font-size:12.5px; color:var(--text-2);">${t.note}</div>
+        </div>
+        <form onsubmit="submitTicketReply(event, '${t.id}')">
+          <div class="field">
+            <label>마케터 답변 내용 *</label>
+            <textarea class="input" id="tkReplyInput" rows="4" required placeholder="사장님께 전달할 견적·일정·안내 내용을 입력하세요.">${existing ? existing.note : ''}</textarea>
+          </div>
+          <div class="field">
+            <label>처리 상태 변경</label>
+            <select class="input input-sm" id="tkReplyStatus">
+              <option value="완료" selected>완료 (답변 완료)</option>
+              <option value="진행중">진행중 (추가 확인중)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">✅ 답변 저장 &amp; 사장님 요청함 즉시 반영</button>
+        </form>
+      `);
+    }
+    async function submitTicketReply(e, ticketId) {
+      e.preventDefault();
+      const note = document.getElementById('tkReplyInput').value.trim();
+      const status = document.getElementById('tkReplyStatus').value;
+      const db = NANGMAN.getDB();
+      const t = (db.tickets || []).find(x => x.id === ticketId);
+      if (!t) return;
+      t.status = status;
+      t.replyNote = note;
+      t.repliedAt = NANGMAN.nowStr();
+      t.repliedBy = HUB.user.name;
+      NANGMAN.saveDB(db);
+      saveTicketReplyLocal(ticketId, note, HUB.user.name);
+      await NANGMAN.cloudUpdateTicketStatus(ticketId, status).catch(() => {});
+      // Also try patching reply columns directly via Supabase REST if upgraded SQL was applied
+      try {
+        if (NANGMAN.CONFIG && NANGMAN.CONFIG.SUPABASE_URL && NANGMAN.CONFIG.SUPABASE_KEY) {
+          await fetch(`${NANGMAN.CONFIG.SUPABASE_URL}/rest/v1/tickets?id=eq.${encodeURIComponent(ticketId)}`, {
+            method: 'PATCH',
+            headers: {
+              'apikey': NANGMAN.CONFIG.SUPABASE_KEY,
+              'Authorization': `Bearer ${NANGMAN.CONFIG.SUPABASE_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status, reply_note: note, replied_at: t.repliedAt, replied_by: HUB.user.name })
+          }).catch(() => {});
+        }
+      } catch {}
+      closeModal(); renderHub();
+      NANGMAN.toast('답변이 저장되어 사장님 화면에 즉시 반영되었습니다!');
+    }
+    function editStaffEmail(staffId) {
+      const db = NANGMAN.getDB();
+      const st = db.staff.find(x => x.id === staffId);
+      if (!st) return;
+      const cur = getStaffEmail(st);
+      const next = prompt(`[${st.name} (${st.id})] 문의 수신용 이메일 주소를 입력하세요:`, cur);
+      if (next === null) return;
+      const cleaned = next.trim() || DEFAULT_MARKETER_EMAIL;
+      st.email = cleaned;
+      NANGMAN.saveDB(db);
+      setStaffEmailLocal(staffId, cleaned);
+      NANGMAN.cloudUpsertStaff([st]).catch(() => {});
+      renderHub();
+      NANGMAN.toast(`${st.name} 마케터 이메일이 [${cleaned}]로 저장되었습니다.`);
+    }
+
+    function openOwnerQuickSosModal() {
+      const db = NANGMAN.getDB();
+      const toEmail = resolveMarketerEmail(db, HUB.user.marketerId, HUB.user.marketerName);
+      const bridgeOn = Boolean(getMailBridgeUrl());
+      openModal(`
+        <div class="modal-head"><h3>🆘 마케터 문의하기 · 메일 발송</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          담당 마케터(<strong>${HUB.user.marketerName || '담당 CM'}</strong> · <code>${toEmail}</code>)에게 정형 양식으로 문의가 접수됩니다.
+          ${bridgeOn ? '<br/><span style="color:#059669; font-weight:700;">✅ 자동 메일 발송 및 답장 자동 연동 활성화됨</span>' : '<br/><span style="color:#1D4ED8; font-weight:700;">📧 저장 후 양식이 채워진 메일 발송 화면이 바로 열립니다.</span>'}
+        </p>
         <form onsubmit="submitOwnerQuickSos(event)">
-          <div class="field"><label>어떤 도움이 필요하신가요?</label><select class="input input-sm" id="oSosType"><option>우리가게패키지 (새 가게 견적)</option><option>법인폰 · 기업인터넷 견적</option><option>신축 아파트 입주 상담</option><option>현장 동행 요청</option></select></div>
+          <div class="field"><label>어떤 도움이 필요하신가요?</label><select class="input input-sm" id="oSosType"><option>우리가게패키지 (새 가게 견적)</option><option>법인폰 · 기업인터넷 견적</option><option>신축 아파트 입주 상담</option><option>현장 동행 요청</option><option>기타 업무 문의</option></select></div>
           <div class="field"><label>가게 / 회사 / 아파트 이름 *</label><input class="input input-sm" id="oSosName" required placeholder="예: 운정 오브제카페 / 디에트르 아파트" /></div>
-          <div class="field"><label>간단한 내용 *</label><textarea class="input" id="oSosNote" rows="3" required placeholder="예: 인터넷이랑 CCTV 4대 견적표 부탁드려요!"></textarea></div>
-          <button type="submit" class="btn btn-primary btn-full">☁️ 마케터에게 바로 보내기</button>
+          <div class="field"><label>문의 상세 내용 *</label><textarea class="input" id="oSosNote" rows="3" required placeholder="예: 인터넷이랑 CCTV 4대 견적표 부탁드려요!"></textarea></div>
+          <div class="field"><label>수신 마케터 이메일</label><input class="input input-sm" id="oSosEmail" type="email" value="${toEmail}" readonly style="background:#F8FAFC; color:#1D4ED8; font-weight:700;" /></div>
+          <button type="submit" class="btn btn-primary btn-full">📧 문의 접수 &amp; 마케터 메일 보내기</button>
         </form>
       `);
     }
@@ -1982,18 +2699,23 @@
     async function submitOwnerQuickSos(e) {
       e.preventDefault();
       const db = NANGMAN.getDB();
+      const toEmail = document.getElementById('oSosEmail')?.value || resolveMarketerEmail(db, HUB.user.marketerId, HUB.user.marketerName);
       const tk = {
         id: 'tk_' + Date.now(), ownerId: HUB.user.id, ownerName: HUB.user.name,
-        storeName: HUB.user.storeName || '우리 매장', channel: HUB.user.channel || '수도권 판매점',
+        storeName: HUB.user.storeName || '우리 매장', channel: HUB.user.channel || '강북도매',
         marketerId: HUB.user.marketerId || 'mk01', marketerName: HUB.user.marketerName || '김도현',
+        marketerEmail: toEmail,
         bizName: document.getElementById('oSosName').value.trim(),
         type: document.getElementById('oSosType').value,
         note: document.getElementById('oSosNote').value.trim(), status: '접수', createdAt: NANGMAN.nowStr()
       };
       db.tickets.unshift(tk); NANGMAN.saveDB(db);
       await NANGMAN.cloudAddTicket(tk).catch(() => {});
-      closeModal(); renderHub();
-      NANGMAN.toast('도움 요청을 보냈어요! [마케터 도움 요청함]에서 진행 상황을 볼 수 있어요.');
+      const payload = buildInquiryEmailPayload(tk, toEmail);
+      const mailRes = await dispatchMarketerEmail(payload);
+      renderHub();
+      openEmailActionModal(tk, toEmail, mailRes.sentViaBridge);
+      NANGMAN.toast(mailRes.sentViaBridge ? `마케터(${toEmail})에게 메일이 자동 발송되었습니다!` : '문의가 접수되었습니다! 메일 보내기 버튼을 눌러 발송하세요.');
     }
 
     function toggleRouteStore(code) {
@@ -2075,7 +2797,7 @@
         await NANGMAN.cloudUpdateStoreKidsActs(code, acts).catch(() => {});
         await NANGMAN.cloudAddVisitLog(logEntry);
         closeModal(); renderHub();
-        NANGMAN.toast('4대 체크와 방문 코칭 일지가 클라우드에 누적 저장되었습니다!');
+        NANGMAN.toast('4대 체크와 방문 코칭 일지가 저장되었습니다!');
       } catch (err) {
         NANGMAN.toast('체크인 저장 오류: ' + err.message);
       }
@@ -2093,13 +2815,51 @@
       NANGMAN.exportCSV('낭만도매_주간_방문코칭일지.csv', ['방문일시','채널','마케터','매장코드','판매점명','플레이스','당근','단골톡','현장공략','코칭메모'], rows);
     }
 
+
+    /* ================= v5.8 30-SENTENCE GLOBAL CONSULT BOARD (6 LANGUAGES) ================= */
+    const GLOBAL_30_PHRASES = [
+      { cat: '인사·상담', ko: '안녕하세요! 휴대폰이나 유심 찾으시나요?', vi: 'Xin chào! Bạn đang tìm điện thoại hay SIM?', zh: '您好！请问您在找手机还是电话卡？', th: 'สวัสดีครับ/ค่ะ ต้องการดูมือถือหรือซิมการ์ดครับ?', en: 'Hello! Are you looking for a phone or a SIM card?', ru: 'Здравствуйте! Вы ищете телефон или SIM-карту?', uz: 'Salom! Telefon yoki SIM-karta qidiryapsizmi?' },
+      { cat: '인사·상담', ko: '한국어 못하셔도 괜찮아요. 천천히 도와드릴게요.', vi: 'Không biết tiếng Hàn cũng không sao, tôi sẽ giúp bạn từ từ.', zh: '不会韩语也没关系，我会慢慢帮您办理。', th: 'พูดเกาหลีไม่ได้ไม่เป็นไรครับ ผมจะค่อยๆ ช่วยดูแลให้', en: 'No worries if you don\'t speak Korean. I\'ll help you step by step.', ru: 'Не страшно, если вы не говорите по-корейски. Я помогу шаг за шагом.', uz: 'Koreys tilini bilmasangiz ham muammo emas, asta-sekin yordam beraman.' },
+      { cat: '인사·상담', ko: '현재 쓰시는 통신사나 요금제가 어떻게 되시나요?', vi: 'Hiện tại bạn đang dùng nhà mạng và gói cước nào?', zh: '请问您现在用的是哪家运营商和套餐？', th: 'ตอนนี้ใช้เครือข่ายและโปรโมชั่นอะไรอยู่ครับ?', en: 'Which carrier and plan are you currently using?', ru: 'Каким оператором и тарифом вы сейчас пользуетесь?', uz: 'Hozir qaysi operator va tarifdan foydalanasiz?' },
+      { cat: '인사·상담', ko: '데이터 무제한 요금제를 원하시나요, 저렴한 요금제를 원하시나요?', vi: 'Bạn muốn gói data không giới hạn hay gói giá rẻ?', zh: '您想要无限流量套餐，还是实惠型套餐？', th: 'ต้องการโปรเน็ตไม่อั้นหรือโปรราคาประหยัดครับ?', en: 'Do you prefer an unlimited data plan or a budget plan?', ru: 'Вам нужен безлимитный интернет или бюджетный тариф?', uz: 'Cheksiz internet tarifini xohlaysizmi yoki arzonroq tarifnimi?' },
+      { cat: '인사·상담', ko: '신규 개통인가요, 번호 이동인가요, 기기 변경인가요?', vi: 'Bạn muốn đăng ký mới, giữ số đổi mạng hay đổi máy?', zh: '请问您是新开户、携号转网还是只换手机？', th: 'ต้องการเปิดเบอร์ใหม่ ย้ายค่ายเบอร์เดิม หรือเปลี่ยนเครื่องครับ?', en: 'Is this a new line, carrier switch, or phone upgrade?', ru: 'Это новое подключение, перенос номера или замена телефона?', uz: 'Yangi raqammi, operator almashtirishmi yoki telefon yangilashmi?' },
+      { cat: '인사·상담', ko: '잠시만 기다려 주세요. 전산에서 바로 확인해 드릴게요.', vi: 'Vui lòng chờ một chút, tôi sẽ kiểm tra trên hệ thống ngay.', zh: '请稍等一下，我马上在系统里帮您查询。', th: 'รอสักครู่นะครับ ขอตรวจสอบในระบบให้ทันที', en: 'Please wait a moment. I will check our system right away.', ru: 'Подождите минутку, я проверю в системе.', uz: 'Biroz kuting, tizimdan darhol tekshirib beraman.' },
+      { cat: '서류·개통', ko: '외국인등록증(ARC)과 여권을 함께 보여주세요.', vi: 'Vui lòng cho tôi xem thẻ người nước ngoài (ARC) và hộ chiếu.', zh: '请同时出示您的外国人登录证(ARC)和护照。', th: 'ขอดูบัตรต่างด้าว (ARC) และพาสปอร์ตด้วยครับ', en: 'Please show me both your ARC and your passport.', ru: 'Покажите, пожалуйста, ID-карту (ARC) и паспорт.', uz: 'Iltimos, xorijlik guvohnomasi (ARC) va pasportingizni ko\'rsating.' },
+      { cat: '서류·개통', ko: '여권만 있으시면 선불 유심으로 오늘 바로 개통 가능합니다.', vi: 'Nếu chỉ có hộ chiếu, bạn có thể mở SIM trả trước ngay hôm nay.', zh: '如果只有护照，今天可以直接办理预付费电话卡。', th: 'ถ้ามีแค่พาสปอร์ต สามารถเปิดซิมเติมเงินใช้งานได้วันนี้เลยครับ', en: 'With just a passport, you can activate a prepaid SIM today.', ru: 'Только по паспорту можно открыть предоплатную SIM сегодня.', uz: 'Faqat pasport bilan bugunoq oldindan to\'lovli SIM ochishingiz mumkin.' },
+      { cat: '서류·개통', ko: '외국인등록증이 있으면 후불 요금제가 훨씬 저렴하고 혜택이 많습니다.', vi: 'Có thẻ ARC thì gói trả sau rẻ hơn nhiều và nhiều ưu đãi hơn.', zh: '有外国人登录证的话，后付费套餐更便宜、优惠更多。', th: 'ถ้ามีบัตร ARC โปรรายเดือนจะถูกกว่าและคุ้มกว่ามากครับ', en: 'With an ARC, a postpaid plan is cheaper with better benefits.', ru: 'С картой ARC постоплатный тариф дешевле и выгоднее.', uz: 'ARC bo\'lsa, keyindan to\'lovli tarif ancha arzon va foydali.' },
+      { cat: '서류·개통', ko: '자동이체할 본인 명의 한국 은행 계좌나 체크카드가 필요합니다.', vi: 'Cần tài khoản ngân hàng Hàn Quốc hoặc thẻ ghi nợ chính chủ.', zh: '需要您本人名下的韩国银行账户或借记卡用于自动扣款。', th: 'ต้องใช้บัญชีธนาคารเกาหลีหรือบัตรเดบิตชื่อของคุณเองเพื่อตัดยอดอัตโนมัติครับ', en: 'We need a Korean bank account or debit card in your own name.', ru: 'Нужен банковский счет или дебетовая карта в Корее на ваше имя.', uz: 'Avtoto\'lov uchun o\'zingiz nomingizdagi Koreya bank hisobi yoki karta kerak.' },
+      { cat: '서류·개통', ko: '체류 기간(비자 만료일)을 확인하고 있습니다.', vi: 'Tôi đang kiểm tra thời hạn lưu trú (ngày hết hạn visa).', zh: '正在确认您的签证有效期（滞留期限）。', th: 'กำลังตรวจสอบวันหมดอายุวีซ่าของคุณครับ', en: 'I am checking your visa expiration date.', ru: 'Я проверяю срок действия вашей визы.', uz: 'Viza muddatingizni tekshiryapman.' },
+      { cat: '서류·개통', ko: '여기에 영문 성함과 서명을 부탁드립니다.', vi: 'Vui lòng ghi tên tiếng Anh và ký tên tại đây.', zh: '请在这里填写英文姓名并签名。', th: 'รบกวนเขียนชื่อภาษาอังกฤษและเซ็นชื่อตรงนี้ครับ', en: 'Please write your English name and sign here.', ru: 'Напишите имя латиницей и распишитесь здесь.', uz: 'Bu yerga inglizcha ismingizni yozib imzo qo\'ying.' },
+      { cat: '요금·결합', ko: '매월 납부하실 총 요금은 이 금액입니다.', vi: 'Tổng số tiền bạn thanh toán mỗi tháng là mức này.', zh: '您每月需支付的总费用就是这个金额。', th: 'ยอดชำระรวมต่อเดือนคือจำนวนนี้ครับ', en: 'This is your total monthly bill amount.', ru: 'Вот ваша итоговая ежемесячная сумма оплаты.', uz: 'Har oy to\'laydigan jami summaning miqdori shu.' },
+      { cat: '요금·결합', ko: '선불폰에서 후불로 바꾸시면 매월 요금이 절약되고 데이터도 넉넉합니다.', vi: 'Chuyển từ trả trước sang trả sau sẽ tiết kiệm tiền và nhiều data hơn.', zh: '从预付费转为后付费，每月话费更省且流量更充足。', th: 'เปลี่ยนจากเติมเงินเป็นรายเดือนจะประหยัดกว่าและได้เน็ตเยอะขึ้นครับ', en: 'Switching from prepaid to postpaid saves money and gives more data.', ru: 'Переход на постоплату экономит деньги и дает больше интернета.', uz: 'Oldindan to\'lovdan oylik tarifga o\'tsangiz arzonroq va internet ko\'proq.' },
+      { cat: '요금·결합', ko: '선택약정 25% 요금 할인이 적용된 금액입니다.', vi: 'Đây là giá đã áp dụng giảm 25% cước theo hợp đồng.', zh: '这是已享受25%合约话费折扣后的价格。', th: 'ราคานี้ลดค่าบริการ 25% ตามสัญญาเรียบร้อยแล้วครับ', en: 'This price already includes the 25% contract discount.', ru: 'Цена указана с учетом скидки 25% по контракту.', uz: 'Bu narxga 25% shartnoma chegirmasi qo\'shilgan.' },
+      { cat: '요금·결합', ko: '약정 기간은 12개월 또는 24개월 중 선택하실 수 있습니다.', vi: 'Bạn có thể chọn thời hạn hợp đồng 12 tháng hoặc 24 tháng.', zh: '合约期可以在12个月或24个月之间选择。', th: 'สามารถเลือกสัญญา 12 เดือน หรือ 24 เดือนได้ครับ', en: 'You can choose between a 12-month or 24-month contract.', ru: 'Вы можете выбрать контракт на 12 или 24 месяца.', uz: 'Shartnoma muddatini 12 yoki 24 oy qilib tanlashingiz mumkin.' },
+      { cat: '요금·결합', ko: '고향으로 거는 국제전화 무료 혜택도 포함되어 있습니다.', vi: 'Gói này có kèm ưu đãi gọi quốc tế miễn phí về quê hương.', zh: '套餐内还包含免费拨打国际长途回家的优惠。', th: 'แพ็กเกจนี้รวมสิทธิ์โทรกลับประเทศฟรีด้วยครับ', en: 'Free international call minutes to your home country are included.', ru: 'В тариф включены бесплатные международные звонки на родину.', uz: 'Tarifda vataningizga bepul xalqaro qo\'ng\'iroqlar ham bor.' },
+      { cat: '요금·결합', ko: '요금 미납 시 회선이 일시 정지될 수 있으니 자동이체 잔액을 확인해 주세요.', vi: 'Nếu chậm thanh toán số có thể bị tạm khóa, hãy kiểm tra số dư tài khoản.', zh: '如欠费可能会暂停服务，请留意自动扣款账户余额。', th: 'หากค้างชำระเบอร์อาจถูกระงับชั่วคราว กรุณาเช็กยอดเงินในบัญชีครับ', en: 'Unpaid bills may pause service, so please keep balance in your bank account.', ru: 'При просрочке номер может быть приостановлен, проверяйте баланс счета.', uz: 'To\'lov kechiksa raqam vaqtincha yopilishi mumkin, hisobingizni tekshirib turing.' },
+      { cat: '인터넷·키즈', ko: '집에 인터넷과 와이파이를 같이 묶으면 매월 통신비가 더 할인됩니다.', vi: 'Kết hợp internet và Wi-Fi tại nhà sẽ được giảm giá cước hàng tháng.', zh: '家里宽带和Wi-Fi一起捆绑办理，每月话费还能再打折。', th: 'ผูกเน็ตบ้านพร้อม Wi-Fi จะได้ส่วนลดรายเดือนเพิ่มครับ', en: 'Bundling home internet & Wi-Fi gives you extra monthly discounts.', ru: 'При подключении домашнего интернета и Wi-Fi дается доп. скидка.', uz: 'Uy interneti va Wi-Fi ni birlashtirsangiz oylik chegirma oshadi.' },
+      { cat: '인터넷·키즈', ko: '가족이 같은 통신사를 쓰면 가족 결합 할인을 받을 수 있어요.', vi: 'Gia đình dùng cùng nhà mạng sẽ được giảm giá nhóm gia đình.', zh: '家人使用同一运营商可以享受家庭捆绑折扣。', th: 'ถ้าครอบครัวใช้เครือข่ายเดียวกัน จะได้ส่วนลดแบบครอบครัวครับ', en: 'If your family uses the same carrier, you get a family bundle discount.', ru: 'Если семья на одном операторе, действует семейная скидка.', uz: 'Oilangiz bitta operatorda bo\'lsa, oilaviy chegirma olasiz.' },
+      { cat: '인터넷·키즈', ko: '원룸이나 기숙사도 인터넷 설치 가능 여부를 1분 만에 확인해 드려요.', vi: 'Tôi có thể kiểm tra lắp internet cho phòng trọ/ký túc xá trong 1 phút.', zh: '单间或宿舍能否安装宽带，1分钟即可帮您查清。', th: 'ตรวจสอบพื้นที่ติดตั้งเน็ตหอพักหรือวันรูมได้ภายใน 1 นาทีครับ', en: 'I can check internet availability for your studio or dorm in 1 minute.', ru: 'За 1 минуту проверим возможность интернета в вашей комнате/общежитии.', uz: 'Bir xonali uy yoki yotoqxonaga internet o\'rnatishni 1 daqiqada tekshiramiz.' },
+      { cat: '인터넷·키즈', ko: '초등학생 자녀용 키즈폰은 위치확인·유해차단 앱을 무료로 세팅해 드립니다.', vi: 'Điện thoại trẻ em sẽ được cài miễn phí định vị và chặn nội dung xấu.', zh: '小学生儿童手机，我们在店里免费帮您设置定位和防沉迷屏蔽。', th: 'มือถือเด็กแถมตั้งค่าติดตามตำแหน่งและบล็อกเนื้อหาไม่เหมาะสมให้ฟรีครับ', en: 'For kids phones, we set up GPS tracking & parental safety apps for free.', ru: 'Для детского телефона бесплатно настроим GPS-контроль и защиту.', uz: 'Bolalar telefoni uchun GPS va himoya ilovalarini bepul sozlab beramiz.' },
+      { cat: '인터넷·키즈', ko: '가게를 새로 여셨다면 인터넷+CCTV+AI전화 패키지가 가장 저렴합니다.', vi: 'Nếu bạn mới mở quán, gói Internet + CCTV + Điện thoại AI là rẻ nhất.', zh: '如果您新开店铺，宽带+监控CCTV+AI电话套餐最划算。', th: 'ถ้าเปิดร้านใหม่ แพ็กเกจเน็ต+กล้องวงจรปิด+โทรศัพท์ AI คุ้มที่สุดครับ', en: 'For a new shop, our Internet + CCTV + AI Phone bundle is the best value.', ru: 'Для нового магазина пакет Интернет + CCTV + AI-телефон самый выгодный.', uz: 'Yangi do\'kon ochgan bo\'lsangiz Internet + CCTV + AI telefon eng arzoni.' },
+      { cat: '인터넷·키즈', ko: '이사하실 때 인터넷 이전 설치도 매장으로 연락 주시면 도와드릴게요.', vi: 'Khi chuyển nhà, hãy liên hệ cửa hàng để được hỗ trợ chuyển internet.', zh: '以后搬家需要宽带移机，也可以直接联系我们门店协助办理。', th: 'เวลาย้ายบ้านสามารถติดต่อร้านให้ช่วยย้ายจุดติดตั้งเน็ตได้ครับ', en: 'When you move, just contact our store and we\'ll arrange internet transfer.', ru: 'При переезде обратитесь к нам — поможем перенести интернет.', uz: 'Ko\'chganingizda do\'konimizga murojaat qiling, internetni ko\'chirib beramiz.' },
+      { cat: 'AS·마무리', ko: '지금 바로 유심을 끼우고 통화·데이터가 잘 되는지 테스트해 볼게요.', vi: 'Tôi sẽ lắp SIM ngay và kiểm tra nghe gọi, dữ liệu giúp bạn.', zh: '现在马上帮您插卡，测试通话和流量是否正常。', th: 'เดี๋ยวใส่ซิมและทดสอบการโทรกับเน็ตให้ทันทีครับ', en: 'Let\'s insert the SIM now and test calls and mobile data.', ru: 'Сейчас вставим SIM и проверим звонки и интернет.', uz: 'Hozir SIM-kartani qo\'yib, qo\'ng\'iroq va internetni tekshirib beraman.' },
+      { cat: 'AS·마무리', ko: '기존 휴대폰의 사진과 연락처 데이터도 무료로 옮겨 드립니다.', vi: 'Tôi cũng chuyển miễn phí ảnh và danh bạ từ máy cũ sang máy mới.', zh: '旧手机里的照片和通讯录也会免费帮您迁移到新手机。', th: 'ย้ายรูปภาพและรายชื่อจากเครื่องเก่าให้ฟรีครับ', en: 'We also transfer photos and contacts from your old phone for free.', ru: 'Мы бесплатно перенесем фото и контакты со старого телефона.', uz: 'Eski telefoningizdagi rasm va kontaktlarni bepul o\'tkazib beramiz.' },
+      { cat: 'AS·마무리', ko: '데이터가 안 터지면 비행기 모드를 켰다가 5초 후 꺼보세요.', vi: 'Nếu mất mạng, hãy bật chế độ máy bay rồi tắt sau 5 giây.', zh: '如果连不上网，请打开飞行模式5秒后再关闭试试。', th: 'ถ้าเน็ตไม่ขึ้น ลองเปิดโหมดเครื่องบิน 5 วินาทีแล้วปิดดูครับ', en: 'If data doesn\'t work, turn Airplane Mode on for 5 seconds, then off.', ru: 'Если нет сети, включите авиарежим на 5 секунд и выключите.', uz: 'Internet ishlamasa, samolyot rejimini 5 soniya yoqib o\'chiring.' },
+      { cat: 'AS·마무리', ko: '본국으로 출국하실 때 일시정지나 해지가 필요하면 꼭 미리 들러주세요.', vi: 'Khi về nước cần tạm ngưng hay hủy số, nhớ ghé cửa hàng trước nhé.', zh: '回国前如需办理停机保号或销户，请务必提前来店里办理。', th: 'ก่อนเดินทางกลับประเทศ หากต้องการพักเบอร์หรือยกเลิก แวะมาที่ร้านล่วงหน้านะครับ', en: 'Before leaving Korea, please visit us to pause or cancel your line.', ru: 'Перед отъездом из Кореи зайдите к нам для приостановки или закрытия номера.', uz: 'Vatanga qaytishdan oldin raqamni to\'xtatish yoki yopish uchun albatta keling.' },
+      { cat: 'AS·마무리', ko: '불편한 점이 있으시면 언제든 카카오톡이나 매장으로 편하게 연락 주세요!', vi: 'Nếu có gì bất tiện, hãy nhắn KakaoTalk hoặc ghé cửa hàng bất cứ lúc nào!', zh: '使用中如有任何不便，随时发KakaoTalk或来店里找我们！', th: 'หากมีปัญหาอะไร ทัก KakaoTalk หรือแวะมาที่ร้านได้ตลอดเลยครับ!', en: 'If you need any help later, message us on KakaoTalk or drop by anytime!', ru: 'Если возникнут вопросы, пишите в KakaoTalk или приходите в любое время!', uz: 'Muammo bo\'lsa istalgan payt KakaoTalk orqali yozing yoki do\'konga keling!' },
+      { cat: 'AS·마무리', ko: '개통이 모두 완료되었습니다! 이용해 주셔서 감사합니다.', vi: 'Đã kích hoạt hoàn tất! Cảm ơn bạn đã sử dụng dịch vụ.', zh: '已全部办理完成！非常感谢您的光临。', th: 'เปิดใช้งานเรียบร้อยแล้วครับ ขอบคุณที่ใช้บริการครับ', en: 'All activated! Thank you very much for visiting us.', ru: 'Подключение завершено! Спасибо за обращение.', uz: 'Hammasi faollashtirildi! Tashrifingiz uchun rahmat.' }
+    ];
+
     function renderGlobalTab(db, el) {
       const pack = NANGMAN.GLOBAL_PACK[HUB.globalLang] || NANGMAN.GLOBAL_PACK.vi;
       const langs = Object.values(NANGMAN.GLOBAL_PACK);
+      const cats = ['전체', '인사·상담', '서류·개통', '요금·결합', '인터넷·키즈', 'AS·마무리'];
+      const filtered30 = GLOBAL_30_PHRASES.map((p, idx) => ({ ...p, _idx: idx }))
+        .filter(p => HUB.globalCat === '전체' || p.cat === HUB.globalCat);
 
       el.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div class="pill-row">
+          <div class="pill-row" data-no-i18n="1">
             ${langs.map(l => `<button type="button" class="filter-pill ${HUB.globalLang===l.code?'is-active-blue':''}" onclick="HUB.globalLang='${l.code}'; renderHub();">${l.flag} ${l.name}</button>`).join('')}
           </div>
           <button type="button" class="btn ${HUB.globalBigMode?'btn-primary':'btn-outline'} btn-sm" onclick="HUB.globalBigMode=!HUB.globalBigMode; renderHub();">
@@ -2107,7 +2867,7 @@
           </button>
         </div>
 
-        <div class="gl-customer-box" style="${HUB.globalBigMode?'padding:32px;':''}">
+        <div class="gl-customer-box" data-no-i18n="1" style="${HUB.globalBigMode?'padding:32px;':''}">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span class="badge" style="background:rgba(56,189,248,0.28); color:#fff;">LG U+ Official Foreigner Guide · ${pack.flag} ${pack.name}</span>
             <span style="font-size:12px; color:#BAE6FD;">매장 고객 제시용</span>
@@ -2132,62 +2892,69 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel-head">
-              <div><h3>💬 매장 필수 상담 문구 (클릭하면 크게 확대)</h3><p>외국인 손님께 손가락으로 짚어 보여주거나 복사해 카톡으로 보내세요.</p></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>💬 매장 실전 응대 30문장 (${pack.flag} ${pack.name} · 클릭 시 큰 화면 확대)</h3>
+              <p>상황별 탭을 눌러 손님께 바로 보여주거나 복사해 카카오톡으로 전송하세요.</p>
             </div>
-            <div class="panel-body">
-              ${pack.phrases.map((p, idx) => `
-                <div class="gl-phrase-row" onclick="showBigPhrase('${pack.flag} ${pack.name}', ${idx})">
-                  <div style="font-size:12px; font-weight:800; color:var(--blue-600); margin-bottom:4px;">🇰🇷 ${p.ko}</div>
-                  <div style="font-size:${HUB.globalBigMode?'18px':'15px'}; font-weight:800; color:var(--navy-900);">${p.tr}</div>
-                </div>
-              `).join('')}
+            <div class="pill-row">
+              ${cats.map(c => `<button type="button" class="filter-pill ${HUB.globalCat===c?'is-active-blue':''}" onclick="HUB.globalCat='${c}'; renderHub();">${c}${c==='전체'?' (30)':''}</button>`).join('')}
             </div>
           </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div><h3>🏭 전국 주요 외국인 밀집 거점 (${(db.globalHubs||[]).length}곳)</h3><p>산업단지·다문화특구·대학 어학당 공략 포인트</p></div>
-              <a href="./town.html?tab=global" class="btn btn-soft btn-xs">지도에서 보기 →</a>
-            </div>
-            <div class="panel-body">
-              ${(db.globalHubs || []).map(g => `
-                <div class="m-card-item">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <strong>${g.name}</strong>
-                    <span class="badge badge-blue">${g.estPop}</span>
-                  </div>
-                  <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px;">${g.sido} ${g.sigungu} · ${g.type} · 주요 언어: ${g.topLangs.map(c => NANGMAN.GLOBAL_PACK[c]?.flag || c).join(' ')}</div>
-                  <div style="font-size:12px; color:var(--text-2);">💡 ${g.tip}</div>
+          <div class="panel-body" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:9px;">
+            ${filtered30.map((p) => `
+              <div class="gl-phrase-row" data-no-i18n="1" style="margin:0;" onclick="showBigPhrase30('${pack.flag} ${pack.name}', ${p._idx})">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span class="badge badge-slate" style="font-size:10px;">${p.cat} #${p._idx+1}</span>
+                  <span style="font-size:10.5px; color:var(--blue-600); font-weight:700;">확대 🔍</span>
                 </div>
-              `).join('')}
-            </div>
+                <div style="font-size:12px; font-weight:800; color:var(--blue-600); margin-bottom:4px;">🇰🇷 ${p.ko}</div>
+                <div style="font-size:${HUB.globalBigMode?'17px':'14.5px'}; font-weight:800; color:var(--navy-900); line-height:1.45;">${p[HUB.globalLang] || p.en}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>🏭 전국 주요 외국인 밀집 거점 (${(db.globalHubs||[]).length}곳)</h3><p>산업단지·다문화특구·대학 어학당 공략 포인트</p></div>
+            <a href="./hub-global.html" class="btn btn-soft btn-xs">글로벌 데이터 허브 보기 →</a>
+          </div>
+          <div class="panel-body" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px;">
+            ${(db.globalHubs || []).map(g => `
+              <div class="m-card-item" style="margin:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <strong>${g.name}</strong>
+                  <span class="badge badge-blue">${g.estPop}</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px;">${g.sido} ${g.sigungu} · ${g.type} · 주요 언어: ${g.topLangs.map(c => NANGMAN.GLOBAL_PACK[c]?.flag || c).join(' ')}</div>
+                <div style="font-size:12px; color:var(--text-2);">💡 ${g.tip}</div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
     }
 
-    function showBigPhrase(langLabel, idx) {
-      const pack = NANGMAN.GLOBAL_PACK[HUB.globalLang] || NANGMAN.GLOBAL_PACK.vi;
-      const p = pack.phrases[idx];
+    function showBigPhrase30(langLabel, idx) {
+      const p = GLOBAL_30_PHRASES[idx];
       if (!p) return;
+      const tr = p[HUB.globalLang] || p.en;
       openModal(`
-        <div class="modal-head"><h3>${langLabel}</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-        <div style="padding:24px 16px; text-align:center; background:#EFF6FF; border-radius:16px; margin-bottom:14px;">
-          <div style="font-size:24px; font-weight:900; color:#0B1736; line-height:1.45; margin-bottom:14px;">${p.tr}</div>
-          <div style="font-size:13.5px; color:var(--muted); font-weight:700;">(${p.ko})</div>
+        <div class="modal-head"><h3>${langLabel} · ${p.cat} (#${idx+1})</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
+        <div data-no-i18n="1" style="padding:26px 18px; text-align:center; background:#EFF6FF; border-radius:16px; margin-bottom:14px;">
+          <div style="font-size:24px; font-weight:900; color:#0B1736; line-height:1.45; margin-bottom:14px;">${tr}</div>
+          <div style="font-size:13.5px; color:var(--muted); font-weight:700;">🇰🇷 ${p.ko}</div>
         </div>
-        <button type="button" class="btn btn-primary btn-full" onclick="copyGlobalPhrase(${idx})">문구 복사하기</button>
+        <button type="button" class="btn btn-primary btn-full" onclick="copyGlobalPhrase30(${idx})">문구 복사하기</button>
       `);
     }
 
-    function copyGlobalPhrase(idx) {
-      const pack = NANGMAN.GLOBAL_PACK[HUB.globalLang] || NANGMAN.GLOBAL_PACK.vi;
-      const p = pack.phrases[idx];
+    function copyGlobalPhrase30(idx) {
+      const p = GLOBAL_30_PHRASES[idx];
       if (!p) return;
-      navigator.clipboard?.writeText(p.tr);
+      navigator.clipboard?.writeText(p[HUB.globalLang] || p.en);
       NANGMAN.toast('번역 문구를 복사했습니다!');
       closeModal();
     }
@@ -2397,31 +3164,49 @@
       el.innerHTML = `
         <div class="panel">
           <div class="panel-head">
-            <div><h3>🎧 1클릭 마케터 SOS · 견적 지원 요청함 (${list.length}건)</h3><p>법인폰·우리가게패키지·현장 동행 요청이 실시간 공유됩니다.</p></div>
-            <div class="pill-row">
-              ${['전체','접수','진행중','완료'].map(s => `<button type="button" class="filter-pill ${HUB.ticketFilter===s?'is-active-blue':''}" onclick="HUB.ticketFilter='${s}'; renderHub();">${s}</button>`).join('')}
+            <div><h3>🎧 1클릭 마케터 SOS · 메일 문의함 (${list.length}건)</h3><p>문의 접수 시 담당 마케터 이메일로 발송되며, 마케터 답장이 이 요청함에 자동 표시됩니다.</p></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-primary btn-xs" onclick="openOwnerQuickSosModal()">+ 마케터 메일 문의하기</button>
+              <div class="pill-row">
+                ${['전체','접수','진행중','완료'].map(s => `<button type="button" class="filter-pill ${HUB.ticketFilter===s?'is-active-blue':''}" onclick="HUB.ticketFilter='${s}'; renderHub();">${s}</button>`).join('')}
+              </div>
             </div>
           </div>
           <div class="panel-body">
-            ${list.length === 0 ? '<div style="text-align:center; padding:42px; color:var(--muted);">접수된 지원 요청이 없습니다.</div>' : list.map(t => `
+            ${list.length === 0 ? '<div style="text-align:center; padding:42px; color:var(--muted);">접수된 지원 요청이 없습니다.</div>' : list.map(t => {
+              const reply = getTicketReply(t);
+              const toEmail = t.marketerEmail || resolveMarketerEmail(db, t.marketerId, t.marketerName);
+              const mailHref = buildMailtoHref(buildInquiryEmailPayload(t, toEmail));
+              return `
               <div class="m-card-item">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
                   <div>
                     <span class="badge ${t.status==='완료'?'badge-emerald':t.status==='진행중'?'badge-blue':'badge-amber'}">${t.status}</span>
                     <span class="badge badge-slate" style="margin-left:4px;">${t.type}</span>
                     <strong style="margin-left:6px; font-size:15px;">${t.bizName}</strong>
+                    <code style="font-size:10.5px; color:var(--muted); margin-left:4px;">#${t.id.slice(-6)}</code>
                   </div>
                   <span style="font-size:11.5px; color:var(--muted);">${t.createdAt} · ${t.storeName} (${t.ownerName})</span>
                 </div>
                 <p style="font-size:13px; color:var(--text-2); margin-bottom:10px;">${t.note}</p>
-                ${HUB.user.role !== 'OWNER' ? `
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <span style="font-size:11.5px; color:var(--muted); margin-right:6px;">담당: ${t.marketerName}</span>
-                    ${['접수','진행중','완료'].map(st => `<button type="button" class="btn btn-xs ${t.status===st?'btn-primary':'btn-outline'}" onclick="changeTicketStatus('${t.id}','${st}')">${st}</button>`).join('')}
+                ${reply ? `
+                  <div style="padding:10px 12px; border-radius:11px; background:#ECFDF5; border:1px solid #A7F3D0; margin-bottom:10px;">
+                    <div style="font-size:11px; font-weight:800; color:#065F46; margin-bottom:3px;">💬 마케터 답변 (${reply.by} · ${reply.at})</div>
+                    <div style="font-size:12.5px; color:#064E3B; white-space:pre-line;">${reply.note}</div>
                   </div>
                 ` : ''}
-              </div>
-            `).join('')}
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                  <span style="font-size:11.5px; color:var(--muted);">담당: <strong>${t.marketerName}</strong> (${toEmail})</span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <a href="${mailHref}" class="btn btn-outline btn-xs">📧 메일 다시 보내기</a>
+                    ${HUB.user.role !== 'OWNER' ? `
+                      <button type="button" class="btn btn-soft btn-xs" onclick="openReplyTicketModal('${t.id}')">💬 ${reply ? '답변 수정' : '답변 등록'}</button>
+                      ${['접수','진행중','완료'].map(st => `<button type="button" class="btn btn-xs ${t.status===st?'btn-primary':'btn-outline'}" onclick="changeTicketStatus('${t.id}','${st}')">${st}</button>`).join('')}
+                    ` : ''}
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
           </div>
         </div>
       `;
@@ -2760,7 +3545,7 @@
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>사번(ID)</th><th>성함</th><th>권한</th><th>소속 채널 · 직책</th><th>비밀번호</th><th>관리</th></tr></thead>
+              <thead><tr><th>사번(ID)</th><th>성함</th><th>권한</th><th>소속 채널 · 직책</th><th>문의 수신 이메일</th><th>비밀번호</th><th>관리</th></tr></thead>
               <tbody>
                 ${db.staff.map(st => `
                   <tr>
@@ -2768,10 +3553,12 @@
                     <td><strong>${st.name}</strong></td>
                     <td><span class="badge ${st.role==='ADMIN'?'badge-navy':'badge-blue'}">${NANGMAN.roleLabel(st.role)}</span></td>
                     <td style="font-size:12.5px;"><strong>${st.channel}</strong> · ${st.title || '-'}</td>
+                    <td style="font-size:12px;"><code style="color:#1D4ED8;">${getStaffEmail(st)}</code></td>
                     <td><code>${st.pw}</code></td>
-                    <td>
-                      <button type="button" class="btn btn-outline btn-xs" onclick="resetStaffPw('${st.id}')">비번초기화</button>
-                      ${st.id !== 'admin01' ? `<button type="button" class="btn btn-outline btn-xs" style="color:var(--red-600); margin-left:4px;" onclick="deleteStaffAccount('${st.id}')">삭제</button>` : ''}
+                    <td style="white-space:nowrap;">
+                      <button type="button" class="btn btn-soft btn-xs" onclick="editStaffEmail('${st.id}')">📧 메일</button>
+                      <button type="button" class="btn btn-outline btn-xs" style="margin-left:3px;" onclick="resetStaffPw('${st.id}')">비번</button>
+                      ${st.id !== 'admin01' ? `<button type="button" class="btn btn-outline btn-xs" style="color:var(--red-600); margin-left:3px;" onclick="deleteStaffAccount('${st.id}')">삭제</button>` : ''}
                     </td>
                   </tr>
                 `).join('')}
@@ -2794,8 +3581,9 @@
             <div class="field"><label>성함 *</label><input class="input input-sm" id="nsName" placeholder="예: 홍길동" required /></div>
             <div class="field"><label>권한 *</label><select class="input input-sm" id="nsRole"><option value="MARKETER">채널 마케터 (중간 관리자)</option><option value="ADMIN">총괄 관리자 (전체 권한)</option></select></div>
           </div>
-          <div class="field"><label>담당 채널 / 권역 *</label><input class="input input-sm" id="nsChannel" placeholder="예: 호남권 판매점 / 대형유통(이마트·삼성)" required /></div>
+          <div class="field"><label>담당 채널 / 권역 *</label><input class="input input-sm" id="nsChannel" placeholder="예: 경수도매 / 강북도매 / 부산경남도매" required /></div>
           <div class="field"><label>소속 팀 · 직책</label><input class="input input-sm" id="nsTitle" placeholder="예: 전남영업팀 마케터" /></div>
+          <div class="field"><label>문의 수신 이메일 주소 *</label><input class="input input-sm" type="email" id="nsEmail" value="${DEFAULT_MARKETER_EMAIL}" placeholder="예: marketer@lguplus.co.kr" required /></div>
           <button type="submit" class="btn btn-primary btn-full">☁️ Supabase에 계정 즉시 발급</button>
         </form>
       `);
@@ -2810,8 +3598,10 @@
         role: document.getElementById('nsRole').value,
         channel: document.getElementById('nsChannel').value.trim(),
         title: document.getElementById('nsTitle').value.trim() || '채널 마케터',
+        email: (document.getElementById('nsEmail')?.value || '').trim() || DEFAULT_MARKETER_EMAIL,
         storeName: document.getElementById('nsChannel').value.trim() + ' 거점'
       };
+      setStaffEmailLocal(item.id, item.email);
       try {
         await NANGMAN.cloudUpsertStaff([item]);
         await NANGMAN.syncPortalFromCloud();
@@ -2924,7 +3714,14 @@
               <button type="button" class="btn btn-sm ${settings.showDemoLogin?'btn-primary':'btn-outline'}" onclick="toggleDemoSetting()">${settings.showDemoLogin?'표시 중 (ON)':'숨김 (OFF)'}</button>
             </div>
 
-
+            <div class="m-card-item">
+              <strong style="display:block; font-size:14px; margin-bottom:4px;">📧 마케터 문의 자동 메일 · 답장 연동 (Google Apps Script 웹앱 URL)</strong>
+              <span style="display:block; font-size:12px; color:var(--muted); margin-bottom:8px;">회사 계정 비밀번호 없이 개인 Gmail 기반 GAS 웹앱을 연결하면 자동 발송 + 답장 회신 자동 등록이 작동합니다. (비워두면 메일앱 자동채움 모드로 동작)</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input class="input input-sm" id="mailBridgeUrlInput" style="flex:1; min-width:220px;" value="${getMailBridgeUrl()}" placeholder="https://script.google.com/macros/s/.../exec" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveMailBridgeUrl(document.getElementById('mailBridgeUrlInput').value); renderHub(); NANGMAN.toast('메일 브릿지 URL이 저장되었습니다!');">URL 저장</button>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -3015,8 +3812,8 @@
       if (HUB.uploadType === 'stores') {
         fn = '낭만도매_전국거래선_업로드양식.xlsx';
         rows = [
-          { 거래선코드: 'DM-10501', 판매점명: '운정 스타모바일', 채널: '수도권 판매점', 권역팀: '경기북부도매', 담당마케터: '김도현', 도로명주소: '경기도 파주시 가람로 116', 사장님성함: '', 생년월일6자리: '', 연락처: '' },
-          { 거래선코드: 'DM-60110', 판매점명: '순천 신대모바일', 채널: '호남권 판매점', 권역팀: '전남동부도매', 담당마케터: '이준호', 도로명주소: '전라남도 순천시 해룡면 신대리 1978', 사장님성함: '', 생년월일6자리: '', 연락처: '' }
+          { 거래선코드: 'DM-10501', 판매점명: '운정 스타모바일', 채널: '강북도매', 권역팀: '강북도매', 담당마케터: '김도현', 도로명주소: '경기도 파주시 가람로 116', 사장님성함: '', 생년월일6자리: '', 연락처: '' },
+          { 거래선코드: 'DM-60110', 판매점명: '순천 신대모바일', 채널: '호남도매', 권역팀: '전남동부도매', 담당마케터: '이준호', 도로명주소: '전라남도 순천시 해룡면 신대리 1978', 사장님성함: '', 생년월일6자리: '', 연락처: '' }
         ];
       } else if (HUB.uploadType === 'movein') {
         fn = '낭만도매_신축입주아파트_업로드양식.xlsx';
@@ -3070,7 +3867,7 @@
               const name = pickCol(row, ['판매점명', '매장명', 'POS명', '거래선명', '상호명', '점포명', '코드명', 'name']);
               if (!name) return null;
               const addr = pickCol(row, ['도로명주소', '주소', '소재지', '매장주소', 'address']);
-              const channel = pickCol(row, ['채널', '도매채널', '유통채널', '권역', '담당', 'channel']) || '수도권 판매점';
+              const channel = pickCol(row, ['채널', '도매채널', '유통채널', '권역', '담당', 'channel']) || '강북도매';
               const reg = NANGMAN.parseRegionFromAddress(addr, channel);
               return {
                 code: pickCol(row, ['거래선코드', 'POS코드', '매장코드', '코드', 'code']) || `NM-${Date.now().toString().slice(-4)}-${idx + 1}`,
@@ -3285,8 +4082,633 @@
       `);
     }
 
+    window.addEventListener('nangman:regionchange', () => { HUB.user = NANGMAN.getSession() || HUB.user; if (HUB.user) renderHub(); });
     boot();
   
+  
+    /* ================= v5.8 GLOBAL UI LANGUAGE SWITCHER (KO / EN / ZH) ================= */
+    const NM_UI_LANG_KEY = 'nangman_ui_lang_v1';
+    const NM_I18N_ORIG = new WeakMap();
+    let _nmI18nLock = false;
+    let _nmI18nTimer = null;
+
+    const NM_DICT_EN = {
+      '통합 대시보드': 'Main Dashboard',
+      'MAIN HUB · 오늘할일·승인': 'MAIN HUB · Tasks & Approvals',
+      '★ 핵심 3대 SEG': '★ Core 3 SEGs',
+      '추가 SEG 활동': 'Additional SEGs',
+      '⇄ 순서변경': '⇄ Reorder',
+      '⇄ 타겟변경': '⇄ Reorder',
+      '⇄ 주/보조 변경': '⇄ Reorder',
+      '⇄ 3대SEG': '⇄ 3 SEGs',
+      '허브': 'Hub',
+      '법인': 'BIZ',
+      '타운': 'Town',
+      '키즈': 'Kids',
+      '글로벌': 'Global',
+      '인구': 'Life',
+      '시장': 'Market',
+      '낭만': 'NM',
+      '낭만도매': 'Nangman',
+      '낭만도매 AX': 'Nangman AX',
+      '통합 관제 허브 · v6.1': 'Control Hub · v6.1',
+      'BIZ · 소규모법인 전용': 'BIZ · Corporate Sales',
+      'TOWN · 소호 · 입주 전용': 'TOWN · SOHO & Move-in',
+      'KIDS · 초등 · 제휴 전용': 'KIDS · School & Partner',
+      'GLOBAL · 외국인 · 유학': 'GLOBAL · Foreign & Campus',
+      'LIFE · 시니어 · 주거': 'LIFE · Senior & Housing',
+      'MARKET · MS · GAP맵': 'MARKET · MS & GAP Map',
+      '📍 기준 매장 (시·도 검색)': '📍 Base Store (Region)',
+      '변경 ▾': 'Change ▾',
+      '내 매장 고정': 'My Store Fixed',
+      '● 현재': '● Active',
+      '열기 ›': 'Open ›',
+      '관리자 센터': 'Admin Center',
+      '메뉴안내': 'Guide',
+      '? 메뉴안내': '? Guide',
+      '? 안내': '? Guide',
+      '? 자세히 보기': '? Details',
+      'PC보기': 'PC View',
+      '모바일': 'Mobile',
+      '권한 전환': 'Switch Role',
+      '로그아웃': 'Logout',
+      '관리': 'Admin',
+      '메뉴': 'Menu',
+      '닫기': 'Close',
+      '저장': 'Save',
+      '취소': 'Cancel',
+      '확인했어요!': 'Got it!',
+      '확인': 'OK',
+      '초기화': 'Reset',
+      '삭제': 'Delete',
+      '수정': 'Edit',
+      '전체': 'All',
+      '판매점 사장님': 'Store Owner',
+      '마케터 · 관리자': 'Marketer · Admin',
+      '🏬 판매점 사장님': '🏬 Store Owner',
+      '🧭 마케터 · 관리자': '🧭 Marketer · Admin',
+      '사장님 성함': 'Owner Name',
+      '생년월일 6자리': 'DOB (YYMMDD)',
+      '휴대전화번호': 'Mobile Phone',
+      '아이디 (사번)': 'Staff ID',
+      '비밀번호': 'Password',
+      '바로 입장하기': 'Sign In Now',
+      '마케터 · 관리자 로그인': 'Staff Sign In',
+      '이 기기에서 로그인 유지 & 기록 저장': 'Keep signed in on this device',
+      '이 기기에서 로그인 유지 & 아이디 저장': 'Keep signed in & remember ID',
+      '전국 도매영업 통합 포털': 'Nationwide Wholesale Sales Portal',
+      '👑 총괄 관리자': '👑 Super Admin',
+      '🧭 마케터': '🧭 Marketer',
+      '🏬 사장님': '🏬 Store Owner',
+      '바로 입장': 'Enter',
+      '기록 전체 삭제': 'Clear all',
+      '오늘 할 일 홈': 'Today Home',
+      '전국 관제 홈': 'Control Home',
+      '오늘 마케터 홈': 'Marketer Home',
+      '사장님 초대 · 승인': 'Owner Invites',
+      '마케터 도움 요청함': 'Marketer SOS Inbox',
+      '사장님 도움 요청함': 'Owner SOS Inbox',
+      '글로벌 상담 보드': 'Global Consult Board',
+      '접속 · 활동 통계': 'Access & Activity',
+      '영업자료 · 공지': 'Resources & Notice',
+      '낭만도매 통합 허브': 'Nangman Control Hub',
+      '오늘의 우리 동네 돈 되는 기회': 'Today\'s Local Opportunities',
+      '담당 거래선 · 오늘의 방문 동선': 'My Stores & Visit Route',
+      '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)': 'Nationwide Wholesale Control Hub',
+      '소규모법인 지도': 'Corporate Map',
+      '주변 회사 찾기': 'Nearby Companies',
+      '지식산업센터': 'Knowledge Centers',
+      '법인 장부 · 등록': 'Corp Ledger & Add',
+      '내가 찜한 회사': 'Saved Companies',
+      '법인 영업 현황': 'BIZ Pipeline',
+      '법인지도': 'BIZ Map',
+      '지산센터': 'Centers',
+      '찜·등록': 'Saved',
+      '영업현황': 'Pipeline',
+      '회사찾기': 'Find Biz',
+      '찜한회사': 'Saved',
+      '우리동네 기회지도': 'Town Radar Map',
+      '새로 연 가게 (우리가게)': 'New Openings (SOHO)',
+      '곧 입주할 아파트': 'Upcoming Move-in Apts',
+      '주변 소호 가게': 'Nearby SOHO Shops',
+      '타운지도': 'Town Map',
+      '신규개업': 'New Shops',
+      '신축입주': 'Move-in',
+      '소호상권': 'SOHO',
+      '키즈레이더 소식': 'Kids Radar News',
+      '전국 전체': 'Nationwide',
+      '채널·권역별': 'By Region',
+      '판매점별 학교': 'Schools by Store',
+      '주변 초등학교': 'Nearby Schools',
+      '소아과·학원 제휴': 'Clinic & Academy Partners',
+      '4대 홍보 체크': '4-Point Marketing Check',
+      '네이버 순위·블로그': 'Naver Rank & Blog',
+      '자료실 · 가이드': 'Resources & Guides',
+      '접속현황': 'Access Stats',
+      '외국인·다문화 밀집도': 'Foreign Density',
+      '출입국·방한객 트렌드': 'Inbound Tourists',
+      '유학생·대학가 공략': 'Campus Students',
+      '시니어·효도폰 (통·반)': 'Senior Zones',
+      '1인가구·MZ (원룸촌)': 'Solo Households',
+      '대단지·K-APT (약정주기)': 'K-APT Contract Cycle',
+      '통신사 MS 현황': 'Carrier MS Share',
+      '신축·인허가 선점': 'New Permits',
+      '사업자 생존체크': 'Biz Survival Check',
+      '상권 갭(GAP)맵': 'Market GAP Map',
+      '다문화': 'Foreign',
+      '출입국': 'Inbound',
+      '유학생': 'Campus',
+      '시니어': 'Senior',
+      '1인가구': 'Solo',
+      '통신MS': 'MS',
+      '신축선점': 'Permits',
+      '생존체크': 'Status',
+      'GAP맵': 'GAP Map',
+      '⭐ 주타겟 3대 핵심 영업': '⭐ Core 3 Target Sales Hubs',
+      '📊 보조타겟 3대 데이터 허브': '📊 Additional 3 Data Hubs',
+      '⇄ 주/보조 타겟 변경': '⇄ Reorder Targets',
+      '상권·인구 10개 모듈': '10 Market & Demo Modules',
+      '🎯 낭만도매 BIZ': '🎯 Nangman BIZ',
+      '🏘️ 낭만도매 TOWN': '🏘️ Nangman TOWN',
+      '🎓 낭만도매 KIDS': '🎓 Nangman KIDS',
+      '🌏 글로벌 · 외국인': '🌏 Global · Foreign',
+      '🏡 인구 · 주거 타깃': '🏡 Life & Housing',
+      '📊 상권 · 시장 분석': '📊 Market Analysis',
+      '법인 지도 열기 →': 'Open BIZ Map →',
+      '소호·입주 열기 →': 'Open TOWN →',
+      '초등·제휴 열기 →': 'Open KIDS →',
+      '글로벌 허브 열기 →': 'Open Global →',
+      '인구·주거 열기 →': 'Open Life →',
+      '시장분석 열기 →': 'Open Market →',
+      '입장 가능 ✓': 'Active ✓',
+      '권한 잠김': 'Locked',
+      '가장 인기!': 'Popular!',
+      '← 허브 홈': '← Hub Home',
+      '소규모법인 · 지식산업센터 기업영업 관제': 'Small Corp & Knowledge Center B2B Radar',
+      '신축 입주 아파트 · 신규개업 소호 상권 레이더': 'New Move-in Apts & New SOHO Radar',
+      '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 Elementary School · Partners · Naver Rank',
+      '글로벌 · 외국인 타깃 인텔리전스': 'Global & Foreign Customer Intelligence',
+      '인구 · 주거 타깃 마이크로 분석': 'Demographics & Housing Micro-Targeting',
+      '상권 · 시장 전략 인텔리전스': 'Market Share & Commercial GAP Intelligence',
+      '지도': 'Map',
+      '목록': 'List',
+      '반경': 'Radius',
+      '유형': 'Type',
+      '업종': 'Industry',
+      '소기업': 'Small Biz',
+      '전체 법인 업종': 'All Industries',
+      '전체 시·도': 'All Regions',
+      '전체 시·군·구': 'All Districts',
+      '전체 채널': 'All Channels',
+      '전체 도매 채널': 'All Channels',
+      '시·도 / 기준매장 변경': 'Change Base Store',
+      '🗺️ 길찾기': '🗺️ Navigate',
+      '🗺️ 지도': '🗺️ Map',
+      '3분체크': '3m Check',
+      '3분 체크': '3m Check',
+      '접수': 'Received',
+      '진행중': 'In Progress',
+      '완료': 'Completed',
+      '미방문': 'Unvisited',
+      '명함전달': 'Card Dropped',
+      '견적협의': 'Quoting',
+      '개통완료': 'Activated',
+      '정상': 'Active',
+      '휴업': 'Suspended',
+      '폐업': 'Closed',
+      '정상 가동중': 'Running',
+      '공공 API 연동 대기 (샘플)': 'Public API Ready (Sample)',
+      '데이터 업로드 센터': 'Data Upload Center',
+      '외부 인프라 바로가기': 'Ops Links',
+      '자동화 에이전트 · 설정': 'Automation & Settings',
+      '메일 다시 보내기': 'Resend Email',
+      '📧 메일 다시 보내기': '📧 Resend Email',
+      '+ 마케터 메일 문의하기': '+ Email Marketer',
+      '🆘 마케터에게 바로 도움 요청': '🆘 Request Marketer SOS',
+      '🆘 마케터 문의하기 · 메일 발송': '🆘 Contact Marketer via Email',
+      '📧 문의 접수 & 마케터 메일 보내기': '📧 Submit & Email Marketer',
+      '내 계정 관리': 'My Account',
+      '오늘': 'Today',
+      '최근 7일': 'Last 7 Days',
+      '이번 달': 'This Month',
+      '누적': 'All Time',
+      '예비소집일': 'Orientation',
+      '입학식': 'Entrance',
+      '입학예정순': 'By Incoming',
+      '달성률순': 'By Progress',
+      '정확도순': 'Relevance',
+      '최신순': 'Latest'
+    };
+
+    const NM_DICT_ZH = {
+      '통합 대시보드': '综合主看板',
+      'MAIN HUB · 오늘할일·승인': 'MAIN HUB · 待办与审批',
+      '★ 핵심 3대 SEG': '★ 核心三大业务',
+      '추가 SEG 활동': '扩展业务模块',
+      '⇄ 순서변경': '⇄ 调整顺序',
+      '⇄ 타겟변경': '⇄ 调整顺序',
+      '⇄ 주/보조 변경': '⇄ 调整顺序',
+      '⇄ 3대SEG': '⇄ 核心业务',
+      '허브': '主看板',
+      '법인': '企业',
+      '타운': '商圈',
+      '키즈': '儿童',
+      '글로벌': '国际',
+      '인구': '人口',
+      '시장': '市场',
+      '낭만': '浪漫',
+      '낭만도매': '浪漫批发',
+      '낭만도매 AX': '浪漫批发 AX',
+      '통합 관제 허브 · v6.1': '综合管控中心 · v6.1',
+      'BIZ · 소규모법인 전용': 'BIZ · 小微企业专线',
+      'TOWN · 소호 · 입주 전용': 'TOWN · 新店与新房',
+      'KIDS · 초등 · 제휴 전용': 'KIDS · 小学与合作',
+      'GLOBAL · 외국인 · 유학': 'GLOBAL · 外国人与留学',
+      'LIFE · 시니어 · 주거': 'LIFE · 银发与居住',
+      'MARKET · MS · GAP맵': 'MARKET · 份额与机会图',
+      '📍 기준 매장 (시·도 검색)': '📍 基准门店 (地区筛选)',
+      '변경 ▾': '切换 ▾',
+      '내 매장 고정': '固定本店',
+      '● 현재': '● 当前',
+      '열기 ›': '进入 ›',
+      '관리자 센터': '管理中心',
+      '메뉴안내': '菜单指南',
+      '? 메뉴안내': '? 指南',
+      '? 안내': '? 指南',
+      '? 자세히 보기': '? 查看详情',
+      'PC보기': '电脑版',
+      '모바일': '手机版',
+      '권한 전환': '切换角色',
+      '로그아웃': '退出登录',
+      '관리': '管理',
+      '메뉴': '菜单',
+      '닫기': '关闭',
+      '저장': '保存',
+      '취소': '取消',
+      '확인했어요!': '知道了！',
+      '확인': '确认',
+      '초기화': '重置',
+      '삭제': '删除',
+      '수정': '编辑',
+      '전체': '全部',
+      '판매점 사장님': '门店老板',
+      '마케터 · 관리자': '营销员 · 管理员',
+      '🏬 판매점 사장님': '🏬 门店老板',
+      '🧭 마케터 · 관리자': '🧭 营销员 · 管理员',
+      '사장님 성함': '老板姓名',
+      '생년월일 6자리': '出生日期 (6位)',
+      '휴대전화번호': '手机号码',
+      '아이디 (사번)': '账号 (工号)',
+      '비밀번호': '密码',
+      '바로 입장하기': '立即登录',
+      '마케터 · 관리자 로그인': '员工登录',
+      '이 기기에서 로그인 유지 & 기록 저장': '在此设备保持登录并保存记录',
+      '이 기기에서 로그인 유지 & 아이디 저장': '在此设备保持登录并记住账号',
+      '전국 도매영업 통합 포털': '全国批发销售综合门户',
+      '👑 총괄 관리자': '👑 总管理员',
+      '🧭 마케터': '🧭 营销员',
+      '🏬 사장님': '🏬 门店老板',
+      '바로 입장': '快速登录',
+      '기록 전체 삭제': '清除全部记录',
+      '오늘 할 일 홈': '今日待办首页',
+      '전국 관제 홈': '全国管控首页',
+      '오늘 마케터 홈': '营销员首页',
+      '사장님 초대 · 승인': '老板邀请与审批',
+      '마케터 도움 요청함': '营销员咨询箱',
+      '사장님 도움 요청함': '门店求助信箱',
+      '글로벌 상담 보드': '多语接待看板',
+      '접속 · 활동 통계': '访问与活动统计',
+      '영업자료 · 공지': '销售资料与公告',
+      '낭만도매 통합 허브': '浪漫批发综合中心',
+      '오늘의 우리 동네 돈 되는 기회': '今日周边商机速览',
+      '담당 거래선 · 오늘의 방문 동선': '负责门店与今日拜访路线',
+      '전국 도매 관제 트리플 허브 (BIZ · TOWN · KIDS)': '全国批发综合管控中心',
+      '소규모법인 지도': '企业商机地图',
+      '주변 회사 찾기': '查找周边企业',
+      '지식산업센터': '知识产业中心',
+      '법인 장부 · 등록': '企业客户簿·录入',
+      '내가 찜한 회사': '收藏的企业',
+      '법인 영업 현황': '企业销售进度',
+      '법인지도': '企业地图',
+      '지산센터': '产业园区',
+      '찜·등록': '收藏录入',
+      '영업현황': '销售进度',
+      '회사찾기': '找企业',
+      '찜한회사': '已收藏',
+      '우리동네 기회지도': '周边商机地图',
+      '새로 연 가게 (우리가게)': '新开店铺 (店铺套餐)',
+      '곧 입주할 아파트': '即将入住新小区',
+      '주변 소호 가게': '周边个体商铺',
+      '타운지도': '商圈地图',
+      '신규개업': '新开商铺',
+      '신축입주': '新房入住',
+      '소호상권': '周边商铺',
+      '키즈레이더 소식': '儿童雷达资讯',
+      '전국 전체': '全国总览',
+      '채널·권역별': '按渠道/大区',
+      '판매점별 학교': '门店周边学校',
+      '주변 초등학교': '周边小学',
+      '소아과·학원 제휴': '儿科与培训合作',
+      '4대 홍보 체크': '4大推广打卡',
+      '네이버 순위·블로그': 'Naver排名与博客',
+      '자료실 · 가이드': '资料库与指南',
+      '접속현황': '访问统计',
+      '외국인·다문화 밀집도': '外籍人口分布',
+      '출입국·방한객 트렌드': '入境旅客趋势',
+      '유학생·대학가 공략': '大学城留学生',
+      '시니어·효도폰 (통·반)': '银发社区分析',
+      '1인가구·MZ (원룸촌)': '单人户与公寓区',
+      '대단지·K-APT (약정주기)': '大社区合约周期',
+      '통신사 MS 현황': '运营商份额 MS',
+      '신축·인허가 선점': '新建审批抢先',
+      '사업자 생존체크': '商户存续核查',
+      '상권 갭(GAP)맵': '商圈机会图(GAP)',
+      '다문화': '外籍分布',
+      '출입국': '入境趋势',
+      '유학생': '留学生',
+      '시니어': '银发族',
+      '1인가구': '单人户',
+      '통신MS': '市场份额',
+      '신축선점': '新建审批',
+      '생존체크': '存续核查',
+      'GAP맵': '机会图',
+      '⭐ 주타겟 3대 핵심 영업': '⭐ 核心三大重点业务',
+      '📊 보조타겟 3대 데이터 허브': '📊 扩展三大数据中心',
+      '⇄ 주/보조 타겟 변경': '⇄ 调整主辅顺序',
+      '상권·인구 10개 모듈': '10项商圈人口模块',
+      '🎯 낭만도매 BIZ': '🎯 浪漫批发 BIZ (企业)',
+      '🏘️ 낭만도매 TOWN': '🏘️ 浪漫批发 TOWN (商圈)',
+      '🎓 낭만도매 KIDS': '🎓 浪漫批发 KIDS (儿童)',
+      '🌏 글로벌 · 외국인': '🌏 国际 · 外籍客群',
+      '🏡 인구 · 주거 타깃': '🏡 人口 · 居住分析',
+      '📊 상권 · 시장 분석': '📊 商圈 · 市场分析',
+      '법인 지도 열기 →': '打开企业地图 →',
+      '소호·입주 열기 →': '打开商圈新房 →',
+      '초등·제휴 열기 →': '打开小学合作 →',
+      '글로벌 허브 열기 →': '进入国际中心 →',
+      '인구·주거 열기 →': '进入人口分析 →',
+      '시장분석 열기 →': '进入市场分析 →',
+      '입장 가능 ✓': '可访问 ✓',
+      '권한 잠김': '未授权',
+      '가장 인기!': '最热门！',
+      '← 허브 홈': '← 返回主看板',
+      '소규모법인 · 지식산업센터 기업영업 관제': '小微企业 · 知识产业中心 B2B 商机雷达',
+      '신축 입주 아파트 · 신규개업 소호 상권 레이더': '新房入住小区 · 新开商铺商圈雷达',
+      '2027 초등 입학 학사일정 · 학원제휴 · 매장경쟁력': '2027 小学入学日程 · 异业合作 · 门店竞争力',
+      '글로벌 · 외국인 타깃 인텔리전스': '国际 · 外籍客户精准分析中心',
+      '인구 · 주거 타깃 마이크로 분석': '人口与居住社区精细化分析',
+      '상권 · 시장 전략 인텔리전스': '运营商份额与商圈机会战略分析',
+      '지도': '地图',
+      '목록': '列表',
+      '반경': '半径',
+      '유형': '类型',
+      '업종': '行业',
+      '소기업': '小企业',
+      '전체 법인 업종': '全部企业行业',
+      '전체 시·도': '全部省/市',
+      '전체 시·군·구': '全部区/县',
+      '전체 채널': '全部渠道',
+      '전체 도매 채널': '全部批发渠道',
+      '시·도 / 기준매장 변경': '切换基准门店',
+      '🗺️ 길찾기': '🗺️ 导航',
+      '🗺️ 지도': '🗺️ 地图',
+      '3분체크': '3分钟打卡',
+      '3분 체크': '3分钟打卡',
+      '접수': '已受理',
+      '진행중': '处理中',
+      '완료': '已完成',
+      '미방문': '未拜访',
+      '명함전달': '已递名片',
+      '견적협의': '报价沟通',
+      '개통완료': '已开通',
+      '정상': '正常营业',
+      '휴업': '暂停营业',
+      '폐업': '已注销',
+      '정상 가동중': '运行正常',
+      '공공 API 연동 대기 (샘플)': '公共数据 API 演示模式',
+      '데이터 업로드 센터': '数据上传中心',
+      '외부 인프라 바로가기': '外部系统直达',
+      '자동화 에이전트 · 설정': '自动化与系统设置',
+      '메일 다시 보내기': '重发邮件',
+      '📧 메일 다시 보내기': '📧 重发邮件',
+      '+ 마케터 메일 문의하기': '+ 邮件咨询营销员',
+      '🆘 마케터에게 바로 도움 요청': '🆘 一键联系营销员协助',
+      '🆘 마케터 문의하기 · 메일 발송': '🆘 联系营销员 · 邮件发送',
+      '📧 문의 접수 & 마케터 메일 보내기': '📧 提交咨询并发送邮件',
+      '내 계정 관리': '我的账号管理',
+      '오늘': '今日',
+      '최근 7일': '近7天',
+      '이번 달': '本月',
+      '누적': '累计',
+      '예비소집일': '新生报到日',
+      '입학식': '开学典礼',
+      '입학예정순': '按入学人数',
+      '달성률순': '按完成率',
+      '정확도순': '按相关度',
+      '최신순': '按最新'
+    };
+
+    const NM_PHRASES_EN = [
+      ['오늘 바로 돈 되는 기회예요!', 'today\'s high-value opportunities are ready!'],
+      ['사장님,', 'Owner,'],
+      ['반경 법인', 'Nearby Corps'],
+      ['관심 법인', 'Saved Corps'],
+      ['인근 입주단지', 'Nearby Apts'],
+      ['인근 예정세대', 'Expected Units'],
+      ['신규개업', 'New Shops'],
+      ['전국 입학예정', 'Est. Incoming'],
+      ['인근 입학예정', 'Nearby Incoming'],
+      ['우리 매장 4대홍보', 'My 4-Pt Promo'],
+      ['4대 활동 이행률', '4-Pt Activity Rate'],
+      ['추천 제휴처', 'Top Partners'],
+      ['관할 체류 외국인', 'Foreign Residents'],
+      ['최다 밀집 권역', 'Top Density Area'],
+      ['유심 골든타임', 'USIM Peak Season'],
+      ['시니어 초고밀집', 'Top Senior Zones'],
+      ['만기도래 단지', 'Expiring Apts'],
+      ['준공임박 상가', 'New Permits'],
+      ['휴·폐업 감지', 'Closed Alerts'],
+      ['거래선', 'Stores'],
+      ['반경 ', 'Radius '],
+      ['개점', ' stores'],
+      ['개사', ' firms'],
+      ['개 거점', ' hubs'],
+      ['개 단지', ' apts'],
+      ['개 통', ' zones'],
+      ['개동', ' bldgs'],
+      ['세대', ' units'],
+      ['곳', ' places'],
+      ['건', ' items'],
+      ['명', ' ppl'],
+      ['시·도 검색', 'Region Search'],
+      ['기준 거래선', 'Base Store'],
+      ['매장명 · 코드 검색', 'Search store name or code'],
+      ['검색', 'Search'],
+      ['담당 마케터', 'Assigned Marketer'],
+      ['담당:', 'PIC:'],
+      ['문의 수신 이메일', 'Inquiry Email'],
+      ['마케터 답변', 'Marketer Reply'],
+      ['답변 등록', 'Post Reply'],
+      ['답변 수정', 'Edit Reply'],
+      ['어제 새로 문 연 가게', 'Newly Opened Shops'],
+      ['곧 입주할 새 아파트', 'Upcoming Move-in Apts'],
+      ['외국인 손님 왔을 때', 'Foreign Customer Help'],
+      ['오늘 꼭 챙길 3가지', 'Top 3 Priorities Today'],
+      ['오늘 방문할 매장 길찾기', 'Today\'s Store Visit Route'],
+      ['실시간 DB 연결됨', 'Live DB Connected'],
+      ['연결 중...', 'Connecting...']
+    ];
+
+    const NM_PHRASES_ZH = [
+      ['오늘 바로 돈 되는 기회예요!', '今日高价值商机已为您备好！'],
+      ['사장님,', '老板，'],
+      ['반경 법인', '周边企业'],
+      ['관심 법인', '收藏企业'],
+      ['인근 입주단지', '周边新小区'],
+      ['인근 예정세대', '预计入住户数'],
+      ['신규개업', '新开商铺'],
+      ['전국 입학예정', '全国预计入学'],
+      ['인근 입학예정', '周边预计入学'],
+      ['우리 매장 4대홍보', '本店4项推广'],
+      ['4대 활동 이행률', '4项活动完成率'],
+      ['추천 제휴처', '推荐合作商户'],
+      ['관할 체류 외국인', '辖区外籍人口'],
+      ['최다 밀집 권역', '最密集区域'],
+      ['유심 골든타임', '电话卡旺季'],
+      ['시니어 초고밀집', '银发高密度区'],
+      ['만기도래 단지', '合约到期小区'],
+      ['준공임박 상가', '即将竣工商业'],
+      ['휴·폐업 감지', '停业异常提醒'],
+      ['거래선', '合作门店'],
+      ['반경 ', '半径 '],
+      ['개점', '家门店'],
+      ['개사', '家企业'],
+      ['개 거점', '个园区'],
+      ['개 단지', '个小区'],
+      ['개 통', '个片区'],
+      ['개동', '栋'],
+      ['세대', '户'],
+      ['곳', '处'],
+      ['건', '条'],
+      ['명', '人'],
+      ['시·도 검색', '地区筛选'],
+      ['기준 거래선', '基准门店'],
+      ['매장명 · 코드 검색', '搜索门店名称或编码'],
+      ['검색', '搜索'],
+      ['담당 마케터', '负责营销员'],
+      ['담당:', '负责人:'],
+      ['문의 수신 이메일', '接收咨询邮箱'],
+      ['마케터 답변', '营销员回复'],
+      ['답변 등록', '填写回复'],
+      ['답변 수정', '修改回复'],
+      ['어제 새로 문 연 가게', '昨日新开店铺'],
+      ['곧 입주할 새 아파트', '即将入住新小区'],
+      ['외국인 손님 왔을 때', '外籍顾客到店接待'],
+      ['오늘 꼭 챙길 3가지', '今日必办3项重点'],
+      ['오늘 방문할 매장 길찾기', '今日门店拜访与导航'],
+      ['실시간 DB 연결됨', '实时数据库已连接'],
+      ['연결 중...', '连接中...']
+    ];
+
+    function getUiLang() {
+      const saved = (localStorage.getItem(NM_UI_LANG_KEY) || 'ko').trim();
+      return ['ko', 'en', 'zh'].includes(saved) ? saved : 'ko';
+    }
+
+    function translateUiString(orig, lang) {
+      if (!orig || lang === 'ko') return orig;
+      const trimmed = orig.trim();
+      if (!trimmed || !/[가-힣]/.test(trimmed)) return orig;
+      const dict = lang === 'en' ? NM_DICT_EN : NM_DICT_ZH;
+      if (dict[trimmed]) {
+        return orig.replace(trimmed, dict[trimmed]);
+      }
+      const phrases = lang === 'en' ? NM_PHRASES_EN : NM_PHRASES_ZH;
+      let out = orig;
+      for (let i = 0; i < phrases.length; i++) {
+        if (out.includes(phrases[i][0])) {
+          out = out.split(phrases[i][0]).join(phrases[i][1]);
+        }
+      }
+      return out;
+    }
+
+    function isI18nSkippedEl(el) {
+      if (!el) return true;
+      const tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return true;
+      if (el.closest && el.closest('.nm-lang-switch, .gl-customer-box, .gl-phrase-row, [data-no-i18n="1"]')) return true;
+      return false;
+    }
+
+    function applyUiLanguageToDOM(root) {
+      if (_nmI18nLock) return;
+      _nmI18nLock = true;
+      try {
+        const lang = getUiLang();
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+        document.querySelectorAll('.nm-lang-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-lang') === lang);
+        });
+
+        const base = root || document.body;
+        if (!base) return;
+
+        const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || isI18nSkippedEl(parent)) continue;
+          const curVal = node.nodeValue || '';
+          if (!curVal.trim()) continue;
+          let orig = NM_I18N_ORIG.get(node);
+          if (orig === undefined) {
+            if (!/[가-힣]/.test(curVal)) continue;
+            orig = curVal;
+            NM_I18N_ORIG.set(node, orig);
+          }
+          const nextVal = lang === 'ko' ? orig : translateUiString(orig, lang);
+          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+        }
+
+        base.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(inp => {
+          if (isI18nSkippedEl(inp)) return;
+          let origPh = inp.getAttribute('data-orig-ph');
+          if (origPh === null) {
+            origPh = inp.getAttribute('placeholder') || '';
+            if (!/[가-힣]/.test(origPh)) return;
+            inp.setAttribute('data-orig-ph', origPh);
+          }
+          const nextPh = lang === 'ko' ? origPh : translateUiString(origPh, lang);
+          if (inp.getAttribute('placeholder') !== nextPh) inp.setAttribute('placeholder', nextPh);
+        });
+      } finally {
+        _nmI18nLock = false;
+      }
+    }
+
+    function setUiLang(lang) {
+      if (!['ko', 'en', 'zh'].includes(lang)) return;
+      localStorage.setItem(NM_UI_LANG_KEY, lang);
+      applyUiLanguageToDOM(document.body);
+      const msg = lang === 'en' ? 'UI language switched to English (applies across all 7 pages).'
+        : lang === 'zh' ? '界面语言已切换为简体中文（全站7个页面同步生效）。'
+        : '화면 언어가 한국어로 변경되었습니다.';
+      if (window.NANGMAN && NANGMAN.toast) NANGMAN.toast(msg);
+    }
+
+    function initUiLangEngine() {
+      applyUiLanguageToDOM(document.body);
+      if (window._nmI18nObs) return;
+      window._nmI18nObs = new MutationObserver(() => {
+        if (_nmI18nLock || getUiLang() === 'ko') return;
+        clearTimeout(_nmI18nTimer);
+        _nmI18nTimer = setTimeout(() => applyUiLanguageToDOM(document.body), 40);
+      });
+      window._nmI18nObs.observe(document.body, { childList: true, subtree: true });
+    }
+
+    initUiLangEngine();
   </script>
 </body>
 </html>
