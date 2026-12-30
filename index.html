@@ -1264,7 +1264,7 @@
           <div class="field"><label>사장님 성함</label><input class="input" id="owName" placeholder="예: 최민수" required /></div>
           <div class="field"><label>생년월일 6자리</label><input class="input" id="owDob" placeholder="예: 850315" maxlength="6" inputmode="numeric" required /></div>
           <div class="field"><label>휴대전화번호</label><input class="input" id="owPhone" placeholder="예: 010-1234-5678" inputmode="tel" required /></div>
-          <div class="nm-remember-row"><label><input type="checkbox" id="owRemember" checked /> 이 기기에서 로그인 유지 &amp; 기록 저장</label></div>
+          <div class="nm-remember-row" style="color:#0369A1;"><span>🔒 보안 모드: 재접속·앱 재실행 시 매번 로그인 인증이 필요합니다.</span></div>
           <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:15px;">바로 입장하기</button>
           <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">* 비밀번호 없이 성함·생년월일·번호만으로 간편하게 로그인됩니다.</p>
         </form>
@@ -1272,12 +1272,12 @@
         <form id="staffLoginForm" class="hidden" onsubmit="handleStaffLogin(event)">
           <div class="field"><label>아이디 (사번)</label><input class="input" id="stId" placeholder="예: admin01 또는 mk01" required /></div>
           <div class="field"><label>비밀번호</label><input class="input" type="password" id="stPw" placeholder="비밀번호 입력" required /></div>
-          <div class="nm-remember-row"><label><input type="checkbox" id="stRemember" checked /> 이 기기에서 로그인 유지 &amp; 아이디 저장</label></div>
+          <div class="nm-remember-row" style="color:#0369A1;"><span>🔒 보안 모드: 재접속·앱 재실행 시 매번 로그인 인증이 필요합니다.</span></div>
           <button type="submit" class="btn btn-primary btn-full" style="height:46px; font-size:15px;">마케터 · 관리자 로그인</button>
-          <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">* 테스트 계정: 총괄(<code>admin01</code>) / 마케터(<code>mk01</code>) / 비번 <code>1234</code></p>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">* 발급받은 사번(ID)과 비밀번호를 입력해 로그인해 주세요.</p>
         </form>
 
-        <div id="demoLoginBox" class="nm-demo-box">
+        <div id="demoLoginBox" class="nm-demo-box hidden">
           <div style="font-size:11.5px; font-weight:800; color:var(--muted); text-align:center;">⚡ 1클릭 체험해보기 (관리자 센터에서 숨김 가능)</div>
           <div class="nm-demo-grid">
             <button type="button" class="btn btn-soft btn-xs" onclick="demoEnter('ADMIN')">👑 총괄 관리자</button>
@@ -1372,7 +1372,7 @@
     <div class="modal-box" id="modalBox" style="max-width:640px;"></div>
   </div>
 
-  <script src="./js/common.js?v=6.3"></script>
+  <script src="./js/common.js?v=6.6"></script>
   <script>
     const HUB = {
       user: null,
@@ -1410,8 +1410,9 @@
 
     /* ================= SHARED v5.6 VIEW MODE + LONG-PRESS + EASY GUIDE ================= */
     function initViewModeAndMobileGuides() {
-      const savedView = localStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
+      const savedView = sessionStorage.getItem(NANGMAN.CONFIG.VIEW_KEY);
       if (savedView === 'mobile') applyViewMode(true, false);
+      else if (savedView === 'desktop') applyViewMode(false, false);
       if (typeof renderUnifiedSwitchers === 'function') renderUnifiedSwitchers();
 
       document.querySelectorAll('.nm-m-app-btn[data-app-tip]').forEach(el => {
@@ -1439,7 +1440,7 @@
       document.body.classList.toggle('force-mobile', isMob);
       document.getElementById('btnDeskMode')?.classList.toggle('is-active', !isMob);
       document.getElementById('btnMobMode')?.classList.toggle('is-active', isMob);
-      if (save) localStorage.setItem(NANGMAN.CONFIG.VIEW_KEY, isMob ? 'mobile' : 'desktop');
+      if (save) sessionStorage.setItem(NANGMAN.CONFIG.VIEW_KEY, isMob ? 'mobile' : 'desktop');
       setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 120);
     }
 
@@ -1706,15 +1707,22 @@
         const initTab = params.get('tab');
         if (['home','owners','tickets','global','stats','resources','admin'].includes(initTab)) HUB.tab = initTab;
 
-        // 1) 화면을 즉시 먼저 표시 (Supabase 동기화 대기로 인한 흰 화면 원천 차단)
+        // 1) 보안 정책: 직접 접속·앱 재실행·새로고침 시 무조건 로그인 화면 표시 (서브페이지 내부 복귀 시에만 세션 유지)
         if (invCode) {
           HUB.inviteStoreCode = invCode;
           HUB.inviteMarketerId = params.get('mk') || 'mk01';
           showInviteView();
         } else {
-          HUB.user = NANGMAN.getSession();
-          if (HUB.user) showHub();
-          else showLogin();
+          const isInternalReturn = NANGMAN.consumeInternalNav ? NANGMAN.consumeInternalNav() : false;
+          const activeUser = isInternalReturn ? NANGMAN.getSession() : null;
+          if (activeUser) {
+            HUB.user = activeUser;
+            showHub();
+          } else {
+            NANGMAN.setSession(null);
+            HUB.user = null;
+            showLogin();
+          }
         }
 
         // 2) 클라우드 동기화는 백그라운드에서 실행 후 완료 시 조용히 반영
@@ -1815,6 +1823,7 @@
       document.getElementById('demoLoginBox')?.classList.toggle('hidden', !settings.showDemoLogin);
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('hubView').classList.add('hidden');
+      if (NANGMAN.syncDemoBarVisibility) NANGMAN.syncDemoBarVisibility();
       hydrateLoginMemory();
     }
 
@@ -1840,7 +1849,8 @@
 
     function renderRecentAccountsBox() {
       const box = document.getElementById('recentAccountsBox');
-      if (!box || !NANGMAN.getRecentAccounts) return;
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+      return;
       const list = NANGMAN.getRecentAccounts();
       if (list.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden');
@@ -1913,6 +1923,7 @@
     function showHub() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('hubView').classList.remove('hidden');
+      if (NANGMAN.syncDemoBarVisibility) NANGMAN.syncDemoBarVisibility();
       document.getElementById('hubUserAvatar').textContent = HUB.user.name.slice(0, 1);
       document.getElementById('hubUserName').textContent = `${HUB.user.name} ${HUB.user.role === 'OWNER' ? '사장님' : '님'}`;
       document.getElementById('hubUserRole').textContent = `${NANGMAN.roleLabel(HUB.user.role)} · ${HUB.user.channel || '전국도매'}`;
@@ -1937,7 +1948,7 @@
         document.getElementById('owName').value,
         document.getElementById('owDob').value,
         document.getElementById('owPhone').value,
-        document.getElementById('owRemember')?.checked !== false
+        false
       );
       if (!res.ok) return NANGMAN.toast(res.message);
       HUB.user = res.user; HUB.tab = 'home'; showHub();
@@ -1949,7 +1960,7 @@
       const res = await NANGMAN.loginStaff(
         document.getElementById('stId').value,
         document.getElementById('stPw').value,
-        document.getElementById('stRemember')?.checked !== false
+        false
       );
       if (!res.ok) return NANGMAN.toast(res.message);
       HUB.user = res.user; HUB.tab = 'home'; showHub();
