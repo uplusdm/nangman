@@ -3734,6 +3734,947 @@ window.NANGMAN = (() => {
     window.addEventListener('load', () => setTimeout(installUnifiedI18nGlobal, 40));
   }
 
+
+  /* ========================================================================
+     v6.2 UNIFIED iOS MOBILE REDESIGN · PWA APP INSTALLER · SENIOR-FRIENDLY UX
+     ======================================================================== */
+  const PWA_DISMISS_KEY = 'nangman_pwa_dismiss_v62';
+  let _deferredPwaPrompt = null;
+
+  const V62_CSS = `
+    /* ---------- 1. TABULAR NUMBERS & STICKY TABLE HEADERS & SORT ---------- */
+    .kpi-card strong, .ent-hero-stat strong, .mgmt-kpi-card strong, .data-table td {
+      font-variant-numeric: tabular-nums;
+    }
+    .table-wrap { position: relative; }
+    .data-table thead th {
+      position: sticky; top: 0; z-index: 4;
+      background: #F8FAFC;
+      cursor: pointer; user-select: none;
+      transition: background .15s;
+    }
+    .data-table thead th:hover { background: #EFF6FF; color: #1D4ED8; }
+    .data-table thead th.nm-sort-asc::after { content: ' ▲'; font-size: 9px; color: #2563EB; }
+    .data-table thead th.nm-sort-desc::after { content: ' ▼'; font-size: 9px; color: #2563EB; }
+    .data-table tbody tr:hover { background: #F8FBFF; }
+
+    /* ---------- 2. PC APP INSTALL BUTTON & BRAND ICON ---------- */
+    .nm-pwa-top-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 30px; padding: 0 11px; border-radius: 99px;
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      border: 1px solid rgba(255,255,255,0.25); color: #fff;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.28); transition: transform .15s, box-shadow .15s;
+    }
+    .nm-pwa-top-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.38); }
+    .nm-app-icon-img {
+      width: 30px; height: 30px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.32);
+    }
+
+    /* ---------- 3. SEARCH CLEAR (X) & SCROLL-TO-TOP (↑) ---------- */
+    .nm-clear-wrap { position: relative; display: inline-flex; align-items: center; flex: 1; min-width: 0; }
+    .nm-clear-wrap > input { padding-right: 32px !important; width: 100%; }
+    .nm-clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; border-radius: 50%; border: none;
+      background: #E2E8F0; color: #475569; font-size: 11px; font-weight: 900;
+      display: none; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .nm-clear-btn.is-show { display: inline-flex; }
+    .nm-clear-btn:hover { background: #CBD5E1; color: #0F172A; }
+
+    #nmScrollTopBtn {
+      position: fixed; left: 16px; bottom: 22px; z-index: 9950;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(11,23,54,0.88); color: #fff;
+      border: 1px solid rgba(147,197,253,0.45); backdrop-filter: blur(12px);
+      font-size: 17px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(11,23,54,0.28);
+      display: none; align-items: center; justify-content: center;
+      transition: transform .15s, opacity .15s;
+    }
+    #nmScrollTopBtn.is-show { display: inline-flex; }
+    #nmScrollTopBtn:active { transform: scale(0.92); }
+
+    /* ---------- 4. iOS LIQUID GLASS MOBILE HEADER + COLORFUL SEG SWITCHER (ZERO WHITE-ON-WHITE!) ---------- */
+    .nm-m-header {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px !important;
+      background: rgba(10, 19, 44, 0.88) !important;
+      backdrop-filter: saturate(180%) blur(20px) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+      border-bottom: 1px solid rgba(255,255,255,0.14) !important;
+      box-shadow: 0 4px 18px rgba(7, 15, 38, 0.22);
+    }
+    .nm-m-header.mh-town   { background: rgba(6, 46, 38, 0.90) !important; }
+    .nm-m-header.mh-kids   { background: rgba(7, 38, 68, 0.90) !important; }
+    .nm-m-header.mh-global { background: rgba(8, 42, 52, 0.90) !important; }
+    .nm-m-header.mh-life   { background: rgba(16, 46, 30, 0.90) !important; }
+    .nm-m-header.mh-market { background: rgba(11, 22, 52, 0.90) !important; }
+
+    .nm-m-live-dot {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 99px;
+      background: rgba(16,185,129,0.20); border: 1px solid rgba(52,211,153,0.45);
+      color: #A7F3D0; font-size: 10.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+    }
+    .nm-m-live-dot i {
+      width: 6px; height: 6px; border-radius: 50%; background: #34D399;
+      box-shadow: 0 0 0 2.5px rgba(52,211,153,0.28); display: inline-block;
+    }
+    .nm-m-more-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      height: 32px; min-width: 34px; padding: 0 9px; border-radius: 99px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .nm-m-more-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.28); }
+
+    /* Mobile Base Store Quick Bar */
+    .nm-m-store-strip {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: rgba(255,255,255,0.92);
+      border-bottom: 1px solid #E2E8F0; font-size: 12px; color: #0F172A;
+    }
+    .nm-m-store-strip-btn {
+      display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+      background: transparent; border: none; padding: 0; text-align: left; cursor: pointer;
+      color: #0F172A; font-weight: 800; font-size: 12.5px;
+    }
+    .nm-m-store-strip-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm-m-store-pill {
+      flex-shrink: 0; padding: 4px 10px; border-radius: 99px;
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;
+      font-size: 11px; font-weight: 800;
+    }
+
+    /* UNSTICK Mobile Appbar + iOS Colorful Glass SEG Pills (100% Fixes White-on-White Bug!) */
+    #nmMobileAppbar.nm-m-appbar {
+      position: static !important;
+      top: auto !important;
+      background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F9 100%) !important;
+      padding: 10px 10px 11px !important;
+      gap: 7px !important;
+      border-bottom: 1px solid #DBE4F0 !important;
+      box-shadow: none !important;
+    }
+    #nmMobileAppbar .nm-m-hub-link {
+      min-height: 40px; padding: 8px 12px !important; border-radius: 13px !important;
+      background: #FFFFFF !important; border: 1.5px solid #CBD5E1 !important;
+      color: #0B1736 !important; font-size: 12.5px !important; font-weight: 900 !important;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    }
+    #nmMobileAppbar .nm-m-hub-link.is-cur-hub {
+      background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+      border-color: #60A5FA !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.34) !important;
+    }
+    #nmMobileAppbar .nm-m-hub-link.is-cur-hub small { color: #E0F2FE !important; }
+    #nmMobileAppbar .nm-m-swap-chip {
+      min-height: 40px; padding: 0 11px !important; border-radius: 13px !important;
+      background: #FFFFFF !important; border: 1.5px solid #BFDBFE !important;
+      color: #1D4ED8 !important; font-size: 11.5px !important; font-weight: 900 !important;
+    }
+
+    /* Inactive SEG pills: Clean Colorful Tints with High-Contrast Dark Text */
+    #nmMobileAppbar .nm-m-seg-primary .nm-m-app-btn {
+      min-height: 52px; padding: 8px 6px !important; border-radius: 14px !important;
+      color: #0F172A !important; border-width: 1.5px !important;
+      box-shadow: 0 3px 10px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+    }
+    #nmMobileAppbar .nm-m-seg-primary .nm-m-app-btn strong { font-size: 13.5px !important; font-weight: 900 !important; }
+    #nmMobileAppbar .nm-m-seg-primary .nm-m-app-btn small  { font-size: 10.5px !important; font-weight: 700 !important; opacity: 0.85 !important; }
+
+    #nmMobileAppbar .nm-m-seg-extra .nm-m-app-btn {
+      min-height: 38px; padding: 7px 6px !important; border-radius: 11px !important;
+      color: #1E293B !important; border-width: 1.5px !important;
+    }
+    #nmMobileAppbar .nm-m-seg-extra .nm-m-app-btn strong { font-size: 12px !important; font-weight: 800 !important; }
+
+    /* Subtle Theme Tints for Inactive SEG Cards */
+    #nmMobileAppbar a[href*="biz.html"]            { background: linear-gradient(135deg, #EFF6FF, #E0E7FF) !important; border-color: #BFDBFE !important; color: #1E3A8A !important; }
+    #nmMobileAppbar a[href*="town.html"]           { background: linear-gradient(135deg, #ECFDF5, #D1FAE5) !important; border-color: #A7F3D0 !important; color: #065F46 !important; }
+    #nmMobileAppbar a[href*="kids.html"]           { background: linear-gradient(135deg, #F0F9FF, #E0F2FE) !important; border-color: #BAE6FD !important; color: #0369A1 !important; }
+    #nmMobileAppbar a[href*="hub-global.html"]     { background: linear-gradient(135deg, #F0FDFA, #CCFBF1) !important; border-color: #99F6E4 !important; color: #115E59 !important; }
+    #nmMobileAppbar a[href*="hub-life-town.html"]  { background: linear-gradient(135deg, #F0FDF4, #FEF3C7) !important; border-color: #BBF7D0 !important; color: #166534 !important; }
+    #nmMobileAppbar a[href*="hub-market-pro.html"] { background: linear-gradient(135deg, #EEF2FF, #FEF3C7) !important; border-color: #C7D2FE !important; color: #1E3A8A !important; }
+
+    /* ACTIVE SEG Pill — Guaranteed Rich Gradient + Crisp White Text (ZERO WHITE-ON-WHITE!) */
+    #nmMobileAppbar .nm-m-app-btn.is-cur-biz {
+      background: linear-gradient(135deg, #1D4ED8 0%, #4F46E5 100%) !important;
+      border-color: #93C5FD !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.40) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn.is-cur-town {
+      background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+      border-color: #6EE7B7 !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(5,150,105,0.40) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn.is-cur-kids {
+      background: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%) !important;
+      border-color: #7DD3FC !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(2,132,199,0.40) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn.is-cur-global {
+      background: linear-gradient(135deg, #0F766E 0%, #06B6D4 100%) !important;
+      border-color: #67E8F9 !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(6,182,212,0.40) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn.is-cur-life {
+      background: linear-gradient(135deg, #15803D 0%, #EA580C 100%) !important;
+      border-color: #FDBA74 !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(21,128,61,0.40) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn.is-cur-market {
+      background: linear-gradient(135deg, #1E3A8A 0%, #D97706 100%) !important;
+      border-color: #FCD34D !important; color: #FFFFFF !important;
+      box-shadow: 0 6px 16px rgba(30,58,138,0.42) !important;
+    }
+    #nmMobileAppbar .nm-m-app-btn[class*="is-cur-"] strong,
+    #nmMobileAppbar .nm-m-app-btn[class*="is-cur-"] small {
+      color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    /* ---------- 5. iOS FLOATING GLASS BOTTOM DOCK + NOTIFICATION BADGE ---------- */
+    .nm-m-bottom {
+      background: rgba(11, 20, 46, 0.88) !important;
+      backdrop-filter: saturate(180%) blur(22px) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+      border-radius: 24px !important;
+      padding: 6px 6px !important;
+      box-shadow: 0 14px 36px rgba(5,12,32,0.42), inset 0 1px 0 rgba(255,255,255,0.16) !important;
+    }
+    .nm-m-bottom .m-tab-btn {
+      position: relative; min-height: 46px; border-radius: 16px !important;
+      font-size: 11px !important; font-weight: 800 !important;
+      color: rgba(226,232,240,0.84) !important; transition: all .16s ease;
+    }
+    .nm-m-bottom .m-tab-btn.is-active {
+      background: rgba(255,255,255,0.18) !important; color: #FFFFFF !important;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.28);
+    }
+    .nm-dock-badge {
+      position: absolute; top: 3px; right: 10px;
+      min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
+      background: #EF4444; color: #fff; font-size: 10px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid #0B142E; box-shadow: 0 2px 6px rgba(239,68,68,0.5);
+    }
+
+    /* ---------- 6. MAP TOUCH-SCROLL LOCK OVERLAY (MOBILE) ---------- */
+    .nm-map-lock-btn {
+      position: absolute; top: 12px; right: 12px; z-index: 26;
+      padding: 8px 13px; border-radius: 99px;
+      background: rgba(11,23,54,0.90); color: #fff;
+      border: 1.5px solid rgba(147,197,253,0.55);
+      font-size: 12px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(11,23,54,0.30); backdrop-filter: blur(8px);
+    }
+    .nm-map-lock-btn.is-unlocked { background: rgba(5,150,105,0.92); border-color: #6EE7B7; }
+    .nm-map-shield {
+      position: absolute; inset: 0; z-index: 20;
+      background: rgba(11,23,54,0.04); touch-action: pan-y !important;
+    }
+
+    /* ---------- 7. iOS ACTION SHEET & PWA INSTALL POPUP ---------- */
+    .nm-sheet-item {
+      width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 14px;
+      background: #F8FAFC; border: 1px solid #E2E8F0; color: #0F172A;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 14px; font-weight: 800; text-align: left; cursor: pointer;
+      transition: background .14s;
+    }
+    .nm-sheet-item:hover, .nm-sheet-item:active { background: #EFF6FF; border-color: #93C5FD; }
+    .nm-sheet-item.is-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(37,99,235,0.30);
+    }
+    .nm-sheet-item.is-danger { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+
+    .nm-pwa-card-hero {
+      display: flex; align-items: center; gap: 14px; padding: 14px;
+      border-radius: 18px; background: linear-gradient(135deg, #0B1736 0%, #1E3A8A 55%, #4C1D95 100%);
+      color: #fff; margin-bottom: 14px;
+    }
+    .nm-pwa-icon-lg {
+      width: 66px; height: 66px; border-radius: 16px; object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.40); border: 1.5px solid rgba(255,255,255,0.35);
+    }
+    .nm-pwa-step {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 13px; border-radius: 13px; background: #F8FAFC; border: 1px solid #E2E8F0;
+      margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: #1E293B;
+    }
+    .nm-pwa-step-num {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      background: #2563EB; color: #fff; font-size: 12px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* ---------- 8. MOBILE-ONLY RULES (<= 960px & PC MOBILE-PREVIEW) ---------- */
+    .nm-m-scope-selects {
+      display: none; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%;
+    }
+    .nm-m-scope-selects select {
+      width: 100%; height: 42px; padding: 0 10px; border-radius: 12px;
+      border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #0F172A;
+      font-size: 15px !important; font-weight: 800;
+    }
+
+    body.force-mobile .nm-m-store-strip { display: flex !important; }
+    body.force-mobile #nmDemoFab {
+      bottom: 84px !important; right: 12px !important;
+      padding: 8px 12px !important; font-size: 11.5px !important;
+    }
+    body.force-mobile #nmDemoDrawer { bottom: 132px !important; right: 12px !important; }
+    body.force-mobile #nmScrollTopBtn { bottom: 84px !important; left: 12px !important; }
+    body.force-mobile input, body.force-mobile select, body.force-mobile textarea { font-size: 15px !important; }
+    body.force-mobile .modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+    body.force-mobile .modal-box {
+      width: 100% !important; max-width: 430px !important; max-height: 88vh !important;
+      border-radius: 24px 24px 0 0 !important; padding: 14px 16px 24px !important;
+    }
+    body.force-mobile .modal-box::before {
+      content: ''; display: block; width: 42px; height: 4px; border-radius: 99px;
+      background: #CBD5E1; margin: 0 auto 12px;
+    }
+    body.force-mobile .nm-m-scope-selects { display: grid !important; }
+    body.force-mobile .hub-scope-chips { display: none !important; }
+
+    /* Mobile Card View for Wide Tables (PC Preview + Real Phone <= 700px) */
+    body.force-mobile .table-wrap { overflow: visible !important; }
+    body.force-mobile .data-table,
+    body.force-mobile .data-table tbody,
+    body.force-mobile .data-table tr,
+    body.force-mobile .data-table td { display: block !important; width: 100% !important; }
+    body.force-mobile .data-table thead { display: none !important; }
+    body.force-mobile .data-table tr {
+      background: #fff; border: 1.5px solid #E2E8F0; border-radius: 15px;
+      padding: 10px 13px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.05);
+    }
+    body.force-mobile .data-table td {
+      display: flex !important; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 6px 0 !important; border-bottom: 1px dashed #F1F5F9 !important;
+      font-size: 13px !important; text-align: right; white-space: normal !important;
+    }
+    body.force-mobile .data-table td:last-child { border-bottom: none !important; padding-top: 8px !important; }
+    body.force-mobile .data-table td::before {
+      content: attr(data-label); font-size: 11.5px; font-weight: 800; color: #64748B;
+      text-align: left; flex-shrink: 0;
+    }
+
+    @media (max-width: 960px) {
+      .nm-m-store-strip { display: flex !important; }
+      #nmDemoFab {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important;
+        padding: 8px 12px !important; font-size: 11.5px !important;
+      }
+      #nmDemoDrawer { bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; }
+      #nmScrollTopBtn { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; left: 12px !important; }
+      input, select, textarea { font-size: 16px !important; }
+      .btn-sm, .btn-xs { min-height: 36px; padding-left: 11px; padding-right: 11px; font-size: 12.5px !important; }
+      .easy-guide-strip { font-size: 13px !important; padding: 12px 14px !important; }
+      .modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+      .modal-box {
+        width: 100% !important; max-width: 100% !important; max-height: 90dvh !important;
+        border-radius: 24px 24px 0 0 !important;
+        padding: 12px 16px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .modal-box::before {
+        content: ''; display: block; width: 42px; height: 4px; border-radius: 99px;
+        background: #CBD5E1; margin: 0 auto 12px;
+      }
+      .nm-m-scope-selects { display: grid !important; }
+      .hub-scope-chips { display: none !important; }
+      .admin-tabs { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+      .admin-tab-btn { flex: 0 0 auto !important; min-width: 128px !important; white-space: nowrap; }
+    }
+
+    @media (max-width: 700px) {
+      .table-wrap { overflow: visible !important; }
+      .data-table, .data-table tbody, .data-table tr, .data-table td { display: block !important; width: 100% !important; }
+      .data-table thead { display: none !important; }
+      .data-table tr {
+        background: #fff; border: 1.5px solid #E2E8F0; border-radius: 15px;
+        padding: 10px 13px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.05);
+      }
+      .data-table td {
+        display: flex !important; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 6px 0 !important; border-bottom: 1px dashed #F1F5F9 !important;
+        font-size: 13px !important; text-align: right; white-space: normal !important;
+      }
+      .data-table td:last-child { border-bottom: none !important; padding-top: 8px !important; }
+      .data-table td::before {
+        content: attr(data-label); font-size: 11.5px; font-weight: 800; color: #64748B;
+        text-align: left; flex-shrink: 0;
+      }
+    }
+
+    /* ---------- 9. PRINT / PDF BRIEFING REPORT STYLES ---------- */
+    @media print {
+      .nm-sidebar, .nm-topbar, .nm-m-header, .nm-m-appbar, .nm-m-store-strip, .nm-m-bottom,
+      #nmDemoFab, #nmDemoDrawer, #nmScrollTopBtn, .nm-map-lock-btn, .easy-guide-strip,
+      .btn, button { display: none !important; }
+      .nm-main { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .panel, .ent-hero, .kpi-card { break-inside: avoid; box-shadow: none !important; }
+      .data-table thead { display: table-header-group !important; }
+      .data-table, .data-table tbody, .data-table tr, .data-table td { display: revert !important; }
+    }
+  `;
+
+  function isStandaloneApp() {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function detectDeviceEnv() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    const isIOS = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /android/.test(ua);
+    const isMobile = isIOS || isAndroid || window.innerWidth <= 960;
+    return { isIOS, isAndroid, isMobile };
+  }
+
+  function openPwaInstallModal() {
+    const env = detectDeviceEnv();
+    const installed = isStandaloneApp();
+    const canNative = Boolean(_deferredPwaPrompt);
+
+    let actionHTML = '';
+    if (installed) {
+      actionHTML = `
+        <div class="nm-pwa-step" style="background:#ECFDF5; border-color:#A7F3D0; color:#065F46;">
+          <span class="nm-pwa-step-num" style="background:#059669;">✓</span>
+          <div><strong>이미 낭만도매 어플 모드로 실행 중입니다!</strong><br/>홈 화면·바탕화면 아이콘으로 언제든 1초 만에 여실 수 있어요.</div>
+        </div>
+      `;
+    } else if (canNative) {
+      actionHTML = `
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">1</span>
+          <div>아래 파란색 <strong>[📲 지금 바로 어플 설치하기]</strong> 버튼을 눌러주세요.</div>
+        </div>
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">2</span>
+          <div>확인 창에서 <strong>[설치]</strong>를 누르면 ${env.isMobile ? '스마트폰 홈 화면' : 'PC 바탕화면'}에 낭만도매 아이콘이 바로 생깁니다!</div>
+        </div>
+        <button type="button" class="nm-sheet-item is-primary" style="justify-content:center; margin-top:10px; font-size:15px;" onclick="NANGMAN.triggerPwaInstall()">
+          📲 지금 바로 어플 설치하기
+        </button>
+      `;
+    } else if (env.isIOS) {
+      actionHTML = `
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">1</span>
+          <div>아이폰 사파리(Safari) 화면 맨 아래 가운데 <strong>[공유 ⬆️]</strong> 버튼을 눌러주세요.</div>
+        </div>
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">2</span>
+          <div>메뉴를 살짝 위로 올려 <strong>[홈 화면에 추가 ➕]</strong>를 누르고 오른쪽 위 <strong>[추가]</strong>를 누르면 끝!</div>
+        </div>
+      `;
+    } else if (env.isAndroid) {
+      actionHTML = `
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">1</span>
+          <div>화면 오른쪽 위 브라우저 메뉴 <strong>[⋮]</strong> 버튼을 눌러주세요.</div>
+        </div>
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">2</span>
+          <div><strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 누르면 어플처럼 바로 등록됩니다!</div>
+        </div>
+      `;
+    } else {
+      actionHTML = `
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">1</span>
+          <div>Chrome·Edge 주소창 오른쪽 끝 <strong>[설치 ⊕]</strong> 아이콘을 클릭하세요.</div>
+        </div>
+        <div class="nm-pwa-step">
+          <span class="nm-pwa-step-num">2</span>
+          <div>아이콘이 안 보이면 우측 상단 <strong>[⋮] → [전송, 저장 및 공유] → [바로가기 만들기]</strong>를 누르면 바탕화면에 앱 아이콘이 생성됩니다!</div>
+        </div>
+      `;
+    }
+
+    openUniversalModal(`
+      <div class="modal-head">
+        <h3>📲 낭만도매 어플로 등록하기</h3>
+        <button type="button" class="modal-close" onclick="NANGMAN.closeUniversalModal()">✕</button>
+      </div>
+      <div class="nm-pwa-card-hero">
+        <img src="./icon-192.png" alt="낭만도매" class="nm-pwa-icon-lg" onerror="this.style.display='none'" />
+        <div>
+          <strong style="display:block; font-size:17px; font-weight:900; margin-bottom:4px;">낭만도매 AX 앱</strong>
+          <span style="display:block; font-size:12.5px; color:#DBEAFE; line-height:1.45;">
+            매번 주소 찾지 마세요! ${env.isMobile ? '홈 화면' : 'PC 바탕화면'}에 아이콘을 두고<br/>카톡처럼 한 번만 눌러 바로 열 수 있어요.
+          </span>
+        </div>
+      </div>
+      ${actionHTML}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="NANGMAN.dismissPwaPrompt(false)">오늘 그만 보기</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="NANGMAN.dismissPwaPrompt(true)">다시 보지 않기</button>
+      </div>
+    `);
+  }
+
+  async function triggerPwaInstall() {
+    if (!_deferredPwaPrompt) {
+      toast('브라우저 주소창 또는 메뉴에서 [앱 설치 / 홈 화면에 추가]를 선택해 주세요.');
+      return;
+    }
+    try {
+      _deferredPwaPrompt.prompt();
+      const choice = await _deferredPwaPrompt.userChoice;
+      _deferredPwaPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        localStorage.setItem(PWA_DISMISS_KEY, 'installed');
+        closeUniversalModal();
+        toast('낭만도매 앱이 설치되었습니다! 홈 화면·바탕화면에서 바로 실행하세요.');
+      }
+    } catch {
+      toast('브라우저 메뉴에서 [홈 화면에 추가]를 선택해 주세요.');
+    }
+  }
+
+  function dismissPwaPrompt(forever = false) {
+    if (forever) {
+      localStorage.setItem(PWA_DISMISS_KEY, 'forever');
+    } else {
+      localStorage.setItem(PWA_DISMISS_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+    }
+    closeUniversalModal();
+  }
+
+  function shouldAutoShowPwaPrompt() {
+    if (isStandaloneApp()) return false;
+    const saved = localStorage.getItem(PWA_DISMISS_KEY);
+    if (saved === 'forever' || saved === 'installed') return false;
+    if (saved && Number(saved) > Date.now()) return false;
+    return true;
+  }
+
+  function shareCurrentPage() {
+    const title = document.title || '낭만도매 AX';
+    const base = resolveBaseStore(getSession());
+    const text = `[낭만도매 AX] ${base ? base.name + ' 기준 ' : ''}오늘의 영업 기회 리포트를 확인해 보세요.`;
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title, text, url }).catch(() => {});
+    } else {
+      copyText(`${text}\n${url}`, '공유 링크와 요약이 복사되었습니다! 카톡·문자에 바로 붙여넣으세요.');
+    }
+  }
+
+  function triggerPageBaseStoreModal() {
+    if (typeof window.openHubBaseStoreModal === 'function') return window.openHubBaseStoreModal();
+    if (typeof window.openBaseStoreModal === 'function') return window.openBaseStoreModal();
+    toast('기준 매장 변경은 메인 화면에서 이용하실 수 있습니다.');
+  }
+
+  function openMobileMoreSheet() {
+    const u = getSession();
+    const isAdmin = u && u.role === 'ADMIN';
+    const isOwner = u && u.role === 'OWNER';
+    const isForceMob = document.body.classList.contains('force-mobile');
+    const curLang = getUiLang();
+
+    openUniversalModal(`
+      <div class="modal-head">
+        <div>
+          <strong style="display:block; font-size:16px; font-weight:900;">낭만도매 빠른 메뉴</strong>
+          <span style="font-size:12px; color:var(--muted);">${u ? `${u.name}${isOwner?' 사장님':'님'} · ${roleLabel(u.role)}` : '환영합니다'}</span>
+        </div>
+        <button type="button" class="modal-close" onclick="NANGMAN.closeUniversalModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="nm-sheet-item is-primary" onclick="NANGMAN.closeUniversalModal(); NANGMAN.openPwaInstallModal();">
+          <span>📲 어플처럼 설치하기 (홈 화면 등록)</span><span>›</span>
+        </button>
+        ${!isOwner ? `
+          <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); NANGMAN.triggerPageBaseStoreModal();">
+            <span>📍 기준 매장 · 권역 바꾸기</span><span>›</span>
+          </button>
+        ` : ''}
+        <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); if(typeof openTargetPriorityModal==='function') openTargetPriorityModal();">
+          <span>⇄ 핵심 3대 SEG 순서 바꾸기</span><span>›</span>
+        </button>
+        <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); if(typeof openEasyAppGuideModal==='function') openEasyAppGuideModal();">
+          <span>❓ 10초 초간단 사용법 보기</span><span>›</span>
+        </button>
+        <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); NANGMAN.shareCurrentPage();">
+          <span>📤 카톡·문자로 이 화면 공유하기</span><span>›</span>
+        </button>
+        ${isAdmin && typeof window.setHubTab === 'function' ? `
+          <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); setHubTab('admin');">
+            <span>⚙️ 총괄 관리자 센터 열기</span><span>›</span>
+          </button>
+        ` : ''}
+        ${isForceMob && typeof window.applyViewMode === 'function' ? `
+          <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); applyViewMode(false);">
+            <span>🖥️ PC 넓은 화면으로 돌아가기</span><span>›</span>
+          </button>
+        ` : ''}
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:14px; background:#F8FAFC; border:1px solid #E2E8F0;">
+          <span style="font-size:13.5px; font-weight:800; color:#0F172A;">🌐 화면 언어</span>
+          <div class="nm-lang-switch" role="group">
+            <button type="button" class="nm-lang-btn ${curLang==='ko'?'is-active':''}" data-lang="ko" onclick="setUiLang('ko'); NANGMAN.closeUniversalModal();">한</button>
+            <button type="button" class="nm-lang-btn ${curLang==='en'?'is-active':''}" data-lang="en" onclick="setUiLang('en'); NANGMAN.closeUniversalModal();">EN</button>
+            <button type="button" class="nm-lang-btn ${curLang==='zh'?'is-active':''}" data-lang="zh" onclick="setUiLang('zh'); NANGMAN.closeUniversalModal();">中文</button>
+          </div>
+        </div>
+        <button type="button" class="nm-sheet-item is-danger" onclick="NANGMAN.closeUniversalModal(); NANGMAN.confirmLogout();">
+          <span>🚪 로그아웃</span><span>›</span>
+        </button>
+      </div>
+    `);
+  }
+
+  function enhanceMobileChrome() {
+    if (typeof document === 'undefined' || !document.body) return;
+
+    // 1) PC Topbar: add subtle PWA Install button once
+    const topRight = document.querySelector('.nm-topbar-right');
+    if (topRight && !document.getElementById('nmPwaTopBtn') && !isStandaloneApp()) {
+      const btn = document.createElement('button');
+      btn.id = 'nmPwaTopBtn';
+      btn.type = 'button';
+      btn.className = 'nm-pwa-top-btn';
+      btn.innerHTML = '📲 앱 설치';
+      btn.title = 'PC 바탕화면에 낭만도매 앱 바로가기 설치';
+      btn.onclick = () => openPwaInstallModal();
+      topRight.insertBefore(btn, topRight.firstChild);
+    }
+
+    // 2) Mobile Header: sleek iOS single-row redesign with new app icon + live dot + compact lang + ··· sheet
+    const mHdr = document.querySelector('.nm-m-header');
+    if (mHdr && !mHdr.dataset.v62Enhanced) {
+      mHdr.dataset.v62Enhanced = '1';
+      const titleEl = mHdr.querySelector('strong');
+      const titleText = titleEl ? titleEl.textContent.trim() : '낭만도매';
+      const curLang = getUiLang();
+      const hasKidsMenu = typeof window.openMobileMenuSheet === 'function';
+
+      mHdr.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+          <img src="./icon-192.png" alt="낭만도매" class="nm-app-icon-img" onerror="this.style.display='none'" />
+          <strong style="font-size:15px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titleText}</strong>
+          <span class="nm-m-live-dot" title="실시간 동기화 연결됨"><i></i>실시간</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <div class="nm-lang-switch" role="group" aria-label="Language">
+            <button type="button" class="nm-lang-btn ${curLang==='ko'?'is-active':''}" data-lang="ko" onclick="setUiLang('ko')">한</button>
+            <button type="button" class="nm-lang-btn ${curLang==='en'?'is-active':''}" data-lang="en" onclick="setUiLang('en')">EN</button>
+            <button type="button" class="nm-lang-btn ${curLang==='zh'?'is-active':''}" data-lang="zh" onclick="setUiLang('zh')">中文</button>
+          </div>
+          ${hasKidsMenu ? `<button type="button" class="nm-m-more-btn" style="font-size:11.5px;" onclick="openMobileMenuSheet()">메뉴</button>` : ''}
+          <button type="button" class="nm-m-more-btn" onclick="NANGMAN.openMobileMoreSheet()" aria-label="더보기 메뉴" title="더보기 · 앱설치 · 로그아웃">···</button>
+        </div>
+      `;
+    }
+
+    // 3) Mobile Base Store Quick Strip directly under Mobile Header
+    const appbar = document.getElementById('nmMobileAppbar');
+    if (mHdr && appbar) {
+      let strip = document.getElementById('nmMobileStoreStrip');
+      if (!strip) {
+        strip = document.createElement('div');
+        strip.id = 'nmMobileStoreStrip';
+        strip.className = 'nm-m-store-strip';
+        mHdr.parentNode.insertBefore(strip, appbar);
+      }
+      const u = getSession();
+      const base = resolveBaseStore(u);
+      const isOwner = u && u.role === 'OWNER';
+      strip.innerHTML = `
+        <button type="button" class="nm-m-store-strip-btn" onclick="NANGMAN.triggerPageBaseStoreModal()">
+          <span>📍 ${base ? base.name : '기준 매장'} (${base ? base.sido : ''})</span>
+        </button>
+        <button type="button" class="nm-m-store-pill" onclick="NANGMAN.triggerPageBaseStoreModal()">
+          ${isOwner ? '내 매장 고정' : '매장 변경 ▾'}
+        </button>
+      `;
+    }
+
+    // 4) Red notification count badges on Mobile Bottom Dock
+    const u = getSession();
+    const dock = document.querySelector('.nm-m-bottom');
+    if (u && dock) {
+      const db = getDB();
+      const pendingReqs = (db.ownerRequests || []).filter(r => r.status === '대기' && (u.role === 'ADMIN' || r.marketerName === u.name || r.marketerId === u.id)).length;
+      const openTickets = (db.tickets || []).filter(t => t.status === '접수' && (u.role === 'ADMIN' || t.marketerName === u.name || t.ownerId === u.id)).length;
+      dock.querySelectorAll('.m-tab-btn').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        let cnt = 0;
+        if (oc.includes("'owners'")) cnt = pendingReqs;
+        else if (oc.includes("'tickets'")) cnt = openTickets;
+        let b = btn.querySelector('.nm-dock-badge');
+        if (cnt > 0) {
+          if (!b) { b = document.createElement('span'); b.className = 'nm-dock-badge'; btn.appendChild(b); }
+          b.textContent = cnt > 9 ? '9+' : String(cnt);
+        } else if (b) {
+          b.remove();
+        }
+      });
+    }
+
+    // 5) Login page subtle PWA install link + new app icon
+    const loginLogo = document.querySelector('.nm-login-logo');
+    if (loginLogo && !loginLogo.dataset.v62Icon) {
+      loginLogo.dataset.v62Icon = '1';
+      loginLogo.style.padding = '0';
+      loginLogo.style.overflow = 'hidden';
+      loginLogo.innerHTML = '<img src="./icon-192.png" alt="낭만도매" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentNode.textContent=\'낭만\'" />';
+    }
+    const loginPane = document.querySelector('.nm-login-form-pane');
+    if (loginPane && !document.getElementById('nmLoginPwaBtn') && !isStandaloneApp()) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'margin-top:12px; text-align:center;';
+      wrap.innerHTML = `<button type="button" id="nmLoginPwaBtn" class="btn btn-soft btn-xs btn-full" style="min-height:38px; font-weight:800;" onclick="NANGMAN.openPwaInstallModal()">📲 바탕화면·홈 화면에 낭만도매 어플 설치하기</button>`;
+      loginPane.appendChild(wrap);
+    }
+  }
+
+  function enhanceTablesMapsAndInputs() {
+    if (typeof document === 'undefined' || !document.body) return;
+
+    // 1) Auto-tag data-label on every table cell for mobile Card View + click-to-sort headers
+    document.querySelectorAll('table.data-table').forEach(tbl => {
+      const ths = Array.from(tbl.querySelectorAll('thead th'));
+      const labels = ths.map(th => th.textContent.replace(/[▲▼]/g, '').trim());
+      tbl.querySelectorAll('tbody tr').forEach(tr => {
+        Array.from(tr.children).forEach((td, idx) => {
+          if (td.tagName === 'TD' && labels[idx] && !td.getAttribute('data-label')) {
+            td.setAttribute('data-label', labels[idx]);
+          }
+        });
+      });
+
+      ths.forEach((th, colIdx) => {
+        if (th.dataset.nmSortBound) return;
+        const lbl = labels[colIdx] || '';
+        if (lbl === '실행' || lbl === '관리') return;
+        th.dataset.nmSortBound = '1';
+        th.title = '클릭하여 정렬';
+        th.addEventListener('click', () => {
+          const tbody = tbl.querySelector('tbody');
+          if (!tbody) return;
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          if (rows.length <= 1) return;
+          const asc = !th.classList.contains('nm-sort-asc');
+          ths.forEach(h => h.classList.remove('nm-sort-asc', 'nm-sort-desc'));
+          th.classList.add(asc ? 'nm-sort-asc' : 'nm-sort-desc');
+          const parseVal = (txt) => {
+            const s = String(txt || '').trim();
+            const km = s.match(/([\d,.]+)\s*km/i);
+            if (km) return parseFloat(km[1].replace(/,/g, '')) * 1000;
+            const m = s.match(/([\d,.]+)\s*m\b/i);
+            if (m) return parseFloat(m[1].replace(/,/g, ''));
+            const num = s.match(/-?[\d,]+(?:\.\d+)?/);
+            if (num && !/\d{2,4}-\d{2}/.test(s)) return parseFloat(num[0].replace(/,/g, ''));
+            return s;
+          };
+          rows.sort((a, b) => {
+            const av = parseVal(a.children[colIdx]?.textContent || '');
+            const bv = parseVal(b.children[colIdx]?.textContent || '');
+            if (typeof av === 'number' && typeof bv === 'number') return asc ? av - bv : bv - av;
+            return asc ? String(av).localeCompare(String(bv), 'ko') : String(bv).localeCompare(String(av), 'ko');
+          });
+          rows.forEach(r => tbody.appendChild(r));
+        });
+      });
+    });
+
+    // 2) Mobile Map Touch-Scroll Lock Toggle (biz / town / kids)
+    const isMobView = window.innerWidth <= 960 || document.body.classList.contains('force-mobile');
+    ['kakaoMapCanvas', 'townMapCanvas', 'storeRadiusMap', 'partnerMap'].forEach(mapId => {
+      const canvas = document.getElementById(mapId);
+      if (!canvas || !canvas.parentElement) return;
+      const wrap = canvas.parentElement;
+      if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+      let btn = wrap.querySelector('.nm-map-lock-btn');
+      let shield = wrap.querySelector('.nm-map-shield');
+      if (!isMobView) {
+        if (btn) btn.style.display = 'none';
+        if (shield) shield.style.display = 'none';
+        return;
+      }
+      if (!shield) {
+        shield = document.createElement('div');
+        shield.className = 'nm-map-shield';
+        wrap.appendChild(shield);
+      }
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nm-map-lock-btn';
+        btn.textContent = '🔒 지도 잠금 (화면 내리기)';
+        btn.onclick = () => {
+          const unlocked = btn.classList.toggle('is-unlocked');
+          shield.style.display = unlocked ? 'none' : 'block';
+          btn.textContent = unlocked ? '🔓 지도 움직이기 중' : '🔒 지도 잠금 (화면 내리기)';
+        };
+        wrap.appendChild(btn);
+      }
+      btn.style.display = 'inline-flex';
+      if (!btn.classList.contains('is-unlocked')) shield.style.display = 'block';
+    });
+
+    // 3) Mobile 2-Column Dropdown Compressor for 9-Region + Store Scope Bar (Admin/Marketer)
+    document.querySelectorAll('.hub-scope-bar').forEach(bar => {
+      if (bar.querySelector('.nm-m-scope-selects')) return;
+      const u = getSession();
+      if (!u || u.role === 'OWNER') return;
+      const db = getDB();
+      const activeReg = u.role === 'ADMIN' ? getActiveRegion() : inferWholesaleRegion(u);
+      const curBase = resolveBaseStore(u);
+      const regStores = (db.stores || []).filter(s => activeReg === '전체' || inferWholesaleRegion(s) === activeReg);
+      const box = document.createElement('div');
+      box.className = 'nm-m-scope-selects';
+      box.innerHTML = `
+        <select aria-label="권역 선택" ${u.role !== 'ADMIN' ? 'disabled' : ''} onchange="if(typeof selectHubRegion==='function') selectHubRegion(this.value);">
+          <option value="전체" ${activeReg==='전체'?'selected':''}>전체 (9권역)</option>
+          ${REGIONS_9.map(r => `<option value="${r.key}" ${activeReg===r.key?'selected':''}>${r.key}</option>`).join('')}
+        </select>
+        <select aria-label="판매점 선택" onchange="if(typeof selectHubStoreDrill==='function') selectHubStoreDrill(this.value);">
+          ${regStores.map(st => `<option value="${st.code}" ${curBase && st.code===curBase.code?'selected':''}>🏬 ${st.name}</option>`).join('')}
+        </select>
+      `;
+      bar.appendChild(box);
+    });
+
+    // 4) Search Input One-Tap Clear (✕) Button
+    document.querySelectorAll('input[placeholder*="검색"]').forEach(inp => {
+      if (inp.dataset.nmClearBound || inp.closest('.nm-clear-wrap')) return;
+      inp.dataset.nmClearBound = '1';
+      const parent = inp.parentNode;
+      if (!parent || parent.classList.contains('bz-search-box') || parent.classList.contains('tw-search-box')) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'nm-clear-wrap';
+      if (inp.style.width) { wrap.style.width = inp.style.width; wrap.style.flex = '0 0 auto'; }
+      parent.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'nm-clear-btn' + (inp.value ? ' is-show' : '');
+      clr.textContent = '✕';
+      clr.title = '검색어 지우기';
+      clr.onclick = () => {
+        inp.value = '';
+        clr.classList.remove('is-show');
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.focus();
+      };
+      inp.addEventListener('input', () => clr.classList.toggle('is-show', Boolean(inp.value)));
+      wrap.appendChild(clr);
+    });
+  }
+
+  function mountScrollTopButton() {
+    if (typeof document === 'undefined' || !document.body || document.getElementById('nmScrollTopBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'nmScrollTopBtn';
+    btn.type = 'button';
+    btn.textContent = '↑';
+    btn.title = '맨 위로 이동';
+    btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.appendChild(btn);
+    window.addEventListener('scroll', () => {
+      btn.classList.toggle('is-show', window.scrollY > 360);
+    }, { passive: true });
+  }
+
+  function initV62Engine() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    // 1) Inject V62 CSS at very end of <head> for guaranteed specificity
+    if (!document.getElementById('nmV62UnifiedCSS')) {
+      const st = document.createElement('style');
+      st.id = 'nmV62UnifiedCSS';
+      st.textContent = V62_CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    // 2) Register PWA Service Worker
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // 3) Listen for native PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _deferredPwaPrompt = e;
+    });
+
+    // 4) ESC key closes any open modal immediately
+    if (!window.__NM_ESC_BOUND) {
+      window.__NM_ESC_BOUND = true;
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const uHost = document.getElementById('nmUniversalModalHost');
+        if (uHost && !uHost.classList.contains('hidden')) { closeUniversalModal(); return; }
+        const mHost = document.getElementById('modalHost');
+        if (mHost && !mHost.classList.contains('hidden')) {
+          if (typeof window.closeModal === 'function') window.closeModal();
+          else mHost.classList.add('hidden');
+        }
+      });
+    }
+
+    // 5) Enhance Chart.js tooltips with Korean comma formatting
+    if (window.Chart && !window.__NM_CHART_FMT_REG) {
+      window.__NM_CHART_FMT_REG = true;
+      try {
+        window.Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(11, 23, 54, 0.94)';
+        window.Chart.defaults.plugins.tooltip.padding = 10;
+        window.Chart.defaults.plugins.tooltip.cornerRadius = 10;
+      } catch {}
+    }
+
+    const runPass = () => {
+      enhanceMobileChrome();
+      enhanceTablesMapsAndInputs();
+      mountScrollTopButton();
+    };
+
+    runPass();
+    window.addEventListener('resize', () => setTimeout(enhanceTablesMapsAndInputs, 100));
+
+    // Observe dynamic re-renders to keep card labels, badges, base store chip & map locks synced
+    let tmr = null;
+    const obs = new MutationObserver(() => {
+      clearTimeout(tmr);
+      tmr = setTimeout(runPass, 90);
+    });
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+
+    // 6) Gentle first-visit PWA App Install Prompt (only once per device / 24h)
+    if (shouldAutoShowPwaPrompt()) {
+      setTimeout(() => {
+        const uHost = document.getElementById('nmUniversalModalHost');
+        const mHost = document.getElementById('modalHost');
+        const anyOpen = (uHost && !uHost.classList.contains('hidden')) || (mHost && !mHost.classList.contains('hidden'));
+        if (!anyOpen && shouldAutoShowPwaPrompt()) {
+          openPwaInstallModal();
+        }
+      }, 1500);
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(initV62Engine, 60));
+    } else {
+      setTimeout(initV62Engine, 60);
+    }
+  }
+
   return {
     CONFIG, REGIONS_9, HUB_SEGS, OPS_LINKS, GLOBAL_PACK, GLOBAL_PHRASES_30, sb,
     inferWholesaleRegion, getActiveRegion, setActiveRegion, getActiveRadius, setActiveRadius, formatDist, filterByRegion, filterAndSortByStore,
@@ -3763,6 +4704,7 @@ window.NANGMAN = (() => {
     parseTicketNote, formatTicketNote, buildCopilotPrompt, copyCopilotPrompt, cloudReplyTicket,
     checkTicketAlerts, submitPopupTicketReply, ackOwnerAnswers, openPlaceDetailModal,
     getUiLang, setUiLang, translateUiString, applyUiLanguageToDOM, initUiLangEngine,
+    openPwaInstallModal, triggerPwaInstall, dismissPwaPrompt, shareCurrentPage, openMobileMoreSheet, triggerPageBaseStoreModal,
     ic, icBox, roleLabel, nowStr, cleanPhone, toast, exportCSV
   };
 })();
