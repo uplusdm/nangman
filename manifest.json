@@ -1,17 +1,73 @@
 {
-  "name": "낭만도매 AX 포털 — 2027 전국도매영업담당",
+  "name": "낭만도매 AX — 전국 도매영업 통합 포털",
   "short_name": "낭만도매",
-  "description": "2027 전국도매영업담당 통합 AX 영업지원 플랫폼 (BIZ · KIDS · AI 마케팅)",
+  "description": "전국 9대 도매 권역 통합 관제 · BIZ 법인 · TOWN 소호·입주 · KIDS 초등·제휴 · 글로벌·인구·시장 데이터 허브",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0B1736",
-  "theme_color": "#1D4ED8",
   "orientation": "portrait-primary",
+  "background_color": "#0B1736",
+  "theme_color": "#0B1736",
+  "lang": "ko",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%231D4ED8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900' font-size='74'%3ENM%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "법인 BIZ",
+      "short_name": "법인",
+      "url": "./biz.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "타운 TOWN",
+      "short_name": "타운",
+      "url": "./town.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "키즈 KIDS",
+      "short_name": "키즈",
+      "url": "./kids.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
