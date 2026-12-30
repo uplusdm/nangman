@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v6.3.0',
+    VERSION: 'v6.6.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -320,10 +320,10 @@ window.NANGMAN = (() => {
       const raw = localStorage.getItem(CONFIG.SETTINGS_KEY);
       const parsed = raw ? JSON.parse(raw) : {};
       return {
-        showDemoLogin: parsed.showDemoLogin !== false
+        showDemoLogin: parsed.showDemoLogin === true
       };
     } catch {
-      return { showDemoLogin: true };
+      return { showDemoLogin: false };
     }
   }
 
@@ -1713,27 +1713,50 @@ window.NANGMAN = (() => {
   /* ========================================================================
      8. AUTHENTICATION, PERSISTENT SESSION & DEVICE LOGIN HISTORY (v5.1)
      ======================================================================== */
+  const INTERNAL_NAV_KEY = 'nangman_internal_nav_v1';
+
+  // 보안·화면 정책: 기존 기기에 남아있던 자동 로그인 세션 및 영구 모바일 고정 기록 즉시 초기화
+  try {
+    localStorage.removeItem(CONFIG.SESSION_KEY);
+    localStorage.removeItem(CONFIG.HISTORY_KEY);
+    localStorage.removeItem(CONFIG.VIEW_KEY);
+  } catch {}
+
+  function markInternalNav() {
+    try {
+      if (getSession()) sessionStorage.setItem(INTERNAL_NAV_KEY, String(Date.now()));
+    } catch {}
+  }
+
+  function consumeInternalNav() {
+    try {
+      const ts = Number(sessionStorage.getItem(INTERNAL_NAV_KEY) || 0);
+      sessionStorage.removeItem(INTERNAL_NAV_KEY);
+      return ts > 0 && (Date.now() - ts) <= 20000;
+    } catch { return false; }
+  }
+
   function getSession() {
     try {
-      const raw = localStorage.getItem(CONFIG.SESSION_KEY) || sessionStorage.getItem(CONFIG.SESSION_KEY);
+      localStorage.removeItem(CONFIG.SESSION_KEY);
+      const raw = sessionStorage.getItem(CONFIG.SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   }
 
-  function setSession(userObj, remember = true) {
+  function setSession(userObj) {
+    try { localStorage.removeItem(CONFIG.SESSION_KEY); } catch {}
     if (!userObj) {
-      localStorage.removeItem(CONFIG.SESSION_KEY);
-      sessionStorage.removeItem(CONFIG.SESSION_KEY);
+      try {
+        sessionStorage.removeItem(CONFIG.SESSION_KEY);
+        sessionStorage.removeItem(INTERNAL_NAV_KEY);
+      } catch {}
+      syncDemoBarVisibility();
       return;
     }
-    const payload = JSON.stringify({ ...userObj, rememberMe: remember !== false, loggedInAt: nowStr() });
-    if (remember !== false) {
-      localStorage.setItem(CONFIG.SESSION_KEY, payload);
-      sessionStorage.removeItem(CONFIG.SESSION_KEY);
-    } else {
-      sessionStorage.setItem(CONFIG.SESSION_KEY, payload);
-      localStorage.removeItem(CONFIG.SESSION_KEY);
-    }
+    const payload = JSON.stringify({ ...userObj, rememberMe: false, loggedInAt: nowStr() });
+    sessionStorage.setItem(CONFIG.SESSION_KEY, payload);
+    syncDemoBarVisibility();
   }
 
   function getLoginMemory() {
@@ -1955,7 +1978,7 @@ window.NANGMAN = (() => {
     if (region) setActiveRegion(region);
     const user = quickDemoLogin(role, accountId || region);
     toast(`${user.name} (${roleLabel(user.role)}${user.channel ? ' · ' + user.channel : ''}) 화면으로 전환합니다.`);
-    if (reload) setTimeout(() => window.location.reload(), 180);
+    if (reload) { markInternalNav(); setTimeout(() => window.location.reload(), 180); }
     return user;
   }
 
@@ -2808,6 +2831,7 @@ window.NANGMAN = (() => {
     const fabLabel = document.getElementById('nmDemoFabLabel');
     if (fabLabel) fabLabel.textContent = `시연 · ${regionKey}`;
     toast(`${regionKey === '전체' ? '전국 9대 권역 전체' : regionKey} 기준으로 전환합니다.`);
+    markInternalNav();
     setTimeout(() => window.location.reload(), 180);
   }
 
@@ -2826,9 +2850,18 @@ window.NANGMAN = (() => {
     if (next) renderDemoDrawerInner();
   }
 
+  function syncDemoBarVisibility() {
+    if (typeof document === 'undefined') return;
+    const u = getSession();
+    const allow = Boolean(u) && (u.role === 'ADMIN' || getSettings().showDemoLogin);
+    const fab = document.getElementById('nmDemoFab');
+    const drawer = document.getElementById('nmDemoDrawer');
+    if (fab) fab.style.display = allow ? 'inline-flex' : 'none';
+    if (drawer && !allow) drawer.classList.remove('is-open');
+  }
+
   function mountDemoSwitcherBar() {
     if (typeof document === 'undefined') return;
-    if (!getSettings().showDemoLogin) return;
     if (!document.getElementById('nmDemoBarCSS')) {
       const st = document.createElement('style');
       st.id = 'nmDemoBarCSS';
@@ -2836,7 +2869,10 @@ window.NANGMAN = (() => {
       (document.head || document.documentElement).appendChild(st);
     }
     const mount = () => {
-      if (!document.body || document.getElementById('nmDemoFab')) return;
+      if (!document.body || document.getElementById('nmDemoFab')) {
+        syncDemoBarVisibility();
+        return;
+      }
       const activeRegion = getActiveRegion();
       const fab = document.createElement('button');
       fab.id = 'nmDemoFab';
@@ -2849,6 +2885,7 @@ window.NANGMAN = (() => {
 
       document.body.appendChild(drawer);
       document.body.appendChild(fab);
+      syncDemoBarVisibility();
     };
     if (document.body) mount();
     else document.addEventListener('DOMContentLoaded', mount, { once: true });
@@ -4121,6 +4158,73 @@ window.NANGMAN = (() => {
       }
     }
 
+
+    /* ---------- 8-B. FOLD / TABLET / MOBILE -> PC MODE OVERRIDE (body.force-desktop) ---------- */
+    .nm-m-pc-pill {
+      display: none; align-items: center; justify-content: center; gap: 3px;
+      height: 32px; padding: 0 10px; border-radius: 99px;
+      background: rgba(56, 189, 248, 0.24); border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #E0F2FE; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .nm-m-pc-pill:active { transform: scale(0.93); background: rgba(56, 189, 248, 0.42); }
+    @media (min-width: 520px) and (max-width: 960px) {
+      .nm-m-pc-pill { display: inline-flex; }
+    }
+    body.force-mobile .nm-m-pc-pill { display: inline-flex !important; }
+
+    body.force-desktop .nm-sidebar {
+      display: flex !important; width: 224px !important;
+    }
+    body.force-desktop .nm-topbar {
+      display: flex !important; height: auto !important; min-height: 54px;
+      padding: 6px 14px !important; flex-wrap: wrap; gap: 8px;
+    }
+    body.force-desktop .nm-shell { display: flex !important; }
+    body.force-desktop .nm-main {
+      margin-left: 224px !important; width: calc(100% - 224px) !important;
+      max-width: none !important; padding-bottom: 32px !important;
+    }
+    body.force-desktop .nm-m-header,
+    body.force-desktop .nm-m-appbar,
+    body.force-desktop .nm-m-store-strip,
+    body.force-desktop .nm-m-bottom { display: none !important; }
+    body.force-desktop .nm-m-scope-selects { display: none !important; }
+    body.force-desktop .hub-scope-chips { display: flex !important; }
+    body.force-desktop .launch-grid,
+    body.force-desktop .weapon-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    body.force-desktop .grid-2 { grid-template-columns: repeat(2, 1fr) !important; }
+    body.force-desktop .kpi-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    body.force-desktop .ent-hero::before {
+      width: min(48%, 520px) !important;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 18%, #000 38%, #000 100%) !important;
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 18%, #000 38%, #000 100%) !important;
+    }
+    body.force-desktop .ent-hero-top { max-width: 60% !important; }
+    body.force-desktop .table-wrap { overflow-x: auto !important; }
+    body.force-desktop .data-table { display: table !important; width: 100% !important; }
+    body.force-desktop .data-table thead { display: table-header-group !important; }
+    body.force-desktop .data-table tbody { display: table-row-group !important; }
+    body.force-desktop .data-table tr {
+      display: table-row !important; background: transparent !important;
+      border: none !important; border-radius: 0 !important; padding: 0 !important;
+      margin: 0 !important; box-shadow: none !important;
+    }
+    body.force-desktop .data-table td {
+      display: table-cell !important; width: auto !important; text-align: left !important;
+      padding: 10px 12px !important; border-bottom: 1px solid #E2E8F0 !important;
+    }
+    body.force-desktop .data-table td::before { display: none !important; content: none !important; }
+    body.force-desktop #nmDemoFab { bottom: 18px !important; right: 16px !important; }
+    body.force-desktop #nmDemoDrawer { bottom: 68px !important; right: 16px !important; }
+    body.force-desktop #nmScrollTopBtn { bottom: 22px !important; left: 240px !important; }
+    body.force-desktop .modal-backdrop { align-items: center !important; padding: 16px !important; }
+    body.force-desktop .modal-box {
+      max-width: 640px !important; border-radius: 22px !important; padding: 22px 24px !important;
+    }
+    body.force-desktop .modal-box::before { display: none !important; }
+    body.force-desktop .nm-map-lock-btn,
+    body.force-desktop .nm-map-shield { display: none !important; }
+
     /* ---------- 9. PRINT / PDF BRIEFING REPORT STYLES ---------- */
     @media print {
       .nm-sidebar, .nm-topbar, .nm-m-header, .nm-m-appbar, .nm-m-store-strip, .nm-m-bottom,
@@ -4323,11 +4427,9 @@ window.NANGMAN = (() => {
             <span>⚙️ 총괄 관리자 센터 열기</span><span>›</span>
           </button>
         ` : ''}
-        ${isForceMob && typeof window.applyViewMode === 'function' ? `
-          <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); applyViewMode(false);">
-            <span>🖥️ PC 넓은 화면으로 돌아가기</span><span>›</span>
-          </button>
-        ` : ''}
+        <button type="button" class="nm-sheet-item" onclick="NANGMAN.closeUniversalModal(); NANGMAN.setViewMode(false);">
+          <span>🖥️ PC 모드로 보기 (사이드바·넓은 화면)</span><span>›</span>
+        </button>
         <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:14px; background:#F8FAFC; border:1px solid #E2E8F0;">
           <span style="font-size:13.5px; font-weight:800; color:#0F172A;">🌐 화면 언어</span>
           <div class="nm-lang-switch" role="group">
@@ -4380,8 +4482,9 @@ window.NANGMAN = (() => {
             <button type="button" class="nm-lang-btn ${curLang==='en'?'is-active':''}" data-lang="en" onclick="setUiLang('en')">EN</button>
             <button type="button" class="nm-lang-btn ${curLang==='zh'?'is-active':''}" data-lang="zh" onclick="setUiLang('zh')">中文</button>
           </div>
+          <button type="button" class="nm-m-pc-pill" onclick="NANGMAN.setViewMode(false)" title="PC 화면으로 전환">🖥️ PC</button>
           ${hasKidsMenu ? `<button type="button" class="nm-m-more-btn" style="font-size:11.5px;" onclick="openMobileMenuSheet()">메뉴</button>` : ''}
-          <button type="button" class="nm-m-more-btn" onclick="NANGMAN.openMobileMoreSheet()" aria-label="더보기 메뉴" title="더보기 · 앱설치 · 로그아웃">···</button>
+          <button type="button" class="nm-m-more-btn" onclick="NANGMAN.openMobileMoreSheet()" aria-label="더보기 메뉴" title="더보기 · PC모드 · 앱설치 · 로그아웃">···</button>
         </div>
       `;
     }
@@ -4504,7 +4607,7 @@ window.NANGMAN = (() => {
     });
 
     // 2) Mobile Map Touch-Scroll Lock Toggle (biz / town / kids)
-    const isMobView = window.innerWidth <= 960 || document.body.classList.contains('force-mobile');
+    const isMobView = !document.body.classList.contains('force-desktop') && (window.innerWidth <= 960 || document.body.classList.contains('force-mobile'));
     ['kakaoMapCanvas', 'townMapCanvas', 'storeRadiusMap', 'partnerMap'].forEach(mapId => {
       const canvas = document.getElementById(mapId);
       if (!canvas || !canvas.parentElement) return;
@@ -4602,8 +4705,43 @@ window.NANGMAN = (() => {
     }, { passive: true });
   }
 
+  function setViewMode(isMob, save = true) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const isNarrow = window.innerWidth <= 960;
+    if (isMob) {
+      document.body.classList.remove('force-desktop');
+      document.body.classList.toggle('force-mobile', !isNarrow);
+    } else {
+      document.body.classList.remove('force-mobile');
+      document.body.classList.toggle('force-desktop', isNarrow);
+    }
+    document.getElementById('btnDeskMode')?.classList.toggle('is-active', !isMob);
+    document.getElementById('btnMobMode')?.classList.toggle('is-active', isMob);
+    try {
+      localStorage.removeItem(CONFIG.VIEW_KEY);
+      if (save) sessionStorage.setItem(CONFIG.VIEW_KEY, isMob ? 'mobile' : 'desktop');
+    } catch {}
+    setTimeout(() => {
+      try { enhanceTablesMapsAndInputs(); } catch {}
+      window.dispatchEvent(new Event('resize'));
+    }, 100);
+  }
+
   function initV62Engine() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    // 0) 기기 자동 감지 (PC -> PC 화면 / 모바일·폴드 -> 모바일 화면), 수동 전환은 현재 탭에서만 유지
+    window.applyViewMode = setViewMode;
+    const sessView = (() => { try { return sessionStorage.getItem(CONFIG.VIEW_KEY); } catch { return null; } })();
+    const isDeviceNarrow = window.innerWidth <= 960;
+    if (sessView === 'desktop') {
+      setViewMode(false, false);
+    } else if (sessView === 'mobile') {
+      setViewMode(true, false);
+    } else {
+      // 새 접속 시 기기 화면 폭에 맞춰 자동 설정
+      setViewMode(isDeviceNarrow, false);
+    }
 
     // 1) Inject V62 CSS at very end of <head> for guaranteed specificity
     if (!document.getElementById('nmV62UnifiedCSS')) {
@@ -4680,6 +4818,25 @@ window.NANGMAN = (() => {
   }
 
   if (typeof window !== 'undefined') {
+    // 1) 보안 가드: 미로그인 상태에서 서브 페이지(biz/town/kids/hub-*) 직접 접근 시 즉시 로그인 화면으로 이동
+    try {
+      const _curFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      const _isIndex = (_curFile === '' || _curFile === 'index.html');
+      if (!_isIndex && !getSession()) {
+        window.location.replace('./index.html');
+      }
+    } catch {}
+
+    // 2) 로그인 상태에서 앱 내부 이동(서브페이지 -> index.html) 시에만 단회성 이동 토큰 부여
+    document.addEventListener('click', (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if ((href.includes('index.html') || href === './') && getSession()) {
+        markInternalNav();
+      }
+    }, true);
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => setTimeout(initV62Engine, 60));
     } else {
@@ -4707,7 +4864,7 @@ window.NANGMAN = (() => {
     cloudUpsertBizLead, cloudAddBizLog,
     cloudAddTicket, cloudUpdateTicketStatus,
     cloudAddNews, cloudUpdateStoreKidsActs, cloudAddVisitLog,
-    getDB, saveDB, getSession, setSession,
+    getDB, saveDB, getSession, setSession, markInternalNav, consumeInternalNav, syncDemoBarVisibility,
     getLoginMemory, saveLoginMemory, getRecentAccounts, removeRecentAccount, clearAllLoginHistory,
     loginStaff, loginOwner, reloginRecentAccount, quickDemoLogin, requireAuth, logout, confirmLogout,
     loadKakaoMap, geocodeAddress,
@@ -4716,7 +4873,7 @@ window.NANGMAN = (() => {
     parseTicketNote, formatTicketNote, buildCopilotPrompt, copyCopilotPrompt, cloudReplyTicket,
     checkTicketAlerts, submitPopupTicketReply, ackOwnerAnswers, openPlaceDetailModal,
     getUiLang, setUiLang, translateUiString, applyUiLanguageToDOM, initUiLangEngine,
-    openPwaInstallModal, triggerPwaInstall, dismissPwaPrompt, shareCurrentPage, openMobileMoreSheet, triggerPageBaseStoreModal,
+    openPwaInstallModal, triggerPwaInstall, dismissPwaPrompt, shareCurrentPage, openMobileMoreSheet, triggerPageBaseStoreModal, setViewMode,
     ic, icBox, roleLabel, nowStr, cleanPhone, toast, exportCSV
   };
 })();
