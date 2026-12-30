@@ -1220,7 +1220,7 @@
   </section>
 
   <!-- ================= 1. LOGIN VIEW ================= -->
-  <section id="loginView" class="nm-login-wrap hidden">
+  <section id="loginView" class="nm-login-wrap">
     <div class="nm-login-card">
       <div class="nm-login-brand">
         <div>
@@ -1372,7 +1372,7 @@
     <div class="modal-box" id="modalBox" style="max-width:640px;"></div>
   </div>
 
-  <script src="./js/common.js?v=6.2"></script>
+  <script src="./js/common.js?v=6.3"></script>
   <script>
     const HUB = {
       user: null,
@@ -1694,35 +1694,44 @@
     ];
 
     async function boot() {
-      initViewModeAndMobileGuides();
+      try {
+        initViewModeAndMobileGuides();
 
-      const settings = NANGMAN.getSettings();
-      const demoBox = document.getElementById('demoLoginBox');
-      if (demoBox) demoBox.classList.toggle('hidden', !settings.showDemoLogin);
+        const settings = NANGMAN.getSettings();
+        const demoBox = document.getElementById('demoLoginBox');
+        if (demoBox) demoBox.classList.toggle('hidden', !settings.showDemoLogin);
 
-      updateCloudBadges('checking', '연결중');
-      const syncRes = await NANGMAN.syncPortalFromCloud();
-      if (syncRes.ok) {
-        const ts = (NANGMAN.getCloudState().lastSync || NANGMAN.nowStr());
-        updateCloudBadges('online', '실시간', `실시간 연결됨 · 최근 동기화 ${ts} (클릭 시 새로고침)`);
-      } else {
-        updateCloudBadges('error', '오프라인', '오프라인 모드 (클릭 시 재연결)');
+        const params = new URLSearchParams(window.location.search);
+        const invCode = params.get('invite');
+        const initTab = params.get('tab');
+        if (['home','owners','tickets','global','stats','resources','admin'].includes(initTab)) HUB.tab = initTab;
+
+        // 1) 화면을 즉시 먼저 표시 (Supabase 동기화 대기로 인한 흰 화면 원천 차단)
+        if (invCode) {
+          HUB.inviteStoreCode = invCode;
+          HUB.inviteMarketerId = params.get('mk') || 'mk01';
+          showInviteView();
+        } else {
+          HUB.user = NANGMAN.getSession();
+          if (HUB.user) showHub();
+          else showLogin();
+        }
+
+        // 2) 클라우드 동기화는 백그라운드에서 실행 후 완료 시 조용히 반영
+        updateCloudBadges('checking', '연결중');
+        const syncRes = await NANGMAN.syncPortalFromCloud();
+        if (syncRes && syncRes.ok) {
+          const ts = (NANGMAN.getCloudState().lastSync || NANGMAN.nowStr());
+          updateCloudBadges('online', '실시간', `실시간 연결됨 · 최근 동기화 ${ts} (클릭 시 새로고침)`);
+          if (invCode) showInviteView();
+          else if (HUB.user) renderHub();
+        } else {
+          updateCloudBadges('error', '오프라인', '오프라인 모드 (클릭 시 재연결)');
+        }
+      } catch (err) {
+        console.error('[NANGMAN boot error]', err);
+        document.getElementById('loginView')?.classList.remove('hidden');
       }
-
-      const params = new URLSearchParams(window.location.search);
-      const invCode = params.get('invite');
-      if (invCode) {
-        HUB.inviteStoreCode = invCode;
-        HUB.inviteMarketerId = params.get('mk') || 'mk01';
-        showInviteView();
-        return;
-      }
-
-      const initTab = params.get('tab');
-      if (['home','owners','tickets','global','stats','resources','admin'].includes(initTab)) HUB.tab = initTab;
-      HUB.user = NANGMAN.getSession();
-      if (HUB.user) showHub();
-      else showLogin();
     }
 
     function showInviteView() {
@@ -1850,8 +1859,8 @@
                 <span style="display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub} · ${acc.lastAt ? acc.lastAt.slice(5, 16) : ''}</span>
               </div>
               <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-                <button type="button" class="btn btn-primary btn-xs" onclick="quickRelogin('${acc.key.replace(/'/g, "\'")}')">바로 입장</button>
-                <button type="button" title="이 기록 삭제" style="width:24px; height:24px; border-radius:7px; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:800;" onclick="deleteRecentAcc('${acc.key.replace(/'/g, "\'")}')">✕</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="quickRelogin('${acc.key.replace(/'/g, "\\'")}')">바로 입장</button>
+                <button type="button" title="이 기록 삭제" style="width:24px; height:24px; border-radius:7px; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:800;" onclick="deleteRecentAcc('${acc.key.replace(/'/g, "\\'")}')">✕</button>
               </div>
             </div>
           `;

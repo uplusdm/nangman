@@ -1,5 +1,5 @@
-/* 낭만도매 AX PWA Service Worker v6.2 (Network-First + Safe Offline Fallback) */
-const CACHE_NAME = 'nangman-ax-v62';
+/* 낭만도매 AX PWA Service Worker v6.3 (Network-First + Safe Offline Fallback) */
+const CACHE_NAME = 'nangman-ax-v63';
 const PRECACHE = [
   './',
   './index.html',
