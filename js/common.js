@@ -6,7 +6,7 @@
 window.NANGMAN = (() => {
   const CONFIG = {
     SITE_URL: 'https://uplusdm.github.io/nangman/',
-    VERSION: 'v6.1.0',
+    VERSION: 'v6.3.0',
     KAKAO_JS_KEY: '55e912ad447020fa3718154ea5eaabca',
     KAKAO_APP_ID: '1711261',
     SUPABASE_PROJECT_REF: 'bpwkoirrogvfelazqril',
@@ -926,9 +926,16 @@ window.NANGMAN = (() => {
   async function sbRequest(method, path, body = null, extraHeaders = {}) {
     if (!isCloudConfigured()) { cloudState.status = 'offline'; throw new Error('Supabase 미설정'); }
     const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`;
-    const opts = { method, headers: sbHeaders(extraHeaders) };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+    const opts = { method, headers: sbHeaders(extraHeaders), ...(ctrl ? { signal: ctrl.signal } : {}) };
     if (body !== null) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
+    let res;
+    try {
+      res = await fetch(url, opts);
+    } finally {
+      if (tmr) clearTimeout(tmr);
+    }
     const text = await res.text();
     if (!res.ok) {
       let detail = text;
@@ -4392,14 +4399,18 @@ window.NANGMAN = (() => {
       const u = getSession();
       const base = resolveBaseStore(u);
       const isOwner = u && u.role === 'OWNER';
-      strip.innerHTML = `
-        <button type="button" class="nm-m-store-strip-btn" onclick="NANGMAN.triggerPageBaseStoreModal()">
-          <span>📍 ${base ? base.name : '기준 매장'} (${base ? base.sido : ''})</span>
-        </button>
-        <button type="button" class="nm-m-store-pill" onclick="NANGMAN.triggerPageBaseStoreModal()">
-          ${isOwner ? '내 매장 고정' : '매장 변경 ▾'}
-        </button>
-      `;
+      const stripSig = `${base ? base.code : ''}|${base ? base.name : ''}|${base ? base.sido : ''}|${isOwner ? 1 : 0}`;
+      if (strip.dataset.sig !== stripSig) {
+        strip.dataset.sig = stripSig;
+        strip.innerHTML = `
+          <button type="button" class="nm-m-store-strip-btn" onclick="NANGMAN.triggerPageBaseStoreModal()">
+            <span>📍 ${base ? base.name : '기준 매장'} (${base ? base.sido : ''})</span>
+          </button>
+          <button type="button" class="nm-m-store-pill" onclick="NANGMAN.triggerPageBaseStoreModal()">
+            ${isOwner ? '내 매장 고정' : '매장 변경 ▾'}
+          </button>
+        `;
+      }
     }
 
     // 4) Red notification count badges on Mobile Bottom Dock
@@ -4416,8 +4427,9 @@ window.NANGMAN = (() => {
         else if (oc.includes("'tickets'")) cnt = openTickets;
         let b = btn.querySelector('.nm-dock-badge');
         if (cnt > 0) {
-          if (!b) { b = document.createElement('span'); b.className = 'nm-dock-badge'; btn.appendChild(b); }
-          b.textContent = cnt > 9 ? '9+' : String(cnt);
+          const txt = cnt > 9 ? '9+' : String(cnt);
+          if (!b) { b = document.createElement('span'); b.className = 'nm-dock-badge'; b.textContent = txt; btn.appendChild(b); }
+          else if (b.textContent !== txt) { b.textContent = txt; }
         } else if (b) {
           b.remove();
         }
@@ -4638,9 +4650,9 @@ window.NANGMAN = (() => {
     }
 
     const runPass = () => {
-      enhanceMobileChrome();
-      enhanceTablesMapsAndInputs();
-      mountScrollTopButton();
+      try { enhanceMobileChrome(); } catch (e) {}
+      try { enhanceTablesMapsAndInputs(); } catch (e) {}
+      try { mountScrollTopButton(); } catch (e) {}
     };
 
     runPass();
